@@ -1505,7 +1505,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       x.globalAlpha = al; x.drawImage(s.spr, s.x - sz / 2, s.y - sz / 2, sz, sz); }
     x.globalAlpha = 1;
     // shooting stars: a new one every 0.6-2.2 s, up to 4 at once
-    if (false && t > nextShot) { // shooting stars turned off (owner's request) nextShot = t + 600 + Math.random() * 1600; if (SHS.length < 4) { const ang = (Math.random() < .5 ? .35 : 2.45) + Math.random() * .5, sp = 700 + Math.random() * 700;
+    /* shooting stars turned off (owner's request) */ if (false && t > nextShot) { nextShot = t + 600 + Math.random() * 1600; if (SHS.length < 4) { const ang = (Math.random() < .5 ? .35 : 2.45) + Math.random() * .5, sp = 700 + Math.random() * 700;
         SHS.push({x: Math.random() * W, y: Math.random() * H * .6, vx: Math.cos(ang) * sp, vy: Math.abs(Math.sin(ang)) * sp, len: 140 + Math.random() * 200, life: 1, dec: .9 + Math.random() * .7, w: 1.8 + Math.random() * 1.6, lt: t}); } }
     for (let i = SHS.length - 1; i >= 0; i--) { const s = SHS[i], dt = Math.min(.05, (t - s.lt) / 1000); s.lt = t; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.dec * dt;
       if (s.life <= 0 || s.x < -300 || s.x > W + 300 || s.y > H + 300) { SHS.splice(i, 1); continue; }
