@@ -1635,54 +1635,79 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       for (let k = 0; k < n; k++) { const o = k * 5, i = M[o], uu = M[o + 1] + rot, tu = Math.floor((uu - Math.floor(uu)) * TW), ti = (M[o + 2] + tu) * 4, s = M[o + 3];
         p[i] = tex[ti] * s; p[i + 1] = tex[ti + 1] * s; p[i + 2] = tex[ti + 2] * s; p[i + 3] = M[o + 4]; }
       g.putImageData(img, 0, 0); } }; }
-  /* v14: shaded asteroid sprites (irregular rocks with craters, lit from the same side as the planets) */
-  function rockSprites(rgb, n){ const out = []; for (let k = 0; k < n; k++) { const S = 40, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), C = S / 2, V = 7 + Math.floor(Math.random() * 5), pts = [];
-      for (let i = 0; i < V; i++) { const an = i / V * 6.2832 + (Math.random() - .5) * .5, rr = S * .32 * (.62 + Math.random() * .38); pts.push([C + Math.cos(an) * rr, C + Math.sin(an) * rr * (.7 + Math.random() * .3)]); }
-      g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.save(); g.clip();
-      const gr = g.createRadialGradient(C - S * .14, C - S * .14, 1, C, C, S * .42), [R0, G0, B0] = rgb;
-      gr.addColorStop(0, `rgb(${Math.min(255, R0 + 70)},${Math.min(255, G0 + 70)},${Math.min(255, B0 + 65)})`); gr.addColorStop(.45, `rgb(${R0},${G0},${B0})`); gr.addColorStop(1, `rgb(${R0 * .22 | 0},${G0 * .22 | 0},${B0 * .24 | 0})`);
-      g.fillStyle = gr; g.fillRect(0, 0, S, S);
-      for (let i = 0; i < 40; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.08)'; g.fillRect(Math.random() * S, Math.random() * S, 1.5, 1.5); }
-      for (let i = 0; i < 3; i++) { const x = C + (Math.random() - .5) * S * .35, y = C + (Math.random() - .5) * S * .3, cr = 1.5 + Math.random() * 2.5;
-        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x, y, cr, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = .8; g.beginPath(); g.arc(x + .6, y + .6, cr, 3.6, 5.6); g.stroke(); }
-      g.restore(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); out.push(c); }
-    return out; }
-  /* rings: a crisp dust layer that spins as a whole + individual grains, shaded rocks and sparkles orbiting at Kepler speeds */
-  function Ring(R, cfg, strip, D){ const N = Math.round(cfg.n * Math.pow(R / D / cfg.R0, 2)), B = cfg.pal.length, buckets = Array.from({length: B + 2}, () => []);
-    const rr = new Float32Array(N), th = new Float32Array(N), w = new Float32Array(N), sz = new Float32Array(N), sp = new Uint8Array(N); let k = 0, guard = 0;
-    const SPR = rockSprites(cfg.rockRGB, 18);
-    while (k < N && guard++ < N * 40) { const d = cfg.in + Math.random() * (cfg.out - cfg.in); if (Math.random() > cfg.dens(d, strip)) continue;
-      rr[k] = d * R; th[k] = Math.random() * 6.2832; w[k] = 6.2832 / cfg.period * Math.pow(cfg.in / d, 1.5) * (.97 + Math.random() * .06); sp[k] = Math.floor(Math.random() * SPR.length);
-      const q = Math.random(); let bk;
-      if (q < cfg.rock) { bk = B; sz[k] = (cfg.rs[0] + Math.pow(Math.random(), 2.2) * (cfg.rs[1] - cfg.rs[0])) * D; } else if (q < cfg.rock + cfg.spark) { bk = B + 1; sz[k] = (.9 + Math.random() * .8) * D; }
-      else { bk = Math.min(B - 1, Math.floor(Math.pow(Math.random(), cfg.bias || 1) * B)); sz[k] = (cfg.sz[0] + Math.random() * (cfg.sz[1] - cfg.sz[0])) * D; }
-      buckets[bk].push(k); k++; }
-    const W = Math.ceil(2 * cfg.out * R + 24 * D), dust = document.createElement('canvas'); dust.width = dust.height = W; const dg = dust.getContext('2d'), DN = Math.round(cfg.dust * Math.pow(R / cfg.R0, 2));
-    for (let n = 0, gd = 0; n < DN && gd < DN * 40; gd++) { const d = cfg.in + Math.random() * (cfg.out - cfg.in); if (Math.random() > cfg.dens(d, strip)) continue; n++;
-      const an = Math.random() * 6.2832, x = W / 2 + Math.cos(an) * d * R, y = W / 2 + Math.sin(an) * d * R, z = (.45 + Math.random() * .75) * D;
-      dg.fillStyle = cfg.pal[Math.min(cfg.pal.length - 1, Math.floor(Math.pow(Math.random(), cfg.bias || 1) * cfg.pal.length))]; dg.fillRect(x, y, z, z); }
-    const dw = 6.2832 / (cfg.period * 1.6);
-    return { W, draw(g, sq, t, front){
-      g.save(); g.beginPath(); g.rect(-W, front ? 0 : -W, 2 * W, W); g.clip(); g.scale(1, sq); g.rotate(t * dw); g.drawImage(dust, -W / 2, -W / 2); g.restore();
-      for (let b = 0; b < B; b++) { const L = buckets[b]; if (!L.length) continue; g.beginPath();
-        for (let j = 0; j < L.length; j++) { const i = L[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue; const s = sz[i]; g.rect(Math.cos(an) * rr[i] - s / 2, y - s / 2, s, s); }
-        g.fillStyle = cfg.pal[b]; g.fill(); }
-      const RK = buckets[B]; for (let j = 0; j < RK.length; j++) { const i = RK[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue; const s = sz[i]; g.drawImage(SPR[sp[i]], Math.cos(an) * rr[i] - s / 2, y - s / 2, s, s); }
-      const SP = buckets[B + 1]; g.fillStyle = 'rgba(255,255,252,.95)'; g.beginPath();
-      for (let j = 0; j < SP.length; j++) { const i = SP[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue; const s = sz[i]; g.rect(Math.cos(an) * rr[i] - s / 2, y - s / 2, s, s); }
-      g.fill(); } }; }
-  const stripD = (d, strip, i0, i1) => { const x = Math.max(0, Math.min(1023, Math.floor((d - i0) / (i1 - i0) * 1024))); return strip[(16 * 1024 + x) * 4 + 3] / 255; };
+  /* v15: crystal-clear rings. Every particle is a distinct, per-pixel shaded 3D rock or ice chunk (bumps, craters, lit side and dark side),
+     rendered large and drawn small so it stays sharp; rings are separate bands with clean gaps, drawn far-to-near with slight perspective. */
+  function hsh(a, b){ let n = (a * 374761393 + b * 668265263) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; }
+  function vnz(x, y){ const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), a = hsh(ix, iy), b = hsh(ix + 1, iy), c = hsh(ix, iy + 1), d = hsh(ix + 1, iy + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; }
+  const LR = (() => { const v = [-.55, -.5, .67], m = Math.hypot(...v); return v.map(a => a / m); })();
+  function chunk(base, ice, seed){ const S = 72, C = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), p = im.data;
+    const ph = [hsh(seed, 1) * 6.3, hsh(seed, 2) * 6.3, hsh(seed, 3) * 6.3], am = [.16 + hsh(seed, 4) * .12, .06 + hsh(seed, 5) * .06, .03 + hsh(seed, 6) * .03], el = .62 + hsh(seed, 7) * .38, rot = hsh(seed, 8) * 6.3;
+    const cr = Array.from({length: ice ? 1 : 2 + Math.floor(hsh(seed, 9) * 3)}, (_, i) => [(hsh(seed, 20 + i) - .5) * .9, (hsh(seed, 30 + i) - .5) * .8, .12 + hsh(seed, 40 + i) * .16]);
+    const R0 = S * .42;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let dx = x - C + .5, dy = y - C + .5; const rx = dx * Math.cos(rot) + dy * Math.sin(rot), ry = (-dx * Math.sin(rot) + dy * Math.cos(rot)) / el;
+      const th = Math.atan2(ry, rx), d = Math.hypot(rx, ry), rr = R0 * (1 + am[0] * Math.sin(2 * th + ph[0]) + am[1] * Math.sin(3 * th + ph[1]) + am[2] * Math.sin(5 * th + ph[2]));
+      if (d > rr + 1) continue; const q = Math.min(1, d / rr), h = Math.sqrt(Math.max(0, 1 - q * q));
+      let nx = dx / rr, ny = dy / rr, nz = h * 1.1;
+      // surface bumps
+      const u = x / S * 7 + seed * 3.1, v = y / S * 7 - seed * 1.7, e = .02, b0 = vnz(u, v);
+      nx -= (vnz(u + e * 7, v) - b0) * (ice ? 1.2 : 3.2); ny -= (vnz(u, v + e * 7) - b0) * (ice ? 1.2 : 3.2);
+      // craters: rim lit on the far side, bowl shaded on the near side
+      let cav = 1; for (const [cx, cy, ccr] of cr) { const kx = (x - C) / R0 - cx, ky = (y - C) / R0 - cy, kd = Math.hypot(kx, ky) / ccr; if (kd < 1.25) {
+          if (kd < 1) { nx += kx / ccr * .9; ny += ky / ccr * .9; cav *= .78 + .22 * kd; } else { nx -= kx / ccr * .5; ny -= ky / ccr * .5; } } }
+      const nm = Math.hypot(nx, ny, nz) || 1; nx /= nm; ny /= nm; nz /= nm;
+      const dif = Math.max(0, nx * LR[0] + ny * LR[1] + nz * LR[2]), grain = .86 + vnz(x * .9 + seed * 9, y * .9) * .28;
+      let sh = (.07 + dif * 1.05) * grain * cav;
+      let R = base[0] * sh, G = base[1] * sh, B = base[2] * sh;
+      if (ice) { const hz = LR[2] + 1, hx = LR[0] / hz, hy = LR[1] / hz, hl = Math.hypot(hx, hy, 1), spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz) / hl), 38) * 1.4; R += 255 * spec; G += 255 * spec; B += 255 * spec; }
+      const a = Math.max(0, Math.min(1, rr + .6 - d)), i = (y * S + x) * 4;
+      p[i] = Math.min(255, R); p[i + 1] = Math.min(255, G); p[i + 2] = Math.min(255, B); p[i + 3] = a * 255; }
+    g.putImageData(im, 0, 0); return c; }
+  const SZ = [3, 4, 5, 6, 7, 8, 10, 12, 14, 17, 20, 24, 28, 34];
+  function scaled(c){ return SZ.map(z => { let src = c; while (src.width / 2 >= z * 1.5) { const h = document.createElement('canvas'); h.width = h.height = src.width / 2; const hg = h.getContext('2d'); hg.imageSmoothingQuality = 'high'; hg.drawImage(src, 0, 0, h.width, h.height); src = h; }
+    const o = document.createElement('canvas'); o.width = o.height = z; const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(src, 0, 0, z, z); return o; }); }
+  const pick = s => { let i = 0; while (i < SZ.length - 1 && SZ[i + 1] <= s) i++; return i; };
+  const SPRC = {}; function sprites(key, base, iceFrac){ if (SPRC[key]) return SPRC[key]; const out = [];
+    for (let i = 0; i < 18; i++) { const ice = hsh(i, key.length * 7) < iceFrac, v = .82 + hsh(i, 99) * .36, b = ice ? [Math.min(255, 215 * v), Math.min(255, 228 * v), Math.min(255, 245 * v)] : base.map(c => Math.min(255, c * v));
+      out.push(scaled(chunk(b, ice, i * 13 + key.length * 101 + 7))); }
+    /* pack every size of every sprite into one atlas so the GPU draws from a single texture */
+    const AW = SZ.reduce((a, z) => a + z + 2, 0), AH = out.length * (SZ[SZ.length - 1] + 2), at = document.createElement('canvas'); at.width = AW; at.height = AH; const ag = at.getContext('2d'), map = [];
+    out.forEach((set, j) => { let x = 0; const y = j * (SZ[SZ.length - 1] + 2); map.push(set.map(c => { ag.drawImage(c, x, y); const m = [x, y, c.width]; x += c.width + 2; return m; })); });
+    return SPRC[key] = {at, map}; }
+  function Ring(R, cfg, D, Rcss, sq){ cfg.sq = sq; const k = Rcss / cfg.R0, P = [];
+    for (const band of cfg.bands) { const spr = sprites(band.key, band.rgb, band.ice), n = Math.round(band.n * Math.max(.45, k));
+      for (let i = 0; i < n; i++) { let d; do { d = band.in + Math.random() * (band.out - band.in); } while (band.gap && d > band.gap[0] && d < band.gap[1]);
+        const s = (band.rs[0] + Math.pow(Math.random(), 2.4) * (band.rs[1] - band.rs[0])) * Math.max(.6, k) * D;
+        P.push({r: d * R, th: Math.random() * 6.2832, w: 6.2832 / cfg.period * Math.pow(cfg.bands[0].in / d, 1.5) * (.98 + Math.random() * .04), s, at: spr.at, img: spr.map[i % spr.map.length], y: 0, x: 0}); } }
+    const out = Math.max(...cfg.bands.map(b => b.out)), W = Math.ceil(2 * out * R + 30 * D), back = [], front = [];
+    /* smooth ring body with fine concentric ringlets, baked once (already flattened), so it costs one drawImage per half */
+    const BH = Math.ceil(W * cfg.sq) + 4, BC = document.createElement('canvas'); BC.width = W; BC.height = BH; { const bg = BC.getContext('2d'), im = bg.createImageData(W, BH), px = im.data, cx = W / 2, cy = BH / 2;
+      for (let y = 0; y < BH; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x + .5 - cx, (y + .5 - cy) / cfg.sq) / R; let hit = null;
+        for (const b of cfg.bands) if (d >= b.in && d <= b.out) { hit = b; break; } if (!hit || (hit.gap && d > hit.gap[0] && d < hit.gap[1])) continue;
+        const e = Math.min(d - hit.in, hit.out - d) * R / D, edge = Math.min(1, e / 1.6), u = (d - hit.in) / (hit.out - hit.in), s1 = hit.key.length * 3 + hit.in * 10;
+        const rl = .5 + .22 * Math.sin(u * 61 + s1) + .16 * Math.sin(u * 143 + s1 * 2) + .12 * Math.sin(u * 311 + s1 * 3), lip = 1 + .9 * Math.pow(Math.max(0, 1 - e / 3), 2);
+        const [cr, cg, cb, ca] = hit.band, a = Math.min(1, ca * (.35 + rl) * edge * lip), i = (y * W + x) * 4;
+        px[i] = cr; px[i + 1] = cg; px[i + 2] = cb; px[i + 3] = a * 255; }
+      bg.putImageData(im, 0, 0); }
+    function band(g, sq, frontHalf){ g.save(); g.beginPath(); g.rect(-W, frontHalf ? 0 : -W, 2 * W, W); g.clip(); g.drawImage(BC, -W / 2, -BH / 2); g.restore(); }
+    return { W, update(t, sq){ back.length = 0; front.length = 0;
+        for (const q of P) { const an = q.th + t * q.w, sn = Math.sin(an); q.x = Math.cos(an) * q.r; q.y = sn * q.r * sq; q.k = 1 + .14 * sn; (sn < 0 ? back : front).push(q); }
+         },
+      draw(g, sq, frontHalf){ band(g, sq, frontHalf); const L = frontHalf ? front : back;
+        for (let i = 0; i < L.length; i++) { const q = L[i], m = q.img[pick(q.s * q.k)], z = m[2]; g.drawImage(q.at, m[0], m[1], z, z, q.x - z / 2, q.y - z / 2, z, z); } } }; }
+  const ROCK = [118, 112, 106], BROWN = [140, 112, 86], RED = [158, 92, 64], BLUEG = [104, 118, 150];
   const RINGS = {
-    jupiter: {R0: 300, n: 3200, dust: 90000, rockRGB: [128,124,120], rs: [3, 11], in: 1.35, out: 2.1, period: 30, sz: [.5, 1.3], rock: .35, spark: .2, bias: 1.3, rockCol: 'rgba(150,150,160,.95)',
-      pal: ['rgba(60,66,78,.85)','rgba(100,108,124,.85)','rgba(150,158,174,.9)','rgba(200,206,218,.9)','rgba(238,242,250,.95)'],
-      dens: d => .35 + .65 * Math.pow(Math.sin((d - 1.35) / .75 * Math.PI), .6) * (.6 + .4 * Math.pow(Math.sin(d * 21), 2))},
-    saturn: {R0: 100, n: 2600, dust: 80000, rockRGB: [170,156,134], rs: [2.4, 7], in: 1.24, out: 2.27, period: 22, sz: [.5, 1.2], rock: .3, spark: .15, bias: .8, rockCol: 'rgba(170,158,140,.95)',
-      pal: ['rgba(80,74,66,.9)','rgba(130,120,106,.9)','rgba(182,170,150,.92)','rgba(222,210,188,.95)','rgba(250,244,228,.97)'],
-      dens: (d, strip) => Math.min(1, stripD(d, strip, 1.24, 2.27) * 1.15) * (.55 + .45 * Math.pow(Math.sin(d * 70), 2))},
-    mars: {R0: 38, n: 420, dust: 7000, rockRGB: [150,92,66], rs: [2, 5], in: 1.35, out: 1.95, period: 16, sz: [.6, 1.4], rock: .3, spark: .2, rockCol: 'rgba(170,110,84,.95)',
-      pal: ['rgba(110,60,42,.85)','rgba(160,92,64,.9)','rgba(205,136,100,.9)','rgba(240,190,160,.95)'], dens: d => .5 + .5 * Math.pow(Math.sin(d * 18), 2)},
-    neptune: {R0: 46, n: 520, dust: 9000, rockRGB: [110,122,150], rs: [2, 5], in: 1.35, out: 2.05, period: 18, sz: [.6, 1.4], rock: .3, spark: .25, rockCol: 'rgba(120,135,170,.95)',
-      pal: ['rgba(60,72,100,.85)','rgba(100,120,160,.9)','rgba(160,180,215,.9)','rgba(220,230,250,.95)'], dens: d => .4 + .6 * Math.pow(Math.sin(d * 16), 2)}
+    jupiter: {R0: 300, period: 34, bands: [
+      {key: 'j1', in: 1.33, out: 1.5, n: 340, rs: [3, 10], rgb: ROCK, ice: .05, band: [168, 164, 160, .3]},
+      {key: 'j2', in: 1.63, out: 1.83, n: 400, rs: [3.5, 12], rgb: BROWN, ice: .1, band: [190, 150, 112, .34]},
+      {key: 'j3', in: 1.97, out: 2.2, n: 460, rs: [3.5, 13], rgb: [150, 156, 168], ice: .5, band: [178, 196, 225, .3]}]},
+    saturn: {R0: 100, period: 24, bands: [
+      {key: 's1', in: 1.24, out: 1.5, n: 220, rs: [1.6, 3.6], rgb: [132, 124, 112], ice: .4, band: [150, 138, 120, .22]},
+      {key: 's2', in: 1.55, out: 1.94, n: 720, rs: [2, 6], rgb: [196, 182, 156], ice: .7, band: [232, 218, 190, .55]},
+      {key: 's3', in: 2.03, out: 2.27, n: 420, rs: [2, 5.4], rgb: [176, 164, 142], ice: .65, band: [212, 200, 176, .42], gap: [2.18, 2.205]}]},
+    mars: {R0: 38, period: 16, bands: [{key: 'm1', in: 1.42, out: 1.95, n: 170, rs: [1.6, 4.2], rgb: RED, ice: 0, band: [200, 120, 88, .22]}]},
+    neptune: {R0: 46, period: 18, bands: [{key: 'n1', in: 1.42, out: 2.05, n: 190, rs: [1.6, 4.6], rgb: BLUEG, ice: .45, band: [140, 160, 210, .22]}]}
   };
   const DEF = [
     {k:'jupiter', cls:'pl-j', r:[150, 300, .27], tilt:.05, bright:.98, period:20, ring:[.45, [.95,.85,.72]], ra:-.18, sq:.22, pos:[[90,39],[103,28]]},
@@ -1694,8 +1719,8 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
   const st = document.getElementById('stars'); (st ? st.after(box) : document.body.prepend(box));
   const P = DEF.map(d => { const c = document.createElement('canvas'); c.className = d.cls; box.append(c); return Object.assign({c, g: c.getContext('2d'), rot: Math.random()}, d); });
   const base = 'assets/tex/';
-  Promise.all([...DEF.map(d => load(base + d.k + '.webp')), load(base + 'saturn_ring.png')]).then(imgs => {
-    const TW = 1024, TH = 512, TX = imgs.slice(0, DEF.length).map(i => pixels(i, TW, TH)), ring = pixels(imgs[DEF.length], 1024, 32);
+  Promise.all(DEF.map(d => load(base + d.k + '.webp'))).then(imgs => {
+    const TW = 1024, TH = 512, TX = imgs.slice(0, DEF.length).map(i => pixels(i, TW, TH));
     // Saturn and Neptune maps are almost pure bands, so spin is invisible: add their real storms and some longitudinal cloud texture
     function features(t, spots, mott){ for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) { const u = x / TW, v = y / TH, i = (y * TW + x) * 4;
         let f = 1 + mott * Math.sin(u * 18.85 + v * 20) * Math.sin(u * 31.4 - v * 35) + mott * .5 * Math.sin(u * 62.8 + v * 90);
@@ -1708,16 +1733,16 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     function build(){ const m = innerWidth < 700, b = Math.min(innerWidth, innerHeight * 1.4);
       const D = Math.min(devicePixelRatio || 1, 2);
       P.forEach((p, i) => { const R = Math.round(Math.min(m ? p.r[0] : p.r[1], b * p.r[2] * (m ? 1.3 : 1))), Rd = Math.round(R * D), Rs = Math.min(Rd, 300);
-        if (!p.s || p.Rd !== Rd) { p.s = Sphere(Rs, TX[i], TW, TH, p.tilt, p.bright); p.rg = Ring(Rd, RINGS[p.k], ring, D); p.Rd = Rd; }
+        if (!p.s || p.Rd !== Rd) { p.s = Sphere(Rs, TX[i], TW, TH, p.tilt, p.bright); p.rg = Ring(Rd, RINGS[p.k], D, R, p.sq); p.Rd = Rd; }
         const W = p.rg.W; p.c.width = p.c.height = W; p.c.style.width = p.c.style.height = (W / D) + "px"; p.cx = p.pos[m ? 1 : 0]; p.c.style.left = p.cx[0] + "vw"; p.c.style.top = p.cx[1] + "vh"; }); }
     build(); let last = 0, prev = 0;
     function frame(t){
       if (t - last > 33 || still) { const dt = prev ? Math.min(.1, (t - prev) / 1000) : 0; prev = t; last = t;
         for (const p of P) { p.rot += dt / p.period; p.rt = (p.rt || 0) + dt; if (!p.sd || t - p.sd > 70) { p.s.draw(p.rot); p.sd = t; } const g = p.g, W = p.c.width; g.clearRect(0, 0, W, W);
-          const sq = p.sq, a = p.ra; g.save(); g.translate(W / 2, W / 2); g.rotate(a);
-          p.rg.draw(g, sq, p.rt, false);
+          const sq = p.sq, a = p.ra; p.rg.update(p.rt, sq); g.save(); g.translate(W / 2, W / 2); g.rotate(a);
+          p.rg.draw(g, sq, false);
           g.rotate(-a); g.drawImage(p.s.c, -p.Rd - 1, -p.Rd - 1, 2 * p.Rd + 2, 2 * p.Rd + 2); g.rotate(a);
-          p.rg.draw(g, sq, p.rt, true);
+          p.rg.draw(g, sq, true);
           g.restore(); } }
       if (!still) requestAnimationFrame(frame); }
     requestAnimationFrame(frame);
