@@ -1088,14 +1088,14 @@ html.moved .cspot{opacity:1}
 </style>
 <style>/* v9: planets */
 .planets{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.planets canvas{position:absolute;will-change:transform}
-.pl-j{right:-11vw;top:6vh;opacity:.72;filter:drop-shadow(0 0 40px rgba(255,205,160,.10))}
-.pl-s{left:-7vw;bottom:-6vh;opacity:.8;filter:drop-shadow(0 0 26px rgba(255,220,170,.08))}
-.pl-m{left:44vw;top:15vh;opacity:.9}
-.pl-n{right:9vw;bottom:12vh;opacity:.7}
+.planets canvas{position:absolute;will-change:transform;transform:translate(-50%,-50%)}
+.pl-j{opacity:.72;filter:drop-shadow(0 0 40px rgba(255,205,160,.10))}
+.pl-s{opacity:.8;filter:drop-shadow(0 0 26px rgba(255,220,170,.08))}
+.pl-m{opacity:.9}
+.pl-n{opacity:.7}
 .cl-credit{display:block;margin-top:6px;font-size:10px;opacity:.55}
 .jnode span{text-align:center;line-height:1.15}.jnode small{display:block;font-size:.78em;opacity:.75;letter-spacing:.12em}
-@media(max-width:700px){.pl-j{right:-42vw;top:10vh;opacity:.42}.pl-s{left:-16vw;bottom:2vh;opacity:.5}.pl-m{left:4vw;top:16vh;opacity:.6}.pl-n{right:6vw;bottom:22vh;opacity:.5}}
+@media(max-width:700px){.pl-j{opacity:.42}.pl-s{opacity:.5}.pl-m{opacity:.6}.pl-n{opacity:.5}}
 </style>
 <div class="pm" id="pm" role="dialog" aria-modal="true" aria-label="Project case study"><div class="pm-box" id="pmBox"></div></div>
 
@@ -1498,7 +1498,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
 })();
 /* v10: real planet maps (NASA mission imagery via Solar System Scope, CC BY 4.0) spinning on their own axis */
 (function(){
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const still = false; // planets always spin on their axis (owner's request)
   const L = (() => { const v = [-.62, -.3, .72], m = Math.hypot(...v); return v.map(a => a / m); })();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   function pixels(img, w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; }
@@ -1516,18 +1516,19 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       for (let k = 0; k < n; k++) { const o = k * 5, i = M[o], uu = M[o + 1] + rot, tu = Math.floor((uu - Math.floor(uu)) * TW), ti = (M[o + 2] + tu) * 4, s = M[o + 3];
         p[i] = tex[ti] * s; p[i + 1] = tex[ti + 1] * s; p[i + 2] = tex[ti + 2] * s; p[i + 3] = M[o + 4]; }
       g.putImageData(img, 0, 0); } }; }
-  function ringImg(R, strip, SW){ const IN = 1.24, OUT = 2.27, W = Math.ceil(OUT * R * 2), c = document.createElement('canvas'); c.width = c.height = W;
+  function ringImg(R, strip, SW, k, tint){ const IN = 1.24, OUT = 2.27, W = Math.ceil(OUT * R * 2), c = document.createElement('canvas'); c.width = c.height = W;
     const g = c.getContext('2d'), im = g.createImageData(W, W), p = im.data, row = 16 * SW * 4;
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x - W / 2) / R, dy = (y - W / 2) / R, d = Math.hypot(dx, dy); if (d < IN || d > OUT) continue;
       const sx = Math.min(SW - 1, Math.floor((d - IN) / (OUT - IN) * SW)) * 4 + row, i = (y * W + x) * 4;
-      p[i] = strip[sx] * .92; p[i + 1] = strip[sx + 1] * .9; p[i + 2] = strip[sx + 2] * .86; p[i + 3] = strip[sx + 3]; }
+      const ang = Math.atan2(dy, dx), cl = .72 + .28 * Math.sin(ang * 7 + d * 13) * Math.sin(ang * 3 - d * 5) + .1 * Math.sin(ang * 23 + d * 40);
+      p[i] = strip[sx] * tint[0]; p[i + 1] = strip[sx + 1] * tint[1]; p[i + 2] = strip[sx + 2] * tint[2]; p[i + 3] = strip[sx + 3] * k * cl; }
     g.putImageData(im, 0, 0); return c; }
 
   const DEF = [
-    {k:'jupiter', cls:'pl-j', r:[150, 300, .27], tilt:.05, bright:.98, period:45},
-    {k:'saturn',  cls:'pl-s', r:[56, 100, .09],  tilt:-.12, bright:1, period:55, ring:true},
-    {k:'mars',    cls:'pl-m', r:[22, 38, .03],   tilt:.3, bright:1.05, period:30},
-    {k:'neptune', cls:'pl-n', r:[26, 46, .035],  tilt:-.4, bright:1, period:50}
+    {k:'jupiter', cls:'pl-j', r:[150, 300, .27], tilt:.05, bright:.98, period:20, ring:[.45, [.95,.85,.72]], ra:-.18, sq:.22, pos:[[90,39],[103,28]]},
+    {k:'saturn',  cls:'pl-s', r:[56, 100, .09],  tilt:-.12, bright:1, period:24, ring:[1, [.92,.9,.86]], ra:-.32, sq:.3, pos:[[9,81],[17,83]]},
+    {k:'mars',    cls:'pl-m', r:[22, 38, .03],   tilt:.3, bright:1.05, period:14, ring:[.6, [1,.7,.55]], ra:.25, sq:.32, pos:[[47,19],[10,19]]},
+    {k:'neptune', cls:'pl-n', r:[26, 46, .035],  tilt:-.4, bright:1, period:18, ring:[.6, [.75,.85,1]], ra:-.45, sq:.35, pos:[[88,83],[88,75]]}
   ];
   const box = document.createElement('div'); box.className = 'planets'; box.setAttribute('aria-hidden', 'true');
   const st = document.getElementById('stars'); (st ? st.after(box) : document.body.prepend(box));
@@ -1537,24 +1538,23 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     const TW = 1024, TH = 512, TX = imgs.slice(0, DEF.length).map(i => pixels(i, TW, TH)), ring = pixels(imgs[DEF.length], 1024, 32);
     function build(){ const m = innerWidth < 700, b = Math.min(innerWidth, innerHeight * 1.4);
       P.forEach((p, i) => { const R = Math.round(Math.min(m ? p.r[0] : p.r[1], b * p.r[2] * (m ? 1.3 : 1)));
-        if (!p.s || p.s.R !== R) { p.s = Sphere(R, TX[i], TW, TH, p.tilt, p.bright); if (p.ring) p.rg = ringImg(R, ring, 1024); }
-        const W = p.ring ? p.rg.width : p.s.D; p.c.width = p.c.height = W; }); }
+        if (!p.s || p.s.R !== R) { p.s = Sphere(R, TX[i], TW, TH, p.tilt, p.bright); p.rg = ringImg(R, ring, 1024, p.ring[0], p.ring[1]); }
+        const W = p.rg.width; p.c.width = p.c.height = W; p.cx = p.pos[m ? 1 : 0]; p.c.style.left = p.cx[0] + "vw"; p.c.style.top = p.cx[1] + "vh"; }); }
     build(); let last = 0, prev = 0;
     function frame(t){
       if (t - last > 33 || still) { const dt = prev ? Math.min(.1, (t - prev) / 1000) : 0; prev = t; last = t;
-        for (const p of P) { if (!still) p.rot += dt / p.period; p.s.draw(p.rot); const g = p.g, W = p.c.width; g.clearRect(0, 0, W, W);
-          if (!p.ring) { g.drawImage(p.s.c, 0, 0); continue; }
-          const sq = .3, a = -.32; g.save(); g.translate(W / 2, W / 2); g.rotate(a);
-          g.save(); g.beginPath(); g.rect(-W / 2, -W / 2, W, W / 2); g.clip(); g.scale(1, sq); g.drawImage(p.rg, -W / 2, -W / 2); g.restore();
+        for (const p of P) { p.rot += dt / p.period; p.spin = (p.spin || 0) + dt * .12; p.s.draw(p.rot); const g = p.g, W = p.c.width; g.clearRect(0, 0, W, W);
+          const sq = p.sq, a = p.ra; g.save(); g.translate(W / 2, W / 2); g.rotate(a);
+          g.save(); g.beginPath(); g.rect(-W / 2, -W / 2, W, W / 2); g.clip(); g.scale(1, sq); g.rotate(p.spin); g.drawImage(p.rg, -W / 2, -W / 2); g.restore();
           g.rotate(-a); g.drawImage(p.s.c, -p.s.D / 2, -p.s.D / 2); g.rotate(a);
-          g.save(); g.beginPath(); g.rect(-W / 2, 0, W, W / 2); g.clip(); g.scale(1, sq); g.drawImage(p.rg, -W / 2, -W / 2); g.restore();
+          g.save(); g.beginPath(); g.rect(-W / 2, 0, W, W / 2); g.clip(); g.scale(1, sq); g.rotate(p.spin); g.drawImage(p.rg, -W / 2, -W / 2); g.restore();
           g.restore(); } }
       if (!still) requestAnimationFrame(frame); }
     requestAnimationFrame(frame);
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); if (still) requestAnimationFrame(frame); }, 200); });
   }).catch(() => box.remove());
   addEventListener('scroll', () => { const k = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    P.forEach((p, i) => p.c.style.transform = `translate3d(0,${(-k * [90, 140, 60, 110][i]).toFixed(1)}px,0)`); }, {passive:true});
+    P.forEach((p, i) => p.c.style.transform = `translate(-50%,-50%) translate3d(0,${(-k * [90, 140, 60, 110][i]).toFixed(1)}px,0)`); }, {passive:true});
 })();
 
 /* v6: cursor dot leaves a smoky shadow trail (on move and on scroll) and lights up what it is over */
