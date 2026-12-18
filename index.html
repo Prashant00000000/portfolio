@@ -1517,7 +1517,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       const i = (y * w + x) * 4; p[i] = 225; p[i + 1] = 215 - 15 * n; p[i + 2] = 205 + 20 * (1 - n); p[i + 3] = a * 255; }
     g.putImageData(im, 0, 0); return c; }
   let GAL = [], MW = null; const makeGal = () => [{c: galaxy(640, 2, .3, 7), x: .27, y: .3, s: 520, inc: .5, tilt: -.5, rot: 0, per: 90, a: .75, m: 1},
-               {c: galaxy(420, 4, .36, 31), x: .66, y: .72, s: 300, inc: .38, tilt: .35, rot: 2, per: 70, a: .6, m: 0},
+               {c: galaxy(420, 4, .36, 31), x: .38, y: .8, s: 300, inc: .38, tilt: .35, rot: 2, per: 70, a: .6, m: 0},
                {c: galaxy(360, 2, .26, 99), x: .1, y: .12, s: 210, inc: .85, tilt: .2, rot: 4, per: 60, a: .55, m: 1}];
   // build after the page has painted so loading is not blocked
   const lazy = f => setTimeout(f, 150); addEventListener('load', () => lazy(() => { MW = milkyWay(); GAL = makeGal(); }));
@@ -1526,7 +1526,55 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     x.globalCompositeOperation = 'lighter';
     if (MW) { x.save(); x.translate(W / 2, H / 2); x.rotate(-.42); x.globalAlpha = mob ? .16 : .27; x.drawImage(MW, -Math.hypot(W, H) * .6, -H * .32, Math.hypot(W, H) * 1.2, H * .64); x.restore(); }
     for (const G of GAL) { if (mob && !G.m) continue; G.rot += dt * 6.2832 / G.per; const sz = mob ? G.s * .6 : G.s;
-      x.save(); x.globalAlpha = G.a; x.translate(G.x * W, G.y * H); x.rotate(G.tilt); x.scale(1, G.inc); x.rotate(G.rot); x.drawImage(G.c, -sz / 2, -sz / 2, sz, sz); x.restore(); }
+      x.save(); x.globalAlpha = G.a * (mob ? .5 : 1); x.translate(G.x * W, G.y * H); x.rotate(G.tilt); x.scale(1, G.inc); x.rotate(G.rot); x.drawImage(G.c, -sz / 2, -sz / 2, sz, sz); x.restore(); }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  // v14: emission nebulae, a black hole with a spinning accretion disc, and a few Polaris-like bright stars
+  function nebula(w, h, sd, hot){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), p = im.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w - .5, v = y / h - .5, warp = fbm(x / 70 + sd, y / 70 - sd) - .5,
+        rad = Math.hypot(u * 1.15, v * 1.5) + warp * .35, mask = Math.max(0, 1 - rad * 2.1);
+      if (mask <= 0) continue; const n1 = fbm(x / 34 + sd * 3, y / 34), n2 = fbm(x / 18 - sd, y / 18 + sd), dust = fbm(x / 22 + 40 + sd, y / 14 + 7);
+      const ha = Math.pow(n1, 1.6) * mask * 1.7, o3 = Math.pow(Math.max(0, n2 - .35), 1.4) * Math.max(0, 1 - rad * 3.2) * 2.4, lane = Math.max(0, Math.min(1, (dust - .52) * 4));
+      let R = hot[0] * ha + 60 * o3, G = hot[1] * ha + 190 * o3, B = hot[2] * ha + 210 * o3, A = Math.min(1, (ha * .9 + o3 * .8)) * (1 - lane * .85);
+      const i = (y * w + x) * 4; p[i] = Math.min(255, R); p[i + 1] = Math.min(255, G); p[i + 2] = Math.min(255, B); p[i + 3] = A * 255; }
+    g.putImageData(im, 0, 0);
+    const o = document.createElement('canvas'); o.width = w * 2; o.height = h * 2; const og = o.getContext('2d'); og.filter = 'blur(3px)'; og.drawImage(c, 0, 0, w * 2, h * 2); og.filter = 'none';
+    og.globalCompositeOperation = 'lighter'; for (let i = 0; i < 90; i++) { const X = w * (1 + (Math.random() - .5) * 1.1), Y = h * (1 + (Math.random() - .5) * 1.0), b = Math.random();
+      og.fillStyle = `rgba(255,255,255,${.4 + b * .6})`; og.fillRect(X, Y, b > .9 ? 1.8 : 1, b > .9 ? 1.8 : 1); if (b > .93) blob(og, X, Y, 7, '200,220,255', .35); }
+    return o; }
+  function bhDisc(R){ const S = Math.ceil(R * 9), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), p = im.data, C = S / 2;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dx = x - C, dy = y - C, d = Math.hypot(dx, dy) / R; if (d < 1.55 || d > 4.4) continue;
+      const an = Math.atan2(dy, dx), st = fbm((an + 3.1416) * 9, d * 2.2), k = 1 - (d - 1.55) / 2.85, heat = Math.pow(k, 1.5);
+      const a = Math.min(1, (.25 + st * .95) * Math.pow(k, .7) * Math.min(1, (d - 1.55) * 4)), i = (y * S + x) * 4;
+      p[i] = 255; p[i + 1] = 120 + 135 * heat; p[i + 2] = 40 + 200 * Math.pow(heat, 2.2); p[i + 3] = a * 255; }
+    g.putImageData(im, 0, 0); return c; }
+  let NEB2 = [], BH = null; const POL = [[.58, .09], [.83, .7], [.04, .5], [.36, .93]];
+  addEventListener('load', () => setTimeout(() => { NEB2 = [{c: nebula(300, 210, 3, [255, 95, 110]), x: .22, y: .58, w: .44, a: .55, rot: 0, per: 400, m: 1},
+                                                         {c: nebula(220, 170, 11, [255, 140, 90]), x: .6, y: .24, w: .26, a: .45, rot: 1, per: 500, m: 0}];
+    BH = {c: bhDisc(34), R: 34, rot: 0}; }, 400));
+  let ex = 0;
+  function drawExtras(t){ const dt = ex ? Math.min(.1, (t - ex) / 1000) : 0; ex = t; const mob = W < 700;
+    x.globalCompositeOperation = 'lighter';
+    for (const n of NEB2) { if (mob && !n.m) continue; n.rot += dt * 6.2832 / n.per; const w = (mob ? .95 : n.w) * W, h = w * n.c.height / n.c.width;
+      x.save(); x.globalAlpha = n.a * (mob ? .4 : 1); x.translate((mob ? .5 : n.x) * W, (mob ? .55 : n.y) * H); x.rotate(n.rot); x.drawImage(n.c, -w / 2, -h / 2, w, h); x.restore(); }
+    // Polaris-like stars: sharp core, soft glow and thin diffraction spikes
+    POL.forEach(([px, py], i) => { if (mob && i > 1) return; const X = px * W, Y = py * H, f = .8 + .2 * Math.sin(t / 900 + i * 2.1) * Math.sin(t / 370 + i), L = (mob ? 26 : 46) * f;
+      x.globalAlpha = 1; blob(x, X, Y, 16 * f, '210,225,255', .5); blob(x, X, Y, 5, '255,255,255', 1);
+      for (const [dx, dy, l, a] of [[1, 0, L, .9], [0, 1, L, .9], [.707, .707, L * .45, .45], [.707, -.707, L * .45, .45]]) {
+        const gr = x.createLinearGradient(X - dx * l, Y - dy * l, X + dx * l, Y + dy * l); gr.addColorStop(0, 'rgba(220,232,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${a * f})`); gr.addColorStop(1, 'rgba(220,232,255,0)');
+        x.strokeStyle = gr; x.lineWidth = 1; x.beginPath(); x.moveTo(X - dx * l, Y - dy * l); x.lineTo(X + dx * l, Y + dy * l); x.stroke(); }
+      x.fillStyle = '#fff'; x.fillRect(X - 1.2, Y - 1.2, 2.4, 2.4); });
+    // black hole: back of the disc, lensed arcs, shadow, photon ring, front of the disc
+    if (BH) { BH.rot += dt * 6.2832 / 9; const s = mob ? .5 : 1, R = BH.R * s, X = (mob ? .8 : .57) * W, Y = (mob ? .93 : .6) * H, S = BH.c.width * s, sq = .17;
+      blob(x, X, Y, R * 6, '255,150,70', .16);
+      x.save(); x.translate(X, Y); x.rotate(-.12);
+      x.save(); x.beginPath(); x.rect(-S, -S, 2 * S, S); x.clip(); x.scale(1, sq); x.rotate(BH.rot); x.drawImage(BH.c, -S / 2, -S / 2, S, S); x.restore();
+      x.save(); x.scale(1, .92); x.lineCap = 'round'; x.strokeStyle = 'rgba(255,170,90,.18)'; x.lineWidth = R * .9; x.beginPath(); x.arc(0, 0, R * 1.62, Math.PI * 1.04, Math.PI * 1.96); x.stroke();
+      x.strokeStyle = 'rgba(255,214,160,.85)'; x.lineWidth = R * .32; x.beginPath(); x.arc(0, 0, R * 1.62, Math.PI * 1.04, Math.PI * 1.96); x.stroke();
+      x.strokeStyle = 'rgba(255,190,130,.45)'; x.lineWidth = R * .16; x.beginPath(); x.arc(0, 0, R * 1.5, Math.PI * .08, Math.PI * .92); x.stroke(); x.restore();
+      x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.beginPath(); x.arc(0, 0, R * 1.3, 0, 6.2832); x.fill();
+      x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,200,150,.25)'; x.lineWidth = 6 * s; x.beginPath(); x.arc(0, 0, R * 1.36, 0, 6.2832); x.stroke(); x.strokeStyle = 'rgba(255,240,215,.95)'; x.lineWidth = 1.4 * s; x.beginPath(); x.arc(0, 0, R * 1.34, 0, 6.2832); x.stroke();
+      x.save(); x.beginPath(); x.rect(-S, 0, 2 * S, S); x.clip(); x.scale(1, sq); x.rotate(BH.rot); x.drawImage(BH.c, -S / 2, -S / 2, S, S); x.restore();
+      x.restore(); }
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
 
   const NEB = [[255,150,90,.035],[190,185,180,.05],[110,105,100,.06],[255,175,125,.025],[215,212,208,.04],[70,66,62,.07],[255,140,80,.02]];
@@ -1552,6 +1600,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       x.globalAlpha = al; x.fillStyle = s.warm ? '#ffe6cc' : s.blue ? '#dfe9ff' : '#ffffff'; x.fillRect(s.x - p / 2, s.y - p / 2, p, p);
       if (s.big) { x.globalAlpha = al * .22; x.fillRect(s.x - p * .9, s.y - p * .9, p * 1.8, p * 1.8); } }
     x.globalAlpha = 1;
+    drawExtras(t);
     // shooting stars: a new one every 0.6-2.2 s, up to 4 at once
     /* shooting stars turned off (owner's request) */ if (false && t > nextShot) { nextShot = t + 600 + Math.random() * 1600; if (SHS.length < 4) { const ang = (Math.random() < .5 ? .35 : 2.45) + Math.random() * .5, sp = 700 + Math.random() * 700;
         SHS.push({x: Math.random() * W, y: Math.random() * H * .6, vx: Math.cos(ang) * sp, vy: Math.abs(Math.sin(ang)) * sp, len: 140 + Math.random() * 200, life: 1, dec: .9 + Math.random() * .7, w: 1.8 + Math.random() * 1.6, lt: t}); } }
@@ -1566,7 +1615,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     if (!still) requestAnimationFrame(draw); }
   init(); addEventListener('resize', init); requestAnimationFrame(draw);
 })();
-/* v11: particle rings + real planet maps (NASA mission imagery via Solar System Scope, CC BY 4.0) spinning on their own axis */
+/* v14: crisp HiDPI rings with shaded asteroids. v11: particle rings + real planet maps (NASA mission imagery via Solar System Scope, CC BY 4.0) spinning on their own axis */
 (function(){
   const still = false; // planets always spin on their axis (owner's request)
   const L = (() => { const v = [-.62, -.3, .72], m = Math.hypot(...v); return v.map(a => a / m); })();
@@ -1586,46 +1635,60 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       for (let k = 0; k < n; k++) { const o = k * 5, i = M[o], uu = M[o + 1] + rot, tu = Math.floor((uu - Math.floor(uu)) * TW), ti = (M[o + 2] + tu) * 4, s = M[o + 3];
         p[i] = tex[ti] * s; p[i + 1] = tex[ti + 1] * s; p[i + 2] = tex[ti + 2] * s; p[i + 3] = M[o + 4]; }
       g.putImageData(img, 0, 0); } }; }
-  /* rings made of thousands of orbiting particles and rocks; inner ones orbit faster (Kepler) */
-  function Ring(R, cfg, strip){ const N = Math.round(cfg.n * Math.pow(R / cfg.R0, 2)), B = cfg.pal.length, buckets = Array.from({length: B + 2}, () => []);
-    const rr = new Float32Array(N), th = new Float32Array(N), w = new Float32Array(N), sz = new Float32Array(N); let k = 0, guard = 0;
+  /* v14: shaded asteroid sprites (irregular rocks with craters, lit from the same side as the planets) */
+  function rockSprites(rgb, n){ const out = []; for (let k = 0; k < n; k++) { const S = 40, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), C = S / 2, V = 7 + Math.floor(Math.random() * 5), pts = [];
+      for (let i = 0; i < V; i++) { const an = i / V * 6.2832 + (Math.random() - .5) * .5, rr = S * .32 * (.62 + Math.random() * .38); pts.push([C + Math.cos(an) * rr, C + Math.sin(an) * rr * (.7 + Math.random() * .3)]); }
+      g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.save(); g.clip();
+      const gr = g.createRadialGradient(C - S * .14, C - S * .14, 1, C, C, S * .42), [R0, G0, B0] = rgb;
+      gr.addColorStop(0, `rgb(${Math.min(255, R0 + 70)},${Math.min(255, G0 + 70)},${Math.min(255, B0 + 65)})`); gr.addColorStop(.45, `rgb(${R0},${G0},${B0})`); gr.addColorStop(1, `rgb(${R0 * .22 | 0},${G0 * .22 | 0},${B0 * .24 | 0})`);
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 40; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.08)'; g.fillRect(Math.random() * S, Math.random() * S, 1.5, 1.5); }
+      for (let i = 0; i < 3; i++) { const x = C + (Math.random() - .5) * S * .35, y = C + (Math.random() - .5) * S * .3, cr = 1.5 + Math.random() * 2.5;
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x, y, cr, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = .8; g.beginPath(); g.arc(x + .6, y + .6, cr, 3.6, 5.6); g.stroke(); }
+      g.restore(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); out.push(c); }
+    return out; }
+  /* rings: a crisp dust layer that spins as a whole + individual grains, shaded rocks and sparkles orbiting at Kepler speeds */
+  function Ring(R, cfg, strip, D){ const N = Math.round(cfg.n * Math.pow(R / D / cfg.R0, 2)), B = cfg.pal.length, buckets = Array.from({length: B + 2}, () => []);
+    const rr = new Float32Array(N), th = new Float32Array(N), w = new Float32Array(N), sz = new Float32Array(N), sp = new Uint8Array(N); let k = 0, guard = 0;
+    const SPR = rockSprites(cfg.rockRGB, 18);
     while (k < N && guard++ < N * 40) { const d = cfg.in + Math.random() * (cfg.out - cfg.in); if (Math.random() > cfg.dens(d, strip)) continue;
-      rr[k] = d * R; th[k] = Math.random() * 6.2832; w[k] = 6.2832 / cfg.period * Math.pow(cfg.in / d, 1.5) * (.97 + Math.random() * .06);
+      rr[k] = d * R; th[k] = Math.random() * 6.2832; w[k] = 6.2832 / cfg.period * Math.pow(cfg.in / d, 1.5) * (.97 + Math.random() * .06); sp[k] = Math.floor(Math.random() * SPR.length);
       const q = Math.random(); let bk;
-      if (q < cfg.rock) { bk = B; sz[k] = 2.2 + Math.random() * 2.8; } else if (q < cfg.rock + cfg.spark) { bk = B + 1; sz[k] = 1.2 + Math.random() * 1.2; }
-      else { bk = Math.min(B - 1, Math.floor(Math.pow(Math.random(), cfg.bias || 1) * B)); sz[k] = cfg.sz[0] + Math.random() * (cfg.sz[1] - cfg.sz[0]); }
+      if (q < cfg.rock) { bk = B; sz[k] = (cfg.rs[0] + Math.pow(Math.random(), 2.2) * (cfg.rs[1] - cfg.rs[0])) * D; } else if (q < cfg.rock + cfg.spark) { bk = B + 1; sz[k] = (.9 + Math.random() * .8) * D; }
+      else { bk = Math.min(B - 1, Math.floor(Math.pow(Math.random(), cfg.bias || 1) * B)); sz[k] = (cfg.sz[0] + Math.random() * (cfg.sz[1] - cfg.sz[0])) * D; }
       buckets[bk].push(k); k++; }
-    const cols = [...cfg.pal, cfg.rockCol || 'rgba(160,150,136,.95)', 'rgba(255,255,250,.95)'];
-    // dense dust layer, drawn once from above, then spun as a whole
-    const W = Math.ceil(2 * cfg.out * R + 12), dust = document.createElement('canvas'); dust.width = dust.height = W; const dg = dust.getContext('2d'), DN = Math.round(cfg.dust * Math.pow(R / cfg.R0, 2));
+    const W = Math.ceil(2 * cfg.out * R + 24 * D), dust = document.createElement('canvas'); dust.width = dust.height = W; const dg = dust.getContext('2d'), DN = Math.round(cfg.dust * Math.pow(R / cfg.R0, 2));
     for (let n = 0, gd = 0; n < DN && gd < DN * 40; gd++) { const d = cfg.in + Math.random() * (cfg.out - cfg.in); if (Math.random() > cfg.dens(d, strip)) continue; n++;
-      const an = Math.random() * 6.2832, x = W / 2 + Math.cos(an) * d * R, y = W / 2 + Math.sin(an) * d * R, sz = .5 + Math.random() * (cfg.sz[1] - .3);
-      dg.fillStyle = cfg.pal[Math.min(cfg.pal.length - 1, Math.floor(Math.pow(Math.random(), cfg.bias || 1) * cfg.pal.length))]; dg.fillRect(x, y, sz, sz); }
+      const an = Math.random() * 6.2832, x = W / 2 + Math.cos(an) * d * R, y = W / 2 + Math.sin(an) * d * R, z = (.45 + Math.random() * .75) * D;
+      dg.fillStyle = cfg.pal[Math.min(cfg.pal.length - 1, Math.floor(Math.pow(Math.random(), cfg.bias || 1) * cfg.pal.length))]; dg.fillRect(x, y, z, z); }
     const dw = 6.2832 / (cfg.period * 1.6);
     return { W, draw(g, sq, t, front){
       g.save(); g.beginPath(); g.rect(-W, front ? 0 : -W, 2 * W, W); g.clip(); g.scale(1, sq); g.rotate(t * dw); g.drawImage(dust, -W / 2, -W / 2); g.restore();
-      for (let b = 0; b < cols.length; b++) { const L = buckets[b]; if (!L.length) continue; g.beginPath();
-        for (let j = 0; j < L.length; j++) { const i = L[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue;
-          const x = Math.cos(an) * rr[i], s = sz[i]; g.rect(x - s / 2, y - s * .35, s, s * .7); }
-        g.fillStyle = cols[b]; g.fill(); } } }; }
+      for (let b = 0; b < B; b++) { const L = buckets[b]; if (!L.length) continue; g.beginPath();
+        for (let j = 0; j < L.length; j++) { const i = L[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue; const s = sz[i]; g.rect(Math.cos(an) * rr[i] - s / 2, y - s / 2, s, s); }
+        g.fillStyle = cfg.pal[b]; g.fill(); }
+      const RK = buckets[B]; for (let j = 0; j < RK.length; j++) { const i = RK[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue; const s = sz[i]; g.drawImage(SPR[sp[i]], Math.cos(an) * rr[i] - s / 2, y - s / 2, s, s); }
+      const SP = buckets[B + 1]; g.fillStyle = 'rgba(255,255,252,.95)'; g.beginPath();
+      for (let j = 0; j < SP.length; j++) { const i = SP[j], an = th[i] + t * w[i], y = Math.sin(an) * rr[i] * sq; if ((y >= 0) !== front) continue; const s = sz[i]; g.rect(Math.cos(an) * rr[i] - s / 2, y - s / 2, s, s); }
+      g.fill(); } }; }
   const stripD = (d, strip, i0, i1) => { const x = Math.max(0, Math.min(1023, Math.floor((d - i0) / (i1 - i0) * 1024))); return strip[(16 * 1024 + x) * 4 + 3] / 255; };
   const RINGS = {
-    jupiter: {R0: 300, n: 2600, dust: 70000, in: 1.35, out: 2.1, period: 30, sz: [.6, 2], rock: .3, spark: .25, bias: 1.3, rockCol: 'rgba(150,150,160,.95)',
+    jupiter: {R0: 300, n: 3200, dust: 90000, rockRGB: [128,124,120], rs: [3, 11], in: 1.35, out: 2.1, period: 30, sz: [.5, 1.3], rock: .35, spark: .2, bias: 1.3, rockCol: 'rgba(150,150,160,.95)',
       pal: ['rgba(60,66,78,.85)','rgba(100,108,124,.85)','rgba(150,158,174,.9)','rgba(200,206,218,.9)','rgba(238,242,250,.95)'],
       dens: d => .35 + .65 * Math.pow(Math.sin((d - 1.35) / .75 * Math.PI), .6) * (.6 + .4 * Math.pow(Math.sin(d * 21), 2))},
-    saturn: {R0: 100, n: 2200, dust: 60000, in: 1.24, out: 2.27, period: 22, sz: [.7, 1.7], rock: .25, spark: .2, bias: .8, rockCol: 'rgba(170,158,140,.95)',
+    saturn: {R0: 100, n: 2600, dust: 80000, rockRGB: [170,156,134], rs: [2.4, 7], in: 1.24, out: 2.27, period: 22, sz: [.5, 1.2], rock: .3, spark: .15, bias: .8, rockCol: 'rgba(170,158,140,.95)',
       pal: ['rgba(80,74,66,.9)','rgba(130,120,106,.9)','rgba(182,170,150,.92)','rgba(222,210,188,.95)','rgba(250,244,228,.97)'],
       dens: (d, strip) => Math.min(1, stripD(d, strip, 1.24, 2.27) * 1.15) * (.55 + .45 * Math.pow(Math.sin(d * 70), 2))},
-    mars: {R0: 38, n: 350, dust: 5000, in: 1.35, out: 1.95, period: 16, sz: [.6, 1.4], rock: .3, spark: .2, rockCol: 'rgba(170,110,84,.95)',
+    mars: {R0: 38, n: 420, dust: 7000, rockRGB: [150,92,66], rs: [2, 5], in: 1.35, out: 1.95, period: 16, sz: [.6, 1.4], rock: .3, spark: .2, rockCol: 'rgba(170,110,84,.95)',
       pal: ['rgba(110,60,42,.85)','rgba(160,92,64,.9)','rgba(205,136,100,.9)','rgba(240,190,160,.95)'], dens: d => .5 + .5 * Math.pow(Math.sin(d * 18), 2)},
-    neptune: {R0: 46, n: 450, dust: 6500, in: 1.35, out: 2.05, period: 18, sz: [.6, 1.4], rock: .3, spark: .25, rockCol: 'rgba(120,135,170,.95)',
+    neptune: {R0: 46, n: 520, dust: 9000, rockRGB: [110,122,150], rs: [2, 5], in: 1.35, out: 2.05, period: 18, sz: [.6, 1.4], rock: .3, spark: .25, rockCol: 'rgba(120,135,170,.95)',
       pal: ['rgba(60,72,100,.85)','rgba(100,120,160,.9)','rgba(160,180,215,.9)','rgba(220,230,250,.95)'], dens: d => .4 + .6 * Math.pow(Math.sin(d * 16), 2)}
   };
   const DEF = [
     {k:'jupiter', cls:'pl-j', r:[150, 300, .27], tilt:.05, bright:.98, period:20, ring:[.45, [.95,.85,.72]], ra:-.18, sq:.22, pos:[[90,39],[103,28]]},
     {k:'saturn',  cls:'pl-s', r:[56, 100, .09],  tilt:-.12, bright:1, period:16, ring:[1, [.92,.9,.86]], ra:-.32, sq:.3, pos:[[9,81],[17,83]]},
-    {k:'mars',    cls:'pl-m', r:[22, 38, .03],   tilt:.3, bright:1.05, period:14, ring:[.6, [1,.7,.55]], ra:.25, sq:.32, pos:[[47,19],[10,19]]},
-    {k:'neptune', cls:'pl-n', r:[26, 46, .035],  tilt:-.4, bright:1, period:12, ring:[.6, [.75,.85,1]], ra:-.45, sq:.35, pos:[[88,83],[88,75]]}
+    {k:'mars',    cls:'pl-m', r:[22, 38, .03],   tilt:.3, bright:1.05, period:14, ring:[.6, [1,.7,.55]], ra:.25, sq:.32, pos:[[47,19],[92,60]]},
+    {k:'neptune', cls:'pl-n', r:[26, 46, .035],  tilt:-.4, bright:1, period:12, ring:[.6, [.75,.85,1]], ra:-.45, sq:.35, pos:[[72,90],[88,75]]}
   ];
   const box = document.createElement('div'); box.className = 'planets'; box.setAttribute('aria-hidden', 'true');
   const st = document.getElementById('stars'); (st ? st.after(box) : document.body.prepend(box));
@@ -1643,16 +1706,17 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     features(TX[1], [{u:.2, v:.36, w:.07, h:.035, c:[250,244,226], a:.95}, {u:.27, v:.355, w:.09, h:.02, c:[240,232,210], a:.7}, {u:.62, v:.58, w:.035, h:.02, c:[150,120,80], a:.7}, {u:.8, v:.3, w:.03, h:.018, c:[248,240,220], a:.8}, {u:.45, v:.66, w:.04, h:.018, c:[245,236,214], a:.7}], .12);
     features(TX[3], [{u:.4, v:.62, w:.07, h:.045, c:[18,30,90], a:.95}, {u:.42, v:.575, w:.06, h:.014, c:[235,240,255], a:.9}, {u:.72, v:.7, w:.03, h:.018, c:[240,245,255], a:.9}, {u:.1, v:.3, w:.12, h:.012, c:[230,238,255], a:.75}, {u:.85, v:.4, w:.05, h:.02, c:[30,45,120], a:.8}], .1);
     function build(){ const m = innerWidth < 700, b = Math.min(innerWidth, innerHeight * 1.4);
-      P.forEach((p, i) => { const R = Math.round(Math.min(m ? p.r[0] : p.r[1], b * p.r[2] * (m ? 1.3 : 1)));
-        if (!p.s || p.s.R !== R) { p.s = Sphere(R, TX[i], TW, TH, p.tilt, p.bright); p.rg = Ring(R, RINGS[p.k], ring); }
-        const W = p.rg.W; p.c.width = p.c.height = W; p.cx = p.pos[m ? 1 : 0]; p.c.style.left = p.cx[0] + "vw"; p.c.style.top = p.cx[1] + "vh"; }); }
+      const D = Math.min(devicePixelRatio || 1, 2);
+      P.forEach((p, i) => { const R = Math.round(Math.min(m ? p.r[0] : p.r[1], b * p.r[2] * (m ? 1.3 : 1))), Rd = Math.round(R * D), Rs = Math.min(Rd, 300);
+        if (!p.s || p.Rd !== Rd) { p.s = Sphere(Rs, TX[i], TW, TH, p.tilt, p.bright); p.rg = Ring(Rd, RINGS[p.k], ring, D); p.Rd = Rd; }
+        const W = p.rg.W; p.c.width = p.c.height = W; p.c.style.width = p.c.style.height = (W / D) + "px"; p.cx = p.pos[m ? 1 : 0]; p.c.style.left = p.cx[0] + "vw"; p.c.style.top = p.cx[1] + "vh"; }); }
     build(); let last = 0, prev = 0;
     function frame(t){
       if (t - last > 33 || still) { const dt = prev ? Math.min(.1, (t - prev) / 1000) : 0; prev = t; last = t;
-        for (const p of P) { p.rot += dt / p.period; p.rt = (p.rt || 0) + dt; p.s.draw(p.rot); const g = p.g, W = p.c.width; g.clearRect(0, 0, W, W);
+        for (const p of P) { p.rot += dt / p.period; p.rt = (p.rt || 0) + dt; if (!p.sd || t - p.sd > 70) { p.s.draw(p.rot); p.sd = t; } const g = p.g, W = p.c.width; g.clearRect(0, 0, W, W);
           const sq = p.sq, a = p.ra; g.save(); g.translate(W / 2, W / 2); g.rotate(a);
           p.rg.draw(g, sq, p.rt, false);
-          g.rotate(-a); g.drawImage(p.s.c, -p.s.D / 2, -p.s.D / 2); g.rotate(a);
+          g.rotate(-a); g.drawImage(p.s.c, -p.Rd - 1, -p.Rd - 1, 2 * p.Rd + 2, 2 * p.Rd + 2); g.rotate(a);
           p.rg.draw(g, sq, p.rt, true);
           g.restore(); } }
       if (!still) requestAnimationFrame(frame); }
