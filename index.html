@@ -1474,15 +1474,20 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
 })();
 </script>
 <script>
-/* v6: deep space background: drifting smoky nebula + many small twinkling stars */
+/* v12: brighter shining stars + frequent shooting stars. v6: deep space background: drifting smoky nebula + many small twinkling stars */
 (function(){
   const c = document.createElement('canvas'); c.id = 'stars'; c.setAttribute('aria-hidden', 'true'); document.body.prepend(c);
-  const x = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let S = [], N = [], WS = [], SH = null, W, H, D;
+  const x = c.getContext('2d'), still = false; let S = [], N = [], WS = [], SHS = [], nextShot = 0, W, H, D;
+  // v12: glowing star sprites (core + halo), drawn additively so they really shine
+  function sprite(rgb){ const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.08, `rgba(${rgb},1)`); gr.addColorStop(.22, `rgba(${rgb},.45)`); gr.addColorStop(.5, `rgba(${rgb},.1)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s; }
+  const SPR = [sprite('235,242,255'), sprite('255,226,196'), sprite('200,220,255'), sprite('255,250,240')];
   const NEB = [[255,150,90,.035],[190,185,180,.05],[110,105,100,.06],[255,175,125,.025],[215,212,208,.04],[70,66,62,.07],[255,140,80,.02]];
   function init(){ D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
-    const n = Math.round(Math.min(800, W * H / 1700)); S = [];
-    for (let i = 0; i < n; i++) { const r = Math.random(), big = r < .07, mid = r < .25;
-      S.push({x: Math.random() * W, y: Math.random() * H, r: big ? 1.3 + Math.random() * .7 : mid ? .8 + Math.random() * .4 : .35 + Math.random() * .45, a: big ? 1 : mid ? .95 : .5 + Math.random() * .4, sp: .4 + Math.random() * 1.4, ph: Math.random() * 6.3, big, warm: Math.random() < .25}); }
+    const n = Math.round(Math.min(900, W * H / 1500)); S = [];
+    for (let i = 0; i < n; i++) { const r = Math.random(), big = r < .1, mid = r < .3;
+      S.push({x: Math.random() * W, y: Math.random() * H, r: big ? 1.3 + Math.random() * .7 : mid ? .8 + Math.random() * .4 : .35 + Math.random() * .45, a: big ? 1 : mid ? .95 : .5 + Math.random() * .4, sp: .6 + Math.random() * 2.2, ph: Math.random() * 6.3, big, mid, warm: Math.random() < .25, spr: SPR[Math.floor(Math.random() * SPR.length)], fl: 0}); }
     WS = Array.from({length: 14}, () => ({x: Math.random() * W, y: Math.random() * H, r: 120 + Math.random() * 260, sx: 1 + Math.random() * 1.6, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .12, rot: Math.random() * 3, vr: (Math.random() - .5) * .0008, a: .025 + Math.random() * .03, warm: Math.random() < .35}));
     N = NEB.map((col, i) => ({col, x: Math.random() * W, y: Math.random() * H, r: Math.max(W, H) * (.35 + Math.random() * .3), vx: (Math.random() - .5) * .08, vy: (Math.random() - .5) * .06, ph: i * 1.7})); }
   function draw(t){ x.clearRect(0, 0, W, H);
@@ -1493,15 +1498,23 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     for (const w of WS) { w.x += w.vx; w.y += w.vy; w.rot += w.vr; if (w.x < -w.r * 2) w.x = W + w.r; if (w.x > W + w.r * 2) w.x = -w.r; if (w.y < -w.r) w.y = H + w.r; if (w.y > H + w.r) w.y = -w.r;
       x.save(); x.translate(w.x, w.y); x.rotate(w.rot); x.scale(w.sx, 1); const g2 = x.createRadialGradient(0, 0, 0, 0, 0, w.r), c2 = w.warm ? '255,170,120' : '200,195,190';
       g2.addColorStop(0, `rgba(${c2},${w.a})`); g2.addColorStop(.5, `rgba(${c2},${w.a * .4})`); g2.addColorStop(1, `rgba(${c2},0)`); x.fillStyle = g2; x.beginPath(); x.arc(0, 0, w.r, 0, 6.283); x.fill(); x.restore(); }
-    for (const s of S) { const tw = .5 + .5 * Math.sin(t / 1000 * s.sp + s.ph), al = Math.min(1, s.a * (.6 + .5 * tw));
-      x.fillStyle = s.warm ? `rgba(255,222,190,${al})` : `rgba(235,240,255,${al})`;
-      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
-      if (s.big) { const hg = x.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3.2); hg.addColorStop(0, `rgba(255,248,238,${al * .4})`); hg.addColorStop(1, 'rgba(255,245,230,0)'); x.fillStyle = hg; x.beginPath(); x.arc(s.x, s.y, s.r * 3.2, 0, 6.283); x.fill(); }
- }
-    if (!SH && !still && Math.random() < .004) { const a = .5 + Math.random() * .5; SH = {x: Math.random() * W, y: Math.random() * H * .5, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, l: 1}; }
-    if (SH) { SH.x += SH.vx; SH.y += SH.vy; SH.l -= .02; const g3 = x.createLinearGradient(SH.x, SH.y, SH.x - SH.vx * 12, SH.y - SH.vy * 12);
-      g3.addColorStop(0, `rgba(255,240,225,${SH.l})`); g3.addColorStop(1, 'rgba(255,200,150,0)'); x.strokeStyle = g3; x.lineWidth = 1.4;
-      x.beginPath(); x.moveTo(SH.x, SH.y); x.lineTo(SH.x - SH.vx * 12, SH.y - SH.vy * 12); x.stroke(); if (SH.l <= 0) SH = null; }
+    x.globalCompositeOperation = 'lighter';
+    for (const s of S) { const tw = .55 + .3 * Math.sin(t / 1000 * s.sp + s.ph) + .15 * Math.sin(t / 1000 * s.sp * 3.7 + s.ph * 2);
+      if (s.fl <= 0 && (s.big || s.mid) && Math.random() < .0009) s.fl = 1; if (s.fl > 0) s.fl -= .025;
+      const al = Math.min(1, s.a * tw * 1.35 + Math.max(0, s.fl) * .8), sz = s.r * (s.big ? 15 : s.mid ? 10 : 6.5) * (1 + Math.max(0, s.fl) * 1.6);
+      x.globalAlpha = al; x.drawImage(s.spr, s.x - sz / 2, s.y - sz / 2, sz, sz); }
+    x.globalAlpha = 1;
+    // shooting stars: a new one every 0.6-2.2 s, up to 4 at once
+    if (t > nextShot) { nextShot = t + 600 + Math.random() * 1600; if (SHS.length < 4) { const ang = (Math.random() < .5 ? .35 : 2.45) + Math.random() * .5, sp = 700 + Math.random() * 700;
+        SHS.push({x: Math.random() * W, y: Math.random() * H * .6, vx: Math.cos(ang) * sp, vy: Math.abs(Math.sin(ang)) * sp, len: 140 + Math.random() * 200, life: 1, dec: .9 + Math.random() * .7, w: 1.8 + Math.random() * 1.6, lt: t}); } }
+    for (let i = SHS.length - 1; i >= 0; i--) { const s = SHS[i], dt = Math.min(.05, (t - s.lt) / 1000); s.lt = t; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.dec * dt;
+      if (s.life <= 0 || s.x < -300 || s.x > W + 300 || s.y > H + 300) { SHS.splice(i, 1); continue; }
+      const m = Math.hypot(s.vx, s.vy), ux = s.vx / m, uy = s.vy / m, tx = s.x - ux * s.len, ty = s.y - uy * s.len, a = Math.min(1, s.life * 1.6);
+      const g3 = x.createLinearGradient(s.x, s.y, tx, ty); g3.addColorStop(0, `rgba(255,255,255,${a})`); g3.addColorStop(.25, `rgba(255,225,190,${a * .55})`); g3.addColorStop(1, 'rgba(255,190,140,0)');
+      x.strokeStyle = g3; x.lineCap = 'round'; x.lineWidth = s.w; x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(tx, ty); x.stroke();
+      x.lineWidth = s.w * 3; x.globalAlpha = .25; x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - ux * s.len * .35, s.y - uy * s.len * .35); x.stroke(); x.globalAlpha = a;
+      const hs = 26 + s.w * 9; x.drawImage(SPR[3], s.x - hs / 2, s.y - hs / 2, hs, hs); x.globalAlpha = 1; }
+    x.globalCompositeOperation = 'source-over';
     if (!still) requestAnimationFrame(draw); }
   init(); addEventListener('resize', init); requestAnimationFrame(draw);
 })();
