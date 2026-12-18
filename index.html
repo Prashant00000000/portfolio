@@ -235,7 +235,6 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
         <a data-link="codolio" href="#" target="_blank" rel="noopener" aria-label="Codolio Profile"><svg viewBox="0 0 24 24"><path d="M8.600 16.600 4 12l4.600-4.600L10 8.800 6.800 12l3.200 3.200zm6.800 0-1.400-1.400 3.200-3.200-3.200-3.200 1.400-1.400L20 12z"/></svg></a>
       </div>
     </div>
-    <div class="hero-photo"><img src="assets/prashant.webp" alt="Prashant Upadhyay" width="520" height="390"></div>
     <div class="hero-side">
       <div class="philo"><small>PHILOSOPHY</small><p>&ldquo;Build it correct first, then make it fast.&rdquo;</p></div>
       <div class="term" aria-label="Animated terminal showing booking, payment and notification calls">
@@ -952,8 +951,8 @@ html:not(.moved) .ctrail,html:not(.moved) .cshadow{display:none}
 /* starry sky */
 #stars{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
 /* hero with photo */
-#hero .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.86fr);gap:28px;max-width:1290px}
-.hname{font-size:clamp(56px,6.6vw,118px)}
+#hero .hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;max-width:1240px}
+.hname{font-size:clamp(62px,8.6vw,132px)}
 #hero .hero-ghost{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;white-space:nowrap;font-family:var(--disp);font-weight:900;font-size:clamp(150px,25vw,420px);line-height:.8;letter-spacing:.01em;background:linear-gradient(180deg,rgba(255,122,26,.20),rgba(255,122,26,.03) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-photo{position:relative;display:flex;justify-content:center;align-items:flex-end;align-self:end;margin-bottom:-40px}
 .hero-photo::before{content:"";position:absolute;left:50%;bottom:6%;width:80%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.20),transparent 65%);filter:blur(10px)}
@@ -963,7 +962,7 @@ html:not(.moved) .ctrail,html:not(.moved) .cshadow{display:none}
 .philo small{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--a)}
 .philo small::before{content:"";width:14px;height:14px;border:1.5px solid var(--a);border-radius:50%}
 .philo p{margin-top:8px;font-size:15px;line-height:1.5;color:#ece7de}
-.hero-side .term pre{font-size:12px;line-height:1.75;min-height:200px;padding:16px 18px}
+.hero-side .term pre{font-size:13px;line-height:1.8;min-height:220px;padding:18px 20px}
 .hero-side .tiles{margin-top:0}
 .hero-side .tile{padding:12px 13px}.hero-side .tile b{font-size:26px}.hero-side .tile span{font-size:9px}
 @media(max-width:1000px){#hero .hero-grid{grid-template-columns:1fr}.hero-photo{margin:0 auto;max-width:420px}.hero-photo img{width:100%}#hero .hero-ghost{bottom:auto;top:46%;font-size:30vw}}
