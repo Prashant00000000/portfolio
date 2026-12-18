@@ -1550,7 +1550,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
   let NEB2 = [], BH = null; const POL = [[.58, .09], [.83, .7], [.04, .5], [.36, .93]];
   addEventListener('load', () => setTimeout(() => { NEB2 = [{c: nebula(300, 210, 3, [255, 95, 110]), x: .22, y: .58, w: .44, a: .55, rot: 0, per: 400, m: 1},
                                                          {c: nebula(220, 170, 11, [255, 140, 90]), x: .6, y: .24, w: .26, a: .45, rot: 1, per: 500, m: 0}];
-    BH = {c: bhDisc(34), R: 34, rot: 0}; }, 400));
+    /* black hole removed (owner's request) */ }, 400));
   let ex = 0;
   function drawExtras(t){ const dt = ex ? Math.min(.1, (t - ex) / 1000) : 0; ex = t; const mob = W < 700;
     x.globalCompositeOperation = 'lighter';
