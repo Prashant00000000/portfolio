@@ -1077,6 +1077,16 @@ html.moved .cspot{opacity:1}
 .orbit.hov .onode:not(:hover) .bub{opacity:.4;filter:saturate(.6)}
 .cl-soc a:hover,.socials a:hover{color:#fff;border-color:rgba(255,190,140,.8)}
 </style>
+<style>/* v8: clean skill hover: only the hovered skill stays, arcs fade, stars stay visible */
+.onode .bub::before,.onode .bub::after{display:none!important}
+.orbit-arc{transition:opacity .35s}
+.orbit.hov .orbit-arc,.orbit:has(.onode:hover) .orbit-arc{opacity:0}
+.onode{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.orbit.hov .onode.in:not(:hover),.orbit:has(.onode:hover) .onode.in:not(:hover){opacity:0!important;pointer-events:auto}
+.orbit.hov .onode:not(:hover) .bub{filter:none}
+.onode:hover .bub,.onode:focus-visible .bub{transform:scale(1.15);background:radial-gradient(circle at 50% 30%,rgba(40,26,16,.92),rgba(4,4,4,.92) 75%);color:#fff;border:1px solid #ffb27a;box-shadow:0 0 0 6px rgba(255,154,92,.08),0 0 28px rgba(255,154,92,.35),0 18px 40px rgba(0,0,0,.85)}
+.onode:hover b,.onode:focus-visible b{color:#ffd2ad;font-size:11px;letter-spacing:.16em}
+</style>
 <div class="pm" id="pm" role="dialog" aria-modal="true" aria-label="Project case study"><div class="pm-box" id="pmBox"></div></div>
 
 <script>
