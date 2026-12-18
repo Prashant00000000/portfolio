@@ -215,6 +215,7 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 @media(max-width:1000px){.hero-grid{grid-template-columns:1fr}.hero-foot{display:none}.tiles{grid-template-columns:1fr 1fr 1fr}#hero .giant{top:auto;bottom:3%;transform:translateX(-50%);font-size:26vw;opacity:.7}.brand small{font-size:9px;letter-spacing:.08em}#hero{padding-bottom:110px}}
 </style>
 <section id="hero">
+  <div class="hero-ghost" aria-hidden="true">PRASHANT</div>
   <div class="glow"></div>
     <div class="hero-grid">
     <div>
@@ -230,10 +231,13 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
       <div class="socials">
         <a data-link="github" href="#" target="_blank" rel="noopener" aria-label="GitHub Profile"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a>
         <a data-link="linkedin" href="#" target="_blank" rel="noopener" aria-label="LinkedIn Profile"><svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.600 0 4.300 2.400 4.300 5.500zM5.300 7.400a2.100 2.100 0 1 1 0-4.200 2.100 2.100 0 0 1 0 4.200zM7.100 20.500H3.600V9h3.500z"/></svg></a>
+        <a data-link="leetcode" href="#" target="_blank" rel="noopener" aria-label="LeetCode Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg></a>
         <a data-link="codolio" href="#" target="_blank" rel="noopener" aria-label="Codolio Profile"><svg viewBox="0 0 24 24"><path d="M8.600 16.600 4 12l4.600-4.600L10 8.800 6.800 12l3.200 3.200zm6.800 0-1.400-1.400 3.200-3.200-3.200-3.200 1.400-1.400L20 12z"/></svg></a>
       </div>
     </div>
-    <div>
+    <div class="hero-photo"><img src="assets/prashant.webp" alt="Prashant Upadhyay" width="520" height="390"></div>
+    <div class="hero-side">
+      <div class="philo"><small>PHILOSOPHY</small><p>&ldquo;Build it correct first, then make it fast.&rdquo;</p></div>
       <div class="term" aria-label="Animated terminal showing booking, payment and notification calls">
         <div class="bar"><i></i><i></i><i></i><span>stayora &mdash; backend.log</span></div>
         <pre id="termOut"></pre>
@@ -473,7 +477,8 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
       <div class="st"><small>Data</small><b>MongoDB &middot; Redis</b><span>SQL &middot; caching &middot; rate limiting</span></div>
       <div class="st"><small>Ship</small><b>Docker &middot; Vercel</b><span>Razorpay (UPI, Cards) payments</span></div>
     </div>
-    <div class="sgrid" id="sgrid"></div>
+    <div class="orbit" id="orbit"><div class="orbit-arc a1"></div><div class="orbit-arc a2"></div><div class="ocenter" id="ocenter" aria-live="polite"><div class="oic"></div><h3></h3><div class="ocat"></div><p></p></div></div>
+    <div class="otabs" id="otabs" role="tablist" aria-label="Skill categories"></div>
     <div class="metrics-h"><span>Currently strong in</span><b>Highlight metrics</b></div>
     <div class="metrics">
       <div class="metric"><div class="v"><span data-count="600" data-dec="0">600</span><em>+</em></div><div class="k">DSA problems (LeetCode &amp; GfG)</div></div>
@@ -614,7 +619,7 @@ a.crow:hover{border-color:#5a3513;transform:translateX(4px)}
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">// 06 Contact</div><h2 class="big">Let's Work Together</h2></div><p>Open to SDE roles &amp; internships</p></div>
     <div class="cgrid">
-      <div><p class="intro">I'm open to Software Development Engineer roles and internships. Tell me about your project or opportunity and I'll get back to you.</p><div class="avail"><i></i>AVAILABLE FOR SDE ROLES &amp; INTERNSHIPS</div></div>
+      <div class="cleft"><p class="intro">I'm open to Software Development Engineer roles and internships. Tell me about your project or opportunity and I'll get back to you.</p><div class="avail"><i></i>AVAILABLE FOR SDE ROLES &amp; INTERNSHIPS</div>
       <div class="clist">
         <div class="crow"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><div class="tx"><small>Email</small><span>uprashant704@gmail.com</span></div><button class="cp" data-copy="uprashant704@gmail.com">COPY</button></div>
         <div class="crow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div><div class="tx"><small>Phone</small><span>8923282551</span></div><button class="cp" data-copy="8923282551">COPY</button></div>
@@ -622,8 +627,19 @@ a.crow:hover{border-color:#5a3513;transform:translateX(4px)}
         <a class="crow" data-link="stayoraLive" href="#" target="_blank" rel="noopener"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><div class="tx"><small>Live project</small><span>Stayora</span></div></a>
         <a class="crow" data-link="linkedin" href="#" target="_blank" rel="noopener"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 9v11M6 4v.01M11 20V9m0 4c0-2 1.500-4 4-4s3 2 3 4v7"/></svg></div><div class="tx"><small>LinkedIn</small><span>Prashant Upadhyay</span></div></a>
         <a class="crow" data-link="github" href="#" target="_blank" rel="noopener"><div class="ic"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg></div><div class="tx"><small>GitHub</small><span>github profile</span></div></a>
+        <a class="crow" data-link="leetcode" href="#" target="_blank" rel="noopener"><div class="ic"><svg style="fill:currentColor;stroke:none" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg></div><div class="tx"><small>LeetCode</small><span>prashant704</span></div></a>
         <a class="crow" data-link="codolio" href="#" target="_blank" rel="noopener"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></div><div class="tx"><small>Codolio</small><span>coding profile</span></div></a>
       </div>
+      </div>
+      <form class="cform" id="cform" novalidate>
+        <h3>Send a message</h3>
+        <label>Name *<input name="name" autocomplete="name" placeholder="Your name" required></label>
+        <label>Email *<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label class="full">Subject (optional)<input name="subject" placeholder="Internship / Project / Opportunity"></label>
+        <label class="full">Message *<textarea name="message" placeholder="Tell me about your project or opportunity..." required></textarea></label>
+        <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="row"><button class="btn solid" type="submit">Send message &rarr;</button><span class="st" role="status"></span></div>
+      </form>
     </div>
   </div>
 </section>
@@ -637,7 +653,14 @@ a.crow:hover{border-color:#5a3513;transform:translateX(4px)}
 </style>
 <section id="closing">
   <div class="glow"></div>
-  <div style="position:relative;z-index:2"><div class="giant2">THANK YOU</div><p>PRASHANT UPADHYAY &middot; FULL-STACK DEVELOPER &middot; NOIDA, INDIA</p><a class="btn ghost top" href="#hero">Back to top &#8593;</a></div>
+  <div class="cl-in">
+    <div class="cl-name"><span class="cl-ghost" aria-hidden="true">Prashant Upadhyay</span><h2 class="cl-big">Prashant Upadhyay</h2></div>
+    <i class="cl-line"></i>
+    <div class="cl-soc"><a data-link="github" href="#" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a data-link="linkedin" href="#" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a><a data-link="leetcode" href="#" target="_blank" rel="noopener" aria-label="LeetCode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg></a><a href="mailto:uprashant704@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a><a data-link="resume" href="#" target="_blank" rel="noopener" aria-label="Resume"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></a></div>
+    <p class="cl-quote">&ldquo;Correct by design. Reliable in production.&rdquo;</p>
+    <p class="cl-sub">FULL-STACK DEVELOPER &middot; GALGOTIAS UNIVERSITY</p>
+  </div>
+  <div class="cl-foot"><span>&copy; 2026 Prashant Upadhyay. All rights reserved.</span><a href="#hero">Back to top &uarr;</a></div>
 </section>
 
 <!-- ============ CHAT ============ -->
@@ -924,6 +947,89 @@ h2.big:hover .ch{background:none;-webkit-text-stroke:1.5px var(--a)}
 html:not(.moved) .ctrail,html:not(.moved) .cshadow{display:none}
 @media (prefers-reduced-motion:reduce){.hname .out{animation:none}}
 </style>
+<style>
+/* ================= v5: photo hero, skill orbit, contact form, closing, stars ================= */
+/* starry sky */
+#stars{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+/* hero with photo */
+#hero .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.86fr);gap:28px;max-width:1290px}
+.hname{font-size:clamp(56px,6.6vw,118px)}
+#hero .hero-ghost{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;white-space:nowrap;font-family:var(--disp);font-weight:900;font-size:clamp(150px,25vw,420px);line-height:.8;letter-spacing:.01em;background:linear-gradient(180deg,rgba(255,122,26,.20),rgba(255,122,26,.03) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-photo{position:relative;display:flex;justify-content:center;align-items:flex-end;align-self:end;margin-bottom:-40px}
+.hero-photo::before{content:"";position:absolute;left:50%;bottom:6%;width:80%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.20),transparent 65%);filter:blur(10px)}
+.hero-photo img{position:relative;width:140%;max-width:640px;height:auto;filter:grayscale(1) contrast(1.12) brightness(1.04) drop-shadow(0 30px 40px rgba(0,0,0,.6));-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 98%);mask-image:linear-gradient(180deg,#000 62%,transparent 98%);animation:rise 1s 1.2s backwards}
+.hero-side{display:flex;flex-direction:column;gap:14px}
+.philo{border:1px solid #ffffff14;border-radius:14px;padding:16px 18px;background:rgba(20,20,22,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.philo small{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--a)}
+.philo small::before{content:"";width:14px;height:14px;border:1.5px solid var(--a);border-radius:50%}
+.philo p{margin-top:8px;font-size:15px;line-height:1.5;color:#ece7de}
+.hero-side .term pre{font-size:12px;line-height:1.75;min-height:200px;padding:16px 18px}
+.hero-side .tiles{margin-top:0}
+.hero-side .tile{padding:12px 13px}.hero-side .tile b{font-size:26px}.hero-side .tile span{font-size:9px}
+@media(max-width:1000px){#hero .hero-grid{grid-template-columns:1fr}.hero-photo{margin:0 auto;max-width:420px}.hero-photo img{width:100%}#hero .hero-ghost{bottom:auto;top:46%;font-size:30vw}}
+/* skill orbit */
+.orbit{position:relative;width:100%;margin:6px auto 0;transition:height .3s}
+.orbit-arc{position:absolute;border-radius:50%;pointer-events:none;-webkit-clip-path:inset(0 0 50% 0);clip-path:inset(0 0 50% 0)}
+.orbit-arc.a1{border:1px dashed rgba(255,255,255,.13)}
+.orbit-arc.a2{border:1px solid rgba(255,255,255,.06)}
+.onode{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:9px;opacity:0;transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(.4);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;transition-delay:var(--dl,0s);z-index:3}
+.onode.in{opacity:1;transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(1)}
+.onode .bub{width:var(--s,84px);height:var(--s,84px);border-radius:50%;display:grid;place-items:center;color:#f3efe8;background:radial-gradient(circle at 50% 30%,#2b1a0d,#110c09 72%);border:1px solid rgba(255,138,61,.32);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s,border-color .35s}
+.onode .bub svg{width:42%;height:42%;fill:currentColor}.onode .bub svg.st,.ocenter .oic svg.st{fill:none}
+.onode b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#b8b2a8;font-weight:400;text-transform:uppercase;white-space:nowrap;transition:color .3s}
+.onode:hover .bub,.onode:focus-visible .bub{transform:scale(1.13);background:radial-gradient(circle at 50% 30%,#1a1a1c,#030303 75%);border-color:rgba(255,138,61,.75);box-shadow:0 22px 48px rgba(0,0,0,.92),0 8px 18px rgba(0,0,0,.8),0 0 0 6px rgba(0,0,0,.35)}
+.onode:hover b,.onode.on b{color:#ffb066}
+.onode.on .bub{border-color:var(--a);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 5px rgba(255,122,26,.12)}
+.orbit.hov .onode:not(:hover) .bub{opacity:.55}
+.ocenter{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,86%);text-align:center;z-index:2}
+.ocenter .oic{width:116px;height:116px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 50% 30%,#3a210d,#140c06 72%);border:1px solid rgba(255,138,61,.6);box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 0 8px rgba(255,122,26,.07),0 0 0 16px rgba(255,122,26,.035)}
+.ocenter .oic svg{width:48%;height:48%;fill:currentColor}
+.ocenter h3{font-family:var(--disp);font-weight:900;font-size:clamp(34px,4vw,46px);line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.ocenter .ocat{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--a);margin:8px 0 12px;text-transform:uppercase}
+.ocenter p{font-size:15px;line-height:1.6;color:#c9c3b9}
+.ocenter.sw{animation:swap .35s ease}
+.otabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 34px}
+.otabs button{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:10px 18px;border-radius:99px;border:1px solid #2e2c2a;color:#cfc9bf;background:#0e0e10;transition:.25s}
+.otabs button:hover{border-color:#5a3513;color:#ffb066}
+.otabs button.on{border-color:var(--a);color:#fff;background:linear-gradient(135deg,rgba(255,138,61,.22),rgba(255,106,0,.08));box-shadow:0 8px 22px rgba(0,0,0,.45)}
+@media(max-width:700px){.onode b{font-size:8.5px;letter-spacing:.08em}}
+/* contact form */
+.cleft .clist{margin-top:26px}
+.cform{border-radius:18px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px 18px;background:linear-gradient(180deg,#151517,#0e0e10) padding-box,linear-gradient(150deg,rgba(255,138,61,.4),rgba(255,255,255,.06) 30%,rgba(255,255,255,.04) 70%,rgba(129,140,248,.22)) border-box;border:1px solid transparent;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.cform h3{grid-column:1/-1;font-family:var(--disp);font-weight:800;font-size:28px;text-transform:uppercase;letter-spacing:.03em}
+.cform label{display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#a9a399;text-transform:uppercase}
+.cform label.full{grid-column:1/-1}
+.cform input,.cform textarea{font:15px var(--body);color:var(--text);background:#0a0a0b;border:1px solid #29282a;border-radius:12px;padding:14px 16px;outline:none;transition:border-color .2s,box-shadow .2s;text-transform:none;letter-spacing:0}
+.cform textarea{min-height:130px;resize:vertical}
+.cform input::placeholder,.cform textarea::placeholder{color:#5f5b55}
+.cform input:focus,.cform textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(255,122,26,.14)}
+.cform .hp{position:absolute;left:-9999px;opacity:0}
+.cform .row{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cform .st{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#a9a399}
+.cform .st.ok{color:#6fe3a0}.cform .st.err{color:#ff8a8a}
+.cform button[disabled]{opacity:.6;cursor:progress}
+@media(max-width:700px){.cform{grid-template-columns:1fr;padding:20px}}
+/* closing */
+#closing{min-height:auto;padding-top:130px;padding-bottom:40px}
+#closing .cl-in{position:relative;z-index:2;text-align:center}
+.cl-name{position:relative;display:inline-block}
+.cl-big,.cl-ghost{font-family:var(--disp);font-weight:900;font-size:clamp(54px,9.5vw,150px);line-height:.9;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.cl-big{position:relative;background:linear-gradient(180deg,#fff 35%,#c9c2b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cl-ghost{position:absolute;left:-5%;top:-4%;width:110%;color:rgba(255,122,26,.12);transform:scale(1.08);pointer-events:none}
+.cl-line{display:block;width:150px;height:2px;margin:28px auto;background:linear-gradient(90deg,transparent,var(--a),transparent)}
+.cl-soc{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.cl-soc a{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#f3efe8;background:#111113;border:1px solid #2a2928;transition:transform .3s,border-color .3s,box-shadow .3s,color .3s}
+.cl-soc a svg{width:22px;height:22px;fill:currentColor}
+.cl-soc a:hover{transform:translateY(-5px);border-color:var(--a);color:#ffb066;box-shadow:0 18px 36px rgba(0,0,0,.75)}
+#closing .cl-quote{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(20px,2.4vw,30px);color:#ece7de;margin-top:34px}
+#closing .cl-sub{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--mut);margin-top:14px}
+.cl-foot{position:relative;z-index:2;width:100%;max-width:1180px;margin:90px auto 0;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#8d8880}
+.cl-foot a{text-transform:uppercase;letter-spacing:.16em}.cl-foot a:hover{color:var(--a)}
+/* cursor: deeper motion shadow */
+.cdeep{position:fixed;left:0;top:0;z-index:1998;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;pointer-events:none;opacity:0;will-change:transform;background:radial-gradient(circle,rgba(255,122,26,.28) 0,rgba(120,40,0,.22) 35%,rgba(0,0,0,0) 70%);filter:blur(8px)}
+.cshadow{width:40px;height:40px;margin:-20px 0 0 -20px;background:radial-gradient(circle,rgba(255,154,77,.75),rgba(255,106,0,.25) 50%,transparent 72%);filter:blur(4px)}
+html:not(.moved) .cdeep{display:none}
+</style>
 <div class="pm" id="pm" role="dialog" aria-modal="true" aria-label="Project case study"><div class="pm-box" id="pmBox"></div></div>
 
 <script>
@@ -934,10 +1040,11 @@ const IMG = {stayora:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAU
 const CONFIG = {
   links: {
     resume: "https://drive.google.com/file/d/13CPQioYewjkqdY8SKpYPaW8wiOMqbjQn/view?usp=sharing", // Google Drive (set sharing to "Anyone with the link")
-    github: "",        // https://github.com/<username>
-    linkedin: "",      // https://www.linkedin.com/in/<username>
+    github: "https://github.com/Prashant00000000",
+    linkedin: "https://www.linkedin.com/in/prashant-upadhyay-3aa420337/",
+    leetcode: "https://leetcode.com/u/prashant704/",
     codolio: "",       // https://codolio.com/profile/<username>
-    stayoraRepo: "",
+    stayoraRepo: "https://github.com/Prashant00000000/Stayora",
     stayoraLive: "https://stayora-two.vercel.app",
     nexaRepo: "",
     prolinkRepo: ""
@@ -1094,11 +1201,64 @@ const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecti
   (function f(t){ const p = Math.min(1, (t - t0) / 1400), v = to * (1 - Math.pow(1 - p, 3)); el.textContent = v.toFixed(dec); if (p < 1) requestAnimationFrame(f); })(t0); }), {threshold:.6});
 $$('[data-count]').forEach(el => cio.observe(el));
 
-/* skills grid */
-(function(){ const g = $('#sgrid');
-  SKILLS.forEach((s, k) => { const d = document.createElement('div'); d.className = 'sbox' + (s.wide ? ' wide' : '');
-    d.innerHTML = `<div class="h"><h3></h3><span class="n">${String(k + 1).padStart(2, '0')}</span></div><div class="cs"></div>`;
-    $('h3', d).textContent = s.t; s.i.forEach(x => { const sp = document.createElement('span'); sp.textContent = x; $('.cs', d).appendChild(sp); }); g.appendChild(d); });
+const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z\"/></svg>","openjdk":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11.915 0 11.7.215C9.515 2.4 7.47 6.39 6.046 10.483c-1.064 1.024-3.633 2.81-3.711 3.551-.093.87 1.746 2.611 1.55 3.235-.198.625-1.304 1.408-1.014 1.939.1.188.823.011 1.277-.491a13.389 13.389 0 0 0-.017 2.14c.076.906.27 1.668.643 2.232.372.563.956.911 1.667.911.397 0 .727-.114 1.024-.264.298-.149.571-.33.91-.5.68-.34 1.634-.666 3.53-.604 1.903.062 2.872.39 3.559.704.687.314 1.15.664 1.925.664.767 0 1.395-.336 1.807-.9.412-.563.631-1.33.72-2.24.06-.623.055-1.32 0-2.066.454.45 1.117.604 1.213.424.29-.53-.816-1.314-1.013-1.937-.198-.624 1.642-2.366 1.549-3.236-.08-.748-2.707-2.568-3.748-3.586C16.428 6.374 14.308 2.394 12.13.215zm.175 6.038a2.95 2.95 0 0 1 2.943 2.942 2.95 2.95 0 0 1-2.943 2.943A2.95 2.95 0 0 1 9.148 8.98a2.95 2.95 0 0 1 2.942-2.942zM8.685 7.983a3.515 3.515 0 0 0-.145.997c0 1.951 1.6 3.55 3.55 3.55 1.95 0 3.55-1.598 3.55-3.55 0-.329-.046-.648-.132-.951.334.095.64.208.915.336a42.699 42.699 0 0 1 2.042 5.829c.678 2.545 1.01 4.92.846 6.607-.082.844-.29 1.51-.606 1.94-.315.431-.713.651-1.315.651-.593 0-.932-.27-1.673-.61-.741-.338-1.825-.694-3.792-.758-1.974-.064-3.073.293-3.821.669-.375.188-.659.373-.911.5s-.466.2-.752.2c-.53 0-.876-.209-1.16-.64-.285-.43-.474-1.101-.545-1.948-.141-1.693.176-4.069.823-6.614a43.155 43.155 0 0 1 1.934-5.783c.348-.167.749-.31 1.192-.425zm-3.382 4.362a.216.216 0 0 1 .13.031c-.166.56-.323 1.116-.463 1.665a33.849 33.849 0 0 0-.547 2.555 3.9 3.9 0 0 0-.2-.39c-.58-1.012-.914-1.642-1.16-2.08.315-.24 1.679-1.755 2.24-1.781zm13.394.01c.562.027 1.926 1.543 2.24 1.783-.246.438-.58 1.068-1.16 2.08a4.428 4.428 0 0 0-.163.309 32.354 32.354 0 0 0-.562-2.49 40.579 40.579 0 0 0-.482-1.652.216.216 0 0 1 .127-.03z\"/></svg>","javascript":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z\"/></svg>","react":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z\"/></svg>","tailwindcss":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z\"/></svg>","html5":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z\"/></svg>","css3":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z\"/></svg>","nodedotjs":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z\"/></svg>","express":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z\"/></svg>","razorpay":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22.436 0l-11.91 7.773-1.174 4.276 6.625-4.297L11.65 24h4.391l6.395-24zM14.26 10.098L3.389 17.166 1.564 24h9.008l3.688-13.902Z\"/></svg>","mongodb":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z\"/></svg>","redis":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z\"/></svg>","mysql":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z\"/></svg>","vercel":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 1.608 12 20.784H0Z\"/></svg>","docker":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 5A2.5 2.5 0 0 0 18 7.5 2.5 2.5 0 0 0 15.5 5H12v2a3 3 0 0 0 3 3h1.5v1.5H15A4.5 4.5 0 0 1 10.5 7V5H4a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h11a4 4 0 0 0 4-4v-5h2a3 3 0 0 0 3-3V5Z\"/></svg>","git":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z\"/></svg>","github":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12\"/></svg>","visualstudiocode":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z\"/></svg>","hoppscotch":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15.632 4.746a8.894 8.894 0 0 1 5.29 7.938c1.867 1.47 3.723 3.527 2.86 5.465-.968 2.174-4.415 2.085-8.334.985A7.113 7.113 0 0 1 5.063 14.51C1.623 12.334-.75 9.832.218 7.658c.863-1.939 3.634-1.936 5.975-1.532a8.894 8.894 0 0 1 9.439-1.38ZM1.862 8.39c-.47 1.056 2.056 4.054 8.972 7.133 6.916 3.08 10.834 2.95 11.304 1.894.39-.874-1.212-2.554-3.046-3.856-1.426-1.02-3.38-2.143-5.929-3.278-.694-.309-.964-1.133-.673-1.788.292-.655.933-1.093 2.282-1.156.635-.002.718-.178.747-.329.036-.233-.287-.47-.62-.618-2.647-1.179-5.888-.685-8.134 1.68-2.195-.491-4.514-.556-4.903.318Zm11.083 5.666c-.24.54-.98.735-1.651.436s-1.02-.979-.78-1.518c.24-.54.979-.735 1.65-.436.671.299 1.021.979.78 1.518zm4.02 2.327c.703.202 1.404-.093 1.566-.658.162-.564-.276-1.186-.98-1.387-.702-.202-1.403.093-1.565.658-.162.564.276 1.186.98 1.387zM7.218 9.737c.62.388.87 1.106.559 1.604-.311.498-1.066.588-1.686.2-.62-.387-.87-1.105-.56-1.604.312-.498 1.067-.588 1.687-.2Z\"/></svg>"};
+/* skills orbit: pick a category, its skills fan out on an arc; hover shows details */
+(function(){
+  const G = d => `<svg class="st" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const GEN = {
+    api: G('<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'),
+    hook: G('<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>'),
+    ws: G('<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
+    dsa: G('<circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4m0 0-6 6m6-6 6 6"/>'),
+    sys: G('<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>'),
+    os: G('<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'),
+    dbms: G('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
+    net: G('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'),
+    oop: G('<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>')
+  };
+  const ic = k => BRAND[k] || GEN[k] || GEN.api;
+  const CATS = [
+    {k:'Languages', i:[['C++','cplusplus','My main language for DSA: 600+ problems solved on LeetCode and GeeksforGeeks.'],['Java','openjdk','Used for DSA practice and object-oriented programming (GUVI course).'],['JavaScript','javascript','The language behind all three of my projects, front end to back end.']]},
+    {k:'Frontend', i:[['React.js','react','Built the user interfaces of NexaAI and ProLink.'],['Tailwind CSS','tailwindcss','Utility-first styling for my React interfaces.'],['HTML5','html5','Semantic page structure. This portfolio is hand-written HTML.'],['CSS3','css3','Layouts, gradients and animations, like the ones on this page.']]},
+    {k:'Backend', i:[['Node.js','nodedotjs','Backend runtime for Stayora, NexaAI and ProLink.'],['Express.js','express','Routing and REST APIs in all three projects.'],['REST APIs','api','Role-based APIs for guests, hosts and admins in Stayora.'],['Webhooks','hook','Razorpay payment webhooks with signature checks in Stayora.'],['WebSocket','ws','Real-time chat and notifications in ProLink; streaming replies in NexaAI.'],['Razorpay','razorpay','UPI and card payments with a GST price breakdown and refunds.']]},
+    {k:'Databases', i:[['MongoDB','mongodb','Main database for Stayora, NexaAI and ProLink.'],['Redis','redis','Caching and rate limiting in NexaAI and ProLink.'],['SQL','mysql','Queries and schema design, from the Mastering MySQL course (HCL GUVI).']]},
+    {k:'Cloud & DevOps', i:[['Vercel','vercel','Hosts Stayora and this portfolio, with deploys on every push.'],['Docker','docker','Containerised Stayora for local runs and load testing.']]},
+    {k:'Core CS', i:[['DSA','dsa','600+ problems solved with a 71% acceptance rate.'],['System Design','sys','Booking holds, safe payments and rate limits in real projects.'],['Operating Systems','os','Processes, threads, scheduling and memory: B.Tech CSE core.'],['DBMS','dbms','Indexes, transactions and normalisation, used in my project databases.'],['Computer Networks','net','HTTP, TCP/IP and WebSockets behind the apps I build.'],['OOP','oop','Classes, inheritance and polymorphism in C++ and Java.']]},
+    {k:'Tools', i:[['Git','git','Feature branches, clean commits and pull requests.'],['GitHub','github','Code hosting, pull requests and GitHub Actions CI.'],['VS Code','visualstudiocode','My everyday editor.'],['Hoppscotch','hoppscotch','Testing REST endpoints while building APIs.']]}
+  ];
+  const orbit = $('#orbit'), tabs = $('#otabs'), cen = $('#ocenter');
+  if (!orbit) return;
+  let cat = 0, nodes = [];
+  function show(s, c){ cen.classList.remove('sw'); void cen.offsetWidth; cen.classList.add('sw');
+    $('.oic', cen).innerHTML = ic(s[1]); $('h3', cen).textContent = s[0]; $('.ocat', cen).textContent = c; $('p', cen).textContent = s[2];
+    nodes.forEach(n => n.classList.toggle('on', n._s === s)); }
+  function geo(){ const W = orbit.clientWidth, mob = W < 700, R = Math.min(W * (mob ? .40 : .43), 420), s = mob ? 58 : 84;
+    return {W, R, s, mob, cx: W / 2, cy: R + s / 2 + 28}; }
+  function layout(){
+    const g = geo(), n = nodes.length, span = n > 1 ? Math.min(180, 45 * (n - 1)) : 0;
+    nodes.forEach((el, i) => { const t = (90 + span / 2 - (n > 1 ? i * span / (n - 1) : 0)) * Math.PI / 180;
+      el.style.setProperty('--x', (g.cx + g.R * Math.cos(t)).toFixed(1) + 'px'); el.style.setProperty('--y', (g.cy - g.R * Math.sin(t)).toFixed(1) + 'px'); el.style.setProperty('--s', g.s + 'px'); });
+    $$('.orbit-arc', orbit).forEach((a, k) => { const r = k ? g.R * .62 : g.R; Object.assign(a.style, {width: 2 * r + 'px', height: 2 * r + 'px', left: g.cx - r + 'px', top: g.cy - r + 'px'}); });
+    if (g.mob) { cen.style.top = (g.cy + 24) + 'px'; orbit.style.height = (g.cy + 24 + cen.offsetHeight + 10) + 'px'; }
+    else { cen.style.top = Math.max(g.cy - g.R * .62 + 20, 130) + 'px'; orbit.style.height = Math.max(g.cy + 40, parseFloat(cen.style.top) + cen.offsetHeight + 20) + 'px'; }
+  }
+  function setCat(k){
+    cat = k; $$('button', tabs).forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-selected', j === k); });
+    nodes.forEach(n => n.remove()); nodes = [];
+    const g = geo();
+    CATS[k].i.forEach((s, i) => { const b = document.createElement('button'); b.className = 'onode'; b._s = s;
+      b.setAttribute('aria-label', s[0]); b.innerHTML = `<span class="bub">${ic(s[1])}</span><b>${s[0]}</b>`;
+      b.style.setProperty('--x', g.cx + 'px'); b.style.setProperty('--y', g.cy + 'px'); b.style.setProperty('--dl', (i * .06) + 's');
+      b.addEventListener('mouseenter', () => { orbit.classList.add('hov'); show(s, CATS[cat].k); });
+      b.addEventListener('mouseleave', () => orbit.classList.remove('hov'));
+      b.addEventListener('focus', () => show(s, CATS[cat].k)); b.addEventListener('click', () => show(s, CATS[cat].k));
+      orbit.appendChild(b); nodes.push(b); });
+    show(CATS[k].i[0], CATS[k].k); layout();
+    requestAnimationFrame(() => requestAnimationFrame(() => nodes.forEach(n => n.classList.add('in'))));
+  }
+  CATS.forEach((c, k) => { const b = document.createElement('button'); b.textContent = c.k; b.setAttribute('role', 'tab'); b.onclick = () => setCat(k); tabs.appendChild(b); });
+  setCat(0);
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
 })();
 
 /* journey */
@@ -1221,27 +1381,64 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
 })();
 </script>
 <script>
-/* v4: dot trail + soft motion shadow (the dot itself is unchanged) */
+/* v5: twinkling stars in the background */
+(function(){
+  const c = document.createElement('canvas'); c.id = 'stars'; c.setAttribute('aria-hidden', 'true'); document.body.prepend(c);
+  const x = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let S = [], W, H, D;
+  function init(){ D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
+    const n = Math.round(Math.min(190, W * H / 8000)); S = [];
+    for (let i = 0; i < n; i++) { const big = Math.random() < .1; S.push({x: Math.random() * W, y: Math.random() * H, r: big ? 1 + Math.random() * .8 : .35 + Math.random() * .75, a: .25 + Math.random() * .55, sp: .6 + Math.random() * 1.8, ph: Math.random() * 6.3, big, warm: Math.random() < .3}); } }
+  function draw(t){ x.clearRect(0, 0, W, H);
+    for (const s of S) { const tw = .5 + .5 * Math.sin(t / 1000 * s.sp + s.ph), al = s.a * (s.big ? .35 + .65 * tw : .45 + .55 * tw);
+      x.fillStyle = s.warm ? `rgba(255,214,170,${al})` : `rgba(255,255,255,${al})`;
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
+      if (s.big && tw > .55) { const L = s.r * (3 + 5 * tw); x.strokeStyle = `rgba(255,236,210,${al * .7})`; x.lineWidth = .6;
+        x.beginPath(); x.moveTo(s.x - L, s.y); x.lineTo(s.x + L, s.y); x.moveTo(s.x, s.y - L); x.lineTo(s.x, s.y + L); x.stroke(); } }
+    if (!still) requestAnimationFrame(draw); }
+  init(); addEventListener('resize', init); requestAnimationFrame(draw);
+})();
+/* v5: dot trail + deep motion shadow, also while scrolling (the dot itself is unchanged) */
 (function(){
   if (matchMedia('(hover:none) and (pointer:coarse)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const N = 10, pts = [], wrap = document.createElement('div'); wrap.className = 'ctrail';
-  for (let i = 0; i < N; i++) { const d = document.createElement('i'), s = 7 * (1 - i / N * .7);
-    d.style.cssText = `width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;opacity:${(.55 * (1 - i / N)).toFixed(3)}`;
+  const N = 12, pts = [], wrap = document.createElement('div'); wrap.className = 'ctrail';
+  for (let i = 0; i < N; i++) { const d = document.createElement('i'), s = 7.5 * (1 - i / N * .72);
+    d.style.cssText = `width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;opacity:${(.6 * (1 - i / N)).toFixed(3)}`;
     wrap.appendChild(d); pts.push({x:-99, y:-99, el:d}); }
   const sh = document.createElement('div'); sh.className = 'cshadow';
-  document.body.append(sh, wrap);
-  let mx = -99, my = -99, sx = -99, sy = -99, on = false;
+  const dp = document.createElement('div'); dp.className = 'cdeep';
+  document.body.append(dp, sh, wrap);
+  let mx = -99, my = -99, sx = -99, sy = -99, on = false, lastY = scrollY, sv = 0;
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY;
     if (!on) { on = true; sx = mx; sy = my; pts.forEach(p => { p.x = mx; p.y = my; }); } }, {passive:true});
+  addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; if (!on) return;
+    sv += d; pts.forEach((p, i) => { p.y += d * .55 * (i + 1) / N; }); }, {passive:true});
   (function f(){
     let x = mx, y = my;
-    for (const p of pts) { p.x += (x - p.x) * .42; p.y += (y - p.y) * .42; p.el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`; x = p.x; y = p.y; }
-    const dx = mx - sx, dy = my - sy, v = Math.min(Math.hypot(dx, dy), 90);
-    sx += dx * .18; sy += dy * .18;
-    sh.style.opacity = Math.min(v / 30, 1).toFixed(2);
-    sh.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) rotate(${Math.atan2(dy, dx)}rad) scale(${(1 + v / 45).toFixed(2)},${(1 - v / 260).toFixed(2)})`;
+    for (const p of pts) { p.x += (x - p.x) * .4; p.y += (y - p.y) * .4; p.el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`; x = p.x; y = p.y; }
+    sv *= .86;
+    const dx = mx - sx, dy = (my - sy) - sv * .9, v = Math.min(Math.hypot(dx, dy), 110);
+    sx += (mx - sx) * .2; sy += (my - sy) * .2;
+    const o = Math.min(v / 26, 1).toFixed(2), a = Math.atan2(dy, dx);
+    sh.style.opacity = o;
+    sh.style.transform = `translate3d(${(sx - sv * 0).toFixed(1)}px,${(sy - (sv * .35)).toFixed(1)}px,0) rotate(${a}rad) scale(${(1 + v / 38).toFixed(2)},${(1 - v / 300).toFixed(2)})`;
+    dp.style.opacity = (o * .9).toFixed(2);
+    dp.style.transform = `translate3d(${sx.toFixed(1)}px,${(sy - sv * .5).toFixed(1)}px,0) rotate(${a}rad) scale(${(1 + v / 70).toFixed(2)},${(1 + v / 400).toFixed(2)})`;
     requestAnimationFrame(f);
   })();
+})();
+/* v5: contact form (FormSubmit; falls back to the visitor's email app) */
+(function(){
+  const f = $('#cform'); if (!f) return; const st = $('.st', f), btn = $('button[type=submit]', f), TO = 'uprashant704@gmail.com';
+  f.addEventListener('submit', async e => { e.preventDefault();
+    const d = Object.fromEntries(new FormData(f)); if (d._honey) return;
+    if (!d.name.trim() || !/^\S+@\S+\.\S+$/.test(d.email) || !d.message.trim()) { st.className = 'st err'; st.textContent = 'Please fill your name, a valid email and a message.'; return; }
+    btn.disabled = true; st.className = 'st'; st.textContent = 'Sending...';
+    try { const r = await fetch('https://formsubmit.co/ajax/' + TO, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
+        body: JSON.stringify({name:d.name, email:d.email, _subject:'Portfolio: ' + (d.subject || 'New message'), message:d.message, _template:'table'})});
+      const j = await r.json().catch(() => ({})); if (!r.ok || j.success === false || j.success === 'false') throw new Error(j.message || 'failed');
+      f.reset(); st.className = 'st ok'; st.textContent = 'Thanks! Your message has been sent.'; }
+    catch (err) { st.className = 'st err'; st.innerHTML = 'Could not send right now. <a href="mailto:' + TO + '?subject=' + encodeURIComponent(d.subject || 'Hello') + '&body=' + encodeURIComponent(d.message) + '" style="text-decoration:underline">Email me instead</a>.'; }
+    btn.disabled = false; });
 })();
 </script>
 </body>
