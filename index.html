@@ -1593,12 +1593,59 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       x.restore(); }
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
 
+  /* v16: cosmic light streams across the sky: wide glowing diagonal bands (white-gold core, peach and pink glow) with flowing glitter */
+  const BANDS = [
+    {x: .66, y: .3, ang: .6, hw: .1, core: '255,244,222', mid: '255,150,85', edge: '255,80,165', n: 3200, coreW: 2.6, glow: 1.7, spk: 340, cl: 70},
+    {x: .58, y: .47, ang: .6, hw: .022, core: '255,200,235', mid: '255,90,175', edge: '220,60,170', n: 900, coreW: .9, glow: .9, spk: 90, cl: 18},
+    {x: .26, y: .72, ang: .44, hw: .045, core: '255,214,236', mid: '255,105,185', edge: '190,60,175', n: 1500, coreW: 1.3, glow: 1.4, spk: 160, cl: 40}];
+  let STR = null, SPK = [], strT = 0;
+  function buildStreams(){ const mob = W < 700, k = mob ? 1 : .5, sc = mob ? .5 : 1, w = Math.ceil(W * k), h = Math.ceil(H * k), dg = Math.hypot(w, h), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); let rs = 11; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647, gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;
+    g.globalCompositeOperation = 'lighter'; SPK = [];
+    for (const B of BANDS) { const hw = B.hw * dg * sc, l = document.createElement('canvas'); l.width = w; l.height = h; const lg = l.getContext('2d');
+      lg.globalCompositeOperation = 'lighter'; lg.translate(B.x * w, B.y * h); lg.rotate(B.ang);
+      // wide soft glow across the band
+      const gr = lg.createLinearGradient(0, -hw * 2.2, 0, hw * 2.2);
+      gr.addColorStop(0, `rgba(${B.edge},0)`); gr.addColorStop(.25, `rgba(${B.edge},${.07 * B.glow})`); gr.addColorStop(.42, `rgba(${B.mid},${.16 * B.glow})`); gr.addColorStop(.5, `rgba(${B.core},${.22 * B.glow})`);
+      gr.addColorStop(.58, `rgba(${B.mid},${.16 * B.glow})`); gr.addColorStop(.75, `rgba(${B.edge},${.07 * B.glow})`); gr.addColorStop(1, `rgba(${B.edge},0)`);
+      lg.fillStyle = gr; lg.fillRect(-dg, -hw * 2.2, dg * 2, hw * 4.4);
+      // long silky streaks running along the band
+      for (let i = 0; i < B.n; i++) { const o = gauss() * hw * 1.3, t = Math.min(1, Math.abs(o) / hw), len = 20 + rnd() * dg * .3, X = (rnd() - .5) * dg * 1.8;
+        lg.fillStyle = `rgba(${t < .2 ? B.core : t < .55 ? B.mid : B.edge},${.025 + rnd() * .07})`; lg.fillRect(X, o, len, .5 + rnd() * 1.4); }
+      // glittering star dust inside the band
+      for (let i = 0; i < B.n * .9; i++) { const o = gauss() * hw * 1.5, X = (rnd() - .5) * dg * 1.8, t = Math.abs(o) / hw, b = rnd();
+        lg.fillStyle = b < .3 ? `rgba(255,250,240,${.3 + rnd() * .5})` : `rgba(${t < .5 ? '255,200,140' : B.edge},${.25 + rnd() * .45})`; lg.fillRect(X, o, .7, .7); }
+      for (let i = 0; i < B.cl; i++) { const cx = (rnd() - .5) * dg * 1.5, cy = gauss() * hw * 1.2, pink = rnd() < .5, R = 6 + rnd() * 18;
+        blob(lg, cx, cy, R * 1.6, pink ? '255,90,180' : '255,180,100', .12);
+        for (let j = 0; j < 45; j++) { lg.fillStyle = pink ? `rgba(255,${120 + rnd() * 90},${200 + rnd() * 55},${.35 + rnd() * .55})` : `rgba(255,${200 + rnd() * 50},${140 + rnd() * 80},${.35 + rnd() * .55})`;
+          lg.fillRect(cx + gauss() * R * 1.4, cy + gauss() * R * .7, .8, .8); } }
+      g.filter = 'blur(1.2px)'; g.drawImage(l, 0, 0); g.filter = 'none';
+      // bright beam at the heart of the band
+      g.save(); g.translate(B.x * w, B.y * h); g.rotate(B.ang); g.filter = 'blur(1.5px)';
+      for (const [cw, a] of [[B.coreW * 16 * sc, .1], [B.coreW * 6 * sc, .22], [B.coreW * 2.2 * sc, .45], [B.coreW * .8 * sc, .75]]) { const cg = g.createLinearGradient(0, -cw, 0, cw);
+        cg.addColorStop(0, `rgba(${B.mid},0)`); cg.addColorStop(.5, `rgba(${B.core},${a})`); cg.addColorStop(1, `rgba(${B.mid},0)`); g.fillStyle = cg; g.fillRect(-dg, -cw, dg * 2, cw * 2); }
+      g.filter = 'none'; g.restore();
+      // live sparkles that drift along the band (full resolution)
+      const D2 = Math.hypot(W, H), HW = B.hw * D2 * sc, n = Math.round(B.spk * (mob ? .5 : 1));
+      for (let i = 0; i < n; i++) { const o = gauss() * HW * 1.4, t = Math.abs(o) / HW, b = rnd();
+        SPK.push({B, a: (rnd() - .5) * D2 * 1.2, o, L: D2 * .6, v: 6 + rnd() * 16, r: b > .93 ? 2 : b > .7 ? 1.3 : .8, ph: rnd() * 6.3, sp: .8 + rnd() * 2.5,
+          col: b > .6 ? '#fffaf0' : t < .5 ? '#ffd2a0' : '#ff8cc8', big: b > .96}); } }
+    STR = c; }
+  function drawStreams(t){ if (!STR) return; const dt = strT ? Math.min(.1, (t - strT) / 1000) : 0; strT = t; const mob = W < 700, br = .9 + .1 * Math.sin(t / 2600);
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = (mob ? .5 : .8) * br; x.drawImage(STR, 0, 0, W, H);
+    for (const p of SPK) { p.a += p.v * dt; if (p.a > p.L) p.a -= p.L * 2; const B = p.B, ca = Math.cos(B.ang), sa = Math.sin(B.ang), X = B.x * W + ca * p.a - sa * p.o, Y = B.y * H + sa * p.a + ca * p.o;
+      if (X < -4 || X > W + 4 || Y < -4 || Y > H + 4) continue; const tw = .5 + .5 * Math.sin(t / 1000 * p.sp + p.ph);
+      x.globalAlpha = (mob ? .6 : .85) * tw; x.fillStyle = p.col; x.fillRect(X - p.r / 2, Y - p.r / 2, p.r, p.r);
+      if (p.big) { const hs = 14 + 10 * tw; x.globalAlpha = .7 * tw; x.drawImage(SPR[1], X - hs / 2, Y - hs / 2, hs, hs); } }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+
   const NEB = [[255,150,90,.035],[190,185,180,.05],[110,105,100,.06],[255,175,125,.025],[215,212,208,.04],[70,66,62,.07],[255,140,80,.02]];
   function init(){ D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
     const n = Math.round(Math.min(900, W * H / 1500)); S = [];
     for (let i = 0; i < n; i++) { const r = Math.random(), big = r < .1, mid = r < .3;
       S.push({x: Math.random() * W, y: Math.random() * H, r: big ? 1.3 + Math.random() * .7 : mid ? .8 + Math.random() * .4 : .35 + Math.random() * .45, a: big ? 1 : mid ? .95 : .5 + Math.random() * .4, sp: .6 + Math.random() * 2.2, ph: Math.random() * 6.3, big, mid, warm: Math.random() < .2, blue: Math.random() < .2, spr: SPR[Math.floor(Math.random() * SPR.length)], fl: 0}); }
     WS = Array.from({length: 14}, () => ({x: Math.random() * W, y: Math.random() * H, r: 120 + Math.random() * 260, sx: 1 + Math.random() * 1.6, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .12, rot: Math.random() * 3, vr: (Math.random() - .5) * .0008, a: .025 + Math.random() * .03, warm: Math.random() < .35}));
+    clearTimeout(init.t); init.t = setTimeout(buildStreams, 150);
     N = NEB.map((col, i) => ({col, x: Math.random() * W, y: Math.random() * H, r: Math.max(W, H) * (.35 + Math.random() * .3), vx: (Math.random() - .5) * .08, vy: (Math.random() - .5) * .06, ph: i * 1.7})); }
   function draw(t){ x.clearRect(0, 0, W, H);
     for (const n of N) { n.x += n.vx; n.y += n.vy; if (n.x < -n.r * .5 || n.x > W + n.r * .5) n.vx *= -1; if (n.y < -n.r * .5 || n.y > H + n.r * .5) n.vy *= -1;
@@ -1608,6 +1655,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     for (const w of WS) { w.x += w.vx; w.y += w.vy; w.rot += w.vr; if (w.x < -w.r * 2) w.x = W + w.r; if (w.x > W + w.r * 2) w.x = -w.r; if (w.y < -w.r) w.y = H + w.r; if (w.y > H + w.r) w.y = -w.r;
       x.save(); x.translate(w.x, w.y); x.rotate(w.rot); x.scale(w.sx, 1); const g2 = x.createRadialGradient(0, 0, 0, 0, 0, w.r), c2 = w.warm ? '255,170,120' : '200,195,190';
       g2.addColorStop(0, `rgba(${c2},${w.a})`); g2.addColorStop(.5, `rgba(${c2},${w.a * .4})`); g2.addColorStop(1, `rgba(${c2},0)`); x.fillStyle = g2; x.beginPath(); x.arc(0, 0, w.r, 0, 6.283); x.fill(); x.restore(); }
+    drawStreams(t);
     drawGalaxies(t);
     x.globalCompositeOperation = 'lighter';
     for (const s of S) { const tw = .55 + .3 * Math.sin(t / 1000 * s.sp + s.ph) + .15 * Math.sin(t / 1000 * s.sp * 3.7 + s.ph * 2);
