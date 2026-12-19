@@ -1532,10 +1532,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       let a = band * (.35 + .9 * n) * (1 - Math.max(0, Math.min(1, (dust - .45) * 3.2)) * .85 * Math.exp(-v * v * 6)); a = Math.max(0, Math.min(1, a));
       const i = (y * w + x) * 4; p[i] = 225; p[i + 1] = 215 - 15 * n; p[i + 2] = 205 + 20 * (1 - n); p[i + 3] = a * 255; }
     g.putImageData(im, 0, 0); return c; }
-  let GAL = [], MW = null; /* the centre galaxy sits far behind everything: softened like distant light, fainter, still large */
-  const far = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g = o.getContext('2d'); g.filter = 'blur(1.6px)'; g.drawImage(c, 0, 0); g.filter = 'none';
-    const C = c.width / 2, m = g.createRadialGradient(C, C, C * .55, C, C, C); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, c.width, c.height); return o; };
-  const makeGal = () => [{c: far(galaxy(900, 2, .3, 7)), x: .5, y: .5, s: 940, inc: .45, tilt: .42, rot: 0, per: 90, a: .5, m: 1},
+  let GAL = [], MW = null; const makeGal = () => [{c: galaxy(900, 2, .3, 7), x: .5, y: .5, s: 940, inc: .45, tilt: .42, rot: 0, per: 90, a: .75, m: 1},
                {c: galaxy(420, 4, .36, 31), x: .38, y: .8, s: 110, inc: .38, tilt: .35, rot: 2, per: 70, a: .38, m: 0},
                {c: galaxy(360, 2, .26, 99), x: .1, y: .12, s: 80, inc: .85, tilt: .2, rot: 4, per: 60, a: .35, m: 1}];
   // build after the page has painted so loading is not blocked
