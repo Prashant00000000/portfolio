@@ -305,15 +305,15 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
         <div>
           <h3 class="pname">Stayora</h3>
           <div class="psub">Vacation Rental Booking Platform</div>
-          <p class="pdesc">A full-stack vacation-rental booking platform where guests search stays on a map, save favourites, book dates and pay online, while hosts run their listings from a dashboard and admins keep everything in order. Built to be correct first: the booking flow checks dates so two guests can't book the same stay on the same dates.</p>
-          <div class="pstats"><div><b>3</b><span>User roles</span></div><div><b>74 &rarr; 85</b><span>Lighthouse mobile</span></div><div><b>Live</b><span>Deployed on Vercel</span></div></div>
+          <p class="pdesc">A full-stack vacation-rental booking platform where guests search stays on a map, save favourites, book dates and pay online, while hosts run their listings from a dashboard and admins keep everything in order. Built to be correct first: a unique database index on every booked night means two guests can never book the same stay on the same dates.</p>
+          <div class="pstats"><div><b>270+</b><span>Automated tests</span></div><div><b>74 &rarr; 85</b><span>Lighthouse mobile</span></div><div><b>3</b><span>User roles</span></div></div>
           <ul class="pbul">
-            <li>Double-Booking Protection: booking flow on MongoDB with checks that stop two guests booking the same dates.</li>
-            <li>Payments: Razorpay (test mode) with GST price breakdown and refunds.</li>
-            <li>Auth &amp; Support: email-verified login with Google/GitHub sign-in, and in-app support tickets for guests.</li>
-            <li>Host Dashboard &amp; Performance: booking analytics for hosts, and Lighthouse mobile score improved from 74 to 85.</li>
+            <li>Double-Booking Protection: one record per booked night under a unique MongoDB index (listing, night), with 15-minute TTL holds while payment is pending.</li>
+            <li>Payments: Razorpay (test mode) with signature-verified, idempotent webhooks, a GST price breakdown, coupons and policy-based refunds; a reconciliation job retries stuck payments.</li>
+            <li>Secure Login: email verification, Google/GitHub OAuth 2.0, passkeys (WebAuthn) and TOTP 2FA, with Argon2id hashing and role-based access control.</li>
+            <li>Quality &amp; Performance: 270+ automated tests (unit, integration, Playwright E2E) in GitHub Actions, and Lighthouse mobile score improved from 74 to 85.</li>
           </ul>
-          <div class="chips"><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">MongoDB</span><span class="chip">Razorpay</span><span class="chip">Cloudinary</span><span class="chip">Docker</span><span class="chip">Vercel</span></div>
+          <div class="chips"><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">MongoDB</span><span class="chip">EJS</span><span class="chip">Razorpay</span><span class="chip">OAuth 2.0</span><span class="chip">WebAuthn</span><span class="chip">Cloudinary</span><span class="chip">Playwright</span><span class="chip">GitHub Actions</span><span class="chip">Docker</span><span class="chip">Vercel</span></div>
           <div class="plinks"><a class="btn solid" href="#" data-pmbtn="stayora">Case study &rarr;</a><a class="btn ghost" data-link="stayoraRepo" href="#" target="_blank" rel="noopener">GitHub</a><a class="btn ghost" data-link="stayoraLive" href="#" target="_blank" rel="noopener">Live Demo &#8599;</a></div>
         </div>
         <div class="shot a" data-shot="stayora" data-pm="stayora"><div class="mock"><i class="s"></i><i class="m"></i><div class="row"><b></b><b></b><b></b></div><i></i><i class="m"></i></div></div>
@@ -480,10 +480,10 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">// 02 Skills</div><h2 class="big">Skills</h2></div><p>Technologies &amp; engineering capabilities</p></div>
     <div class="flow" aria-label="Full-stack flow">
-      <div class="st"><small>Frontend</small><b>React.js</b><span>Tailwind CSS &middot; HTML5 &middot; CSS3</span></div>
-      <div class="st"><small>Backend</small><b>Node + Express</b><span>REST APIs &middot; Webhooks &middot; WebSocket</span></div>
-      <div class="st"><small>Data</small><b>MongoDB &middot; Redis</b><span>SQL &middot; caching &middot; rate limiting</span></div>
-      <div class="st"><small>Ship</small><b>Docker &middot; Vercel</b><span>Razorpay (UPI, Cards) payments</span></div>
+      <div class="st"><small>Frontend</small><b>React.js</b><span>Tailwind CSS &middot; Bootstrap &middot; EJS</span></div>
+      <div class="st"><small>Backend</small><b>Node + Express</b><span>REST APIs &middot; Webhooks &middot; Passport.js</span></div>
+      <div class="st"><small>Data</small><b>MongoDB &middot; Redis</b><span>Mongoose &middot; TTL indexes &middot; SQL</span></div>
+      <div class="st"><small>Ship</small><b>Docker &middot; Vercel</b><span>GitHub Actions CI &middot; Playwright &middot; Nginx</span></div>
     </div>
     <div class="orbit" id="orbit"><div class="orbit-arc a1"></div><div class="orbit-arc a2"></div><div class="ocenter" id="ocenter" aria-live="polite"><div class="oic"></div><h3></h3><div class="ocat"></div><p></p></div></div>
     <div class="otabs" id="otabs" role="tablist" aria-label="Skill categories"></div>
@@ -1132,13 +1132,14 @@ const CONFIG = {
 /* ============ DATA ============ */
 const ROLES = ["BACKEND & API BUILDER", "FULL-STACK DEVELOPER", "MERN STACK ENGINEER", "SDE ASPIRANT"];
 const SKILLS = [
-  {t:"Languages", i:["C++","Java","JavaScript (ES6+)"]},
-  {t:"Frontend", i:["React.js","Tailwind CSS","HTML5","CSS3"]},
-  {t:"Databases", i:["MongoDB","Redis","SQL"]},
-  {t:"Backend", i:["Node.js","Express.js","REST APIs","Webhooks","WebSocket","Razorpay (UPI, Cards)"], wide:true},
-  {t:"Cloud & DevOps (Basics)", i:["Vercel","Docker"]},
-  {t:"Core CS", i:["Data Structures & Algorithms","System Design","Operating Systems","DBMS","Computer Networks","OOP"], wide:true},
-  {t:"Developer Tools", i:["Git","GitHub","VS Code","Hoppscotch"]}
+  {t:"Languages", i:["C++","Java","JavaScript (ES6+)","SQL"]},
+  {t:"Frontend", i:["React.js","HTML5","CSS3","Tailwind CSS","Bootstrap","EJS","Leaflet (maps)"]},
+  {t:"Backend", i:["Node.js","Express.js","REST APIs","Webhooks","WebSocket","Passport.js","Razorpay (UPI, Cards, Refunds)"], wide:true},
+  {t:"Databases", i:["MongoDB","Mongoose (Indexes, TTL Indexes, Atomic Updates)","Redis","SQL"]},
+  {t:"Security", i:["OAuth 2.0","2FA (TOTP)","Passkeys (WebAuthn)","RBAC","Rate Limiting"]},
+  {t:"Testing & DevOps", i:["Playwright (E2E)","Node.js Test Runner","GitHub Actions (CI)","Docker","Nginx","Vercel","Cloudinary"], wide:true},
+  {t:"Core CS", i:["Data Structures & Algorithms","OOP","DBMS","Operating Systems","Computer Networks","System Design"], wide:true},
+  {t:"Developer Tools", i:["Git","GitHub","VS Code","Hoppscotch","Google Lighthouse"]}
 ];
 const JOURNEY = [
   {y:"2022", m:"CLASS 10", t:"Class 10 Completed", s:"Secondary School", d:"Completed Class 10 in 2022."},
@@ -1180,12 +1181,12 @@ const PROJECTS = {
   stayora: {n:"01", name:"Stayora", sub:"Vacation Rental Booking Platform", meta:["Live on Vercel", "Oct 2026 – Dec 2026", "Guest · Host · Admin"],
     challenge:"A rental platform has to serve three groups at once: guests who want to find and book a stay, hosts who manage listings, and admins who keep things running. The hard part is correctness. Two guests must not be able to book the same dates, and every payment and refund has to add up.",
     built:"A full-stack vacation-rental booking website with separate guest, host and admin roles, deployed on Vercel. Guests search stays with a map view, save favourites, book dates and pay through Razorpay. Hosts get a dashboard with booking analytics, and guests can raise support tickets without leaving the app.",
-    feats:[["Three roles","Guest, host and admin each get their own experience."],["Search with map view","Find stays by place and see them on a map."],["Wishlist","Guests save the stays they like for later."],["Ratings & reviews","Guests rate and review stays, with property photos delivered through Cloudinary."],["Double-booking protection","The booking flow checks dates so two guests can't book the same stay on the same dates."],["Razorpay payments","Test-mode payments with a GST price breakdown, plus refunds."],["Secure sign-in","Email-verified login with Google and GitHub sign-in."],["Host dashboard","Hosts see booking analytics for their listings."],["Support tickets","Guests raise in-app support tickets."]],
-    stack:[["Backend",["Node.js","Express.js","REST APIs"]],["Database",["MongoDB"]],["Payments",["Razorpay (test mode)"]],["Media",["Cloudinary"]],["Deploy",["Docker","Vercel"]]],
-    stats:[["3","User roles"],["74 → 85","Lighthouse mobile score"],["Live","Deployed on Vercel"],["GST + refunds","Handled in the payment flow"]],
+    feats:[["Three roles","Guest, host and admin each get their own experience, with role-based access control."],["Search with map view","Find stays by place and see them as pins on a Leaflet map."],["Wishlist & reviews","Guests save stays they like and rate them, with photos delivered through Cloudinary."],["No double bookings","One record per booked night under a unique MongoDB index, with 15-minute holds while payment is pending."],["Razorpay payments","Test-mode UPI and card payments with signature-verified, idempotent webhooks."],["GST, coupons & refunds","GST price breakdown, coupons and policy-based cancellation refunds."],["Secure sign-in","Email verification, Google/GitHub OAuth 2.0, passkeys (WebAuthn) and TOTP 2FA."],["Host dashboard & chat","Booking analytics for hosts, guest-host chat and in-app support tickets."],["PDF booking slips","Downloadable booking slip with a QR code for host check-in."]],
+    stack:[["Frontend",["EJS","Bootstrap","Leaflet"]],["Backend",["Node.js","Express.js","REST APIs","Passport.js"]],["Database",["MongoDB","Mongoose"]],["Security",["OAuth 2.0","WebAuthn","TOTP 2FA","Argon2id"]],["Payments",["Razorpay (test mode)"]],["Testing & CI",["Playwright","Node.js Test Runner","GitHub Actions"]],["Deploy",["Docker","Nginx","Vercel","Cloudinary"]]],
+    stats:[["270+","Automated tests in CI"],["74 → 85","Lighthouse mobile score"],["4.2 s → 2.4 s","First contentful paint"],["3","User roles"]],
     arch:[["Guest · Host · Admin","Three roles, one app"],["REST API","Node.js + Express"],["MongoDB","Listings, bookings, reviews"]],
-    integ:["Razorpay (test mode)","Cloudinary photos","Google / GitHub sign-in","Email verification"],
-    flow:[["Pick dates","Guest searches by place or on the map and chooses a stay."],["Check conflicts","The booking flow checks the dates so the same stay can't be double-booked."],["Pay","Razorpay checkout in test mode, with a GST price breakdown."],["Confirm or refund","Booking is confirmed; refunds are handled in the same flow."]],
+    integ:["Razorpay (test mode)","Cloudinary photos","Google / GitHub OAuth","Passkeys (WebAuthn)","Email verification","GitHub Actions CI"],
+    flow:[["Pick dates","Guest searches by place or on the map and chooses a stay."],["Hold the nights","Each night is saved under a unique index and held for 15 minutes, so the same stay can't be double-booked."],["Pay","Razorpay checkout in test mode, with a GST price breakdown."],["Confirm or refund","A verified webhook confirms the booking only when the payment is captured and the amount matches; refunds follow the cancellation policy."]],
     links:[["Live Demo ↗","stayoraLive",true],["GitHub","stayoraRepo",false]]},
   nexaai: {n:"02", name:"NexaAI", sub:"Context-Aware AI Workspace", meta:["Jan 2026 – Feb 2026", "Gemini · OpenAI", "Streaming"],
     challenge:"Chatting with an LLM gets expensive and forgetful as conversations grow. Every message resends context, tokens add up, and old chats are hard to find again. It also has to stay fast and stable while many users stream replies at once.",
@@ -1241,8 +1242,8 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 (function(){
   const out = $('#termOut');
   const L = [
-    ['$ ', 'c', 'stayora.book(guest, "12-15 Jan")'], ['  ', 'dim', 'checking date conflicts...'], ['  ', 'ok', '✓ dates free · slot locked'],
-    ['$ ', 'c', 'razorpay.checkout("UPI")'], ['  ', 'ok', '✓ paid · GST breakdown added'],
+    ['$ ', 'c', 'stayora.book(guest, "12-15 Jan")'], ['  ', 'dim', 'unique index (listing, night)...'], ['  ', 'ok', '✓ nights free · held 15 min'],
+    ['$ ', 'c', 'razorpay.checkout("UPI")'], ['  ', 'ok', '✓ webhook verified · captured'],
     ['$ ', 'c', 'ws.notify(host)'], ['  ', 'ok', '✓ delivered · read receipt'], ['$ ', 'c', 'redis.rateLimit(user)'], ['  ', 'ok', '✓ allowed · cached']
   ];
   let html = '', li = 0, ci = 0;
@@ -1290,17 +1291,32 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
     os: G('<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'),
     dbms: G('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
     net: G('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'),
-    oop: G('<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>')
+    oop: G('<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>'),
+    shield: G('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
+    key: G('<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M16 7l3 3M14 9l2 2"/>'),
+    otp: G('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9.5 10h1M13.5 10h1M9.5 14h5M11 18h2"/>'),
+    lock: G('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    users: G('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.900 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.700.8 2.8 2.6 3 5.2"/>'),
+    gauge: G('<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1.5"/>'),
+    test: G('<path d="M9 3h6M10 3v6l-5.5 9.5A1.700 1.700 0 0 0 6 21h12a1.700 1.700 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>'),
+    ci: G('<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6H12a3.5 3.5 0 0 1 3.5 3.5v0"/>'),
+    server: G('<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
+    cloud: G('<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/>'),
+    map: G('<path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
+    layout: G('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>'),
+    tpl: G('<path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/><path d="M10 12h4"/>'),
+    leaf: G('<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19 13 11"/>')
   };
   const ic = k => BRAND[k] || GEN[k] || GEN.api;
   const CATS = [
-    {k:'Languages', i:[['C++','cplusplus','My main language for DSA: 600+ problems solved on LeetCode and GeeksforGeeks.'],['Java','openjdk','Used for DSA practice and object-oriented programming (GUVI course).'],['JavaScript','javascript','The language behind all three of my projects, front end to back end.']]},
-    {k:'Frontend', i:[['React.js','react','Built the user interfaces of NexaAI and ProLink.'],['Tailwind CSS','tailwindcss','Utility-first styling for my React interfaces.'],['HTML5','html5','Semantic page structure. This portfolio is hand-written HTML.'],['CSS3','css3','Layouts, gradients and animations, like the ones on this page.']]},
-    {k:'Backend', i:[['Node.js','nodedotjs','Backend runtime for Stayora, NexaAI and ProLink.'],['Express.js','express','Routing and REST APIs in all three projects.'],['REST APIs','api','Role-based APIs for guests, hosts and admins in Stayora.'],['Webhooks','hook','Razorpay payment webhooks with signature checks in Stayora.'],['WebSocket','ws','Real-time chat and notifications in ProLink; streaming replies in NexaAI.'],['Razorpay','razorpay','UPI and card payments with a GST price breakdown and refunds.']]},
-    {k:'Databases', i:[['MongoDB','mongodb','Main database for Stayora, NexaAI and ProLink.'],['Redis','redis','Caching and rate limiting in NexaAI and ProLink.'],['SQL','mysql','Queries and schema design, from the Mastering MySQL course (HCL GUVI).']]},
-    {k:'Cloud & DevOps', i:[['Vercel','vercel','Hosts Stayora and this portfolio, with deploys on every push.'],['Docker','docker','Containerised Stayora for local runs and load testing.']]},
+    {k:'Languages', i:[['C++','cplusplus','My main language for DSA: 600+ problems solved on LeetCode and GeeksforGeeks.'],['Java','openjdk','Used for DSA practice and object-oriented programming (GUVI course).'],['JavaScript','javascript','ES6+ across all three of my projects, front end to back end.'],['SQL','mysql','Queries, joins and schema design, from the Mastering MySQL course (HCL GUVI).']]},
+    {k:'Frontend', i:[['React.js','react','Built the user interfaces of NexaAI and ProLink.'],['Tailwind CSS','tailwindcss','Utility-first styling for my React interfaces.'],['Bootstrap','layout','Responsive grid and components for the Stayora pages.'],['EJS','tpl','Server-rendered pages in Stayora, from listings to the host dashboard.'],['Leaflet','map','Map view in Stayora search: listings shown as pins on the map.'],['HTML5','html5','Semantic page structure. This portfolio is hand-written HTML.'],['CSS3','css3','Layouts, gradients and animations, like the ones on this page.']]},
+    {k:'Backend', i:[['Node.js','nodedotjs','Backend runtime for Stayora, NexaAI and ProLink.'],['Express.js','express','Routing and REST APIs in all three projects.'],['REST APIs','api','Role-based APIs for guests, hosts and admins in Stayora.'],['Webhooks','hook','Signature-verified, idempotent Razorpay webhooks in Stayora: a repeated event is processed only once.'],['WebSocket','ws','Real-time chat and notifications in ProLink; streaming replies in NexaAI.'],['Passport.js','key','Email login plus Google and GitHub OAuth sign-in in Stayora.'],['Razorpay','razorpay','UPI and card payments (test mode) with a GST price breakdown and policy-based refunds.']]},
+    {k:'Databases', i:[['MongoDB','mongodb','Main database for Stayora, NexaAI and ProLink.'],['Mongoose','dbms','Indexes, TTL indexes and atomic updates. A unique (listing, night) index stops double bookings in Stayora.'],['Redis','redis','Caching and rate limiting in NexaAI and ProLink.'],['SQL','mysql','Queries and schema design, from the Mastering MySQL course (HCL GUVI).']]},
+    {k:'Security', i:[['OAuth 2.0','key','Google and GitHub sign-in for Stayora.'],['2FA (TOTP)','otp','Optional authenticator-app codes as a second login step in Stayora.'],['Passkeys','lock','Passwordless WebAuthn login in Stayora, using the device fingerprint or face unlock.'],['RBAC','users','Separate guest, host and admin permissions on every Stayora route.'],['Rate Limiting','shield','Limits on login and API calls in Stayora; Redis-based limits in NexaAI.']]},
+    {k:'Testing & DevOps', i:[['Playwright','test','End-to-end browser tests for Stayora booking and login flows.'],['Node.js Test Runner','test','Unit and integration tests: 270+ automated tests for Stayora.'],['GitHub Actions','ci','Runs the Stayora test suite on every push, plus daily encrypted database backups.'],['Docker','docker','Docker Compose setup for Stayora with Nginx in front.'],['Nginx','server','Reverse proxy in the Stayora Docker Compose setup.'],['Vercel','vercel','Hosts Stayora and this portfolio, with deploys on every push.'],['Cloudinary','cloud','Image uploads and delivery for Stayora listings and ProLink.']]},
     {k:'Core CS', i:[['DSA','dsa','600+ problems solved with a 71% acceptance rate.'],['System Design','sys','Booking holds, safe payments and rate limits in real projects.'],['Operating Systems','os','Processes, threads, scheduling and memory: B.Tech CSE core.'],['DBMS','dbms','Indexes, transactions and normalisation, used in my project databases.'],['Computer Networks','net','HTTP, TCP/IP and WebSockets behind the apps I build.'],['OOP','oop','Classes, inheritance and polymorphism in C++ and Java.']]},
-    {k:'Tools', i:[['Git','git','Feature branches, clean commits and pull requests.'],['GitHub','github','Code hosting, pull requests and GitHub Actions CI.'],['VS Code','visualstudiocode','My everyday editor.'],['Hoppscotch','hoppscotch','Testing REST endpoints while building APIs.']]}
+    {k:'Tools', i:[['Git','git','Feature branches, clean commits and pull requests.'],['GitHub','github','Code hosting, pull requests and GitHub Actions CI.'],['VS Code','visualstudiocode','My everyday editor.'],['Hoppscotch','hoppscotch','Testing REST endpoints while building APIs.'],['Lighthouse','gauge','Measured Stayora performance: mobile score 74 to 85, first contentful paint 4.2 s to 2.4 s.']]}
   ];
   const orbit = $('#orbit'), tabs = $('#otabs'), cen = $('#ocenter');
   if (!orbit) return;
@@ -1445,7 +1461,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
   const prog = $('#prog');
   function pr(){ const h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; }
   addEventListener('scroll', pr, {passive:true}); pr();
-  const items = ['C++', 'Java', 'JavaScript', 'React.js', 'Node.js', 'Express.js', 'MongoDB', 'Redis', 'SQL', 'WebSocket', 'Razorpay', 'Docker', 'Vercel', 'Git'];
+  const items = ['C++', 'Java', 'JavaScript', 'React.js', 'Node.js', 'Express.js', 'MongoDB', 'Redis', 'SQL', 'WebSocket', 'Razorpay', 'OAuth 2.0', 'WebAuthn', 'Playwright', 'GitHub Actions', 'Docker', 'Nginx', 'Vercel', 'Git'];
   $('#track').innerHTML = items.concat(items).map(x => '<span>' + x + '</span>').join('');
 })();
 
