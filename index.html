@@ -1536,7 +1536,12 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
                {c: galaxy(420, 4, .36, 31), x: .38, y: .8, s: 110, inc: .38, tilt: .35, rot: 2, per: 70, a: .38, m: 0},
                {c: galaxy(360, 2, .26, 99), x: .1, y: .12, s: 80, inc: .85, tilt: .2, rot: 4, per: 60, a: .35, m: 1}];
   // build after the page has painted so loading is not blocked
-  const lazy = f => setTimeout(f, 150); addEventListener('load', () => lazy(() => { MW = milkyWay(); GAL = makeGal(); }));
+  const lazy = f => setTimeout(f, 150); addEventListener('load', () => lazy(() => { MW = milkyWay(); GAL = makeGal();
+    /* far-away galaxies: very small and faint, so they read as deep background */
+    const fg = [galaxy(300, 2, .3, 41), galaxy(300, 4, .36, 57), galaxy(280, 3, .28, 77)];
+    for (const [i, gx, gy, sz, inc, tilt, a, m] of [[0, .27, .06, 34, .9, .3, .42, 1], [1, .68, .05, 26, .28, -.2, .4, 0], [2, .17, .36, 24, .55, .8, .36, 1], [1, .94, .95, 38, .7, -.6, .4, 1],
+        [0, .55, .96, 28, .4, .15, .36, 1], [2, .03, .94, 22, .8, 1.1, .34, 0], [0, .8, .82, 20, .5, -1, .32, 0]])
+      GAL.push({c: fg[i], x: gx, y: gy, s: sz, inc, tilt, rot: Math.random() * 6, per: 80 + Math.random() * 60, a, m}); }));
   let gl = 0;
   function drawGalaxies(t){ const dt = gl ? Math.min(.1, (t - gl) / 1000) : 0; gl = t; const mob = W < 700;
     x.globalCompositeOperation = 'lighter';
@@ -1563,15 +1568,36 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
       const a = Math.min(1, (.25 + st * .95) * Math.pow(k, .7) * Math.min(1, (d - 1.55) * 4)), i = (y * S + x) * 4;
       p[i] = 255; p[i + 1] = 120 + 135 * heat; p[i + 2] = 40 + 200 * Math.pow(heat, 2.2); p[i + 3] = a * 255; }
     g.putImageData(im, 0, 0); return c; }
+  /* far-away planets: tiny shaded discs (a few pixels wide) so they look very distant */
+  function farPlanet(base, band, glow, ring, seed){ const S = 128, C = 64, R = 30, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); let rs = seed;
+    const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+    const rg = back => { if (!ring) return; g.save(); g.translate(C, C); g.rotate(-.35); g.scale(1, .28); g.beginPath(); g.rect(-S, back ? -S : 0, 2 * S, S); g.clip();
+      g.strokeStyle = `rgba(${ring},.55)`; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, R * 1.75, 0, 6.2832); g.stroke(); g.strokeStyle = `rgba(${ring},.3)`; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, R * 2.05, 0, 6.2832); g.stroke(); g.restore(); };
+    rg(true);
+    blob(g, C, C, R * 1.5, glow, .18);
+    g.save(); g.beginPath(); g.arc(C, C, R, 0, 6.2832); g.clip(); g.fillStyle = `rgb(${base})`; g.fillRect(0, 0, S, S);
+    if (band) for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(${band},${.25 + rnd() * .4})`; g.fillRect(0, C - R + rnd() * 2 * R, S, 2 + rnd() * 6); }
+    const sh = g.createRadialGradient(C - R * .45, C - R * .45, R * .1, C, C, R * 1.15); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(.45, 'rgba(0,0,0,0)'); sh.addColorStop(.8, 'rgba(0,0,0,.55)'); sh.addColorStop(1, 'rgba(0,0,0,.9)');
+    g.fillStyle = sh; g.fillRect(0, 0, S, S); g.restore();
+    rg(false); return c; }
+  let FARP = [];
   let NEB2 = [], BH = null; const POL = [[.58, .09], [.83, .7], [.04, .5], [.36, .93]];
   addEventListener('load', () => setTimeout(() => { NEB2 = [{c: nebula(300, 210, 3, [255, 95, 110]), x: .22, y: .58, w: .15, a: .35, rot: 0, per: 400, m: 1},
                                                          {c: nebula(220, 170, 11, [255, 140, 90]), x: .6, y: .24, w: .09, a: .3, rot: 1, per: 500, m: 0}];
-    /* black hole removed (owner's request) */ }, 400));
+    /* black hole removed (owner's request) */
+    FARP = [{c: farPlanet('205,180,140', '150,110,75', '255,220,170', '220,205,180', 3), x: .33, y: .3, r: 6, m: 1},
+            {c: farPlanet('150,215,230', '120,190,210', '170,230,255', null, 5), x: .2, y: .18, r: 4, m: 1},
+            {c: farPlanet('190,95,70', '140,60,45', '255,140,110', null, 9), x: .47, y: .84, r: 3.5, m: 0},
+            {c: farPlanet('185,140,200', '140,95,165', '220,170,255', '200,180,220', 13), x: .3, y: .46, r: 5, m: 1},
+            {c: farPlanet('120,190,160', '90,150,130', '160,240,210', null, 17), x: .66, y: .3, r: 3, m: 0}]; }, 400));
   let ex = 0;
   function drawExtras(t){ const dt = ex ? Math.min(.1, (t - ex) / 1000) : 0; ex = t; const mob = W < 700;
     x.globalCompositeOperation = 'lighter';
     for (const n of NEB2) { if (mob && !n.m) continue; n.rot += dt * 6.2832 / n.per; const w = (mob ? .32 : n.w) * W, h = w * n.c.height / n.c.width;
       x.save(); x.globalAlpha = n.a * (mob ? .4 : 1); x.translate((mob ? .5 : n.x) * W, (mob ? .55 : n.y) * H); x.rotate(n.rot); x.drawImage(n.c, -w / 2, -h / 2, w, h); x.restore(); }
+    x.globalCompositeOperation = 'source-over';
+    for (const p of FARP) { if (mob && !p.m) continue; const sz = p.r * (mob ? .8 : 1) * 4; x.globalAlpha = .75; x.drawImage(p.c, p.x * W - sz / 2, p.y * H - sz / 2, sz, sz); }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'lighter';
     // Polaris-like stars: sharp core, soft glow and thin diffraction spikes
     POL.forEach(([px, py], i) => { if (mob && i > 1) return; const X = px * W, Y = py * H, f = .8 + .2 * Math.sin(t / 900 + i * 2.1) * Math.sin(t / 370 + i), L = (mob ? 26 : 46) * f;
       x.globalAlpha = 1; blob(x, X, Y, 16 * f, '210,225,255', .5); blob(x, X, Y, 5, '255,255,255', 1);
