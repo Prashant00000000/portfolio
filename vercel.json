@@ -1,0 +1,22 @@
+{
+  "rewrites": [
+    { "source": "/api", "destination": "/data/index.json" },
+    { "source": "/api/:name", "destination": "/data/:name.json" }
+  ],
+  "headers": [
+    {
+      "source": "/(api|data)/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    },
+    {
+      "source": "/api",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    }
+  ]
+}

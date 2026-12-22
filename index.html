@@ -182,7 +182,7 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 <header>
   <a class="brand" href="#hero" aria-label="Prashant Upadhyay - Home"><small><i></i>FULL-STACK DEVELOPER / GALGOTIAS UNIVERSITY</small><b>PRASHANT UPADHYAY</b></a>
   <nav class="main" id="mainNav"><a href="#work">Work</a><a href="#lab">Lab</a><a href="#skills">Skills</a><a href="#journey">Process</a><a href="#recognition">Recognition</a><a href="#contact">Contact</a></nav>
-  <a class="pill" href="#contact">Open to SDE roles +</a>
+  <div class="hbtns"><button class="hb" id="recBtn" type="button" aria-expanded="false" aria-label="Recruiter view: the whole portfolio on one printable page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="hl">Recruiter view</span></button><button class="hb" id="apiBtn" type="button" aria-pressed="false" aria-label="API mode: show the JSON endpoint behind each section">{ }<span class="hl">API</span></button><a class="pill" href="#contact">Open to SDE roles +</a></div>
 </header>
 <nav class="dots" id="dots" aria-label="Slide navigation"></nav>
 
@@ -320,6 +320,103 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
     </article>
   </div>
 </section>
+
+<!-- ============ LIVE PULSE: IS STAYORA UP RIGHT NOW? ============ -->
+<style>
+.lpulse{position:relative;z-index:3;border-block:1px solid var(--line);background:linear-gradient(90deg,#0b0d0b,#0b0b0c 40%,#0b0b0c);padding:18px 48px}
+.lpulse-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+.pl-state{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d6d0c6;white-space:nowrap}
+.pl-dot{position:relative;width:12px;height:12px;border-radius:50%;background:#6b675f}
+.pl-dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid currentColor;opacity:0}
+.lpulse.up .pl-dot{background:#7ee2a8;color:#7ee2a8;box-shadow:0 0 12px #7ee2a8}
+.lpulse.up .pl-dot.beat::after{animation:plring .9s ease-out}
+.lpulse.down .pl-dot{background:#ff6b6b;box-shadow:0 0 12px #ff6b6b}
+@keyframes plring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.7)}}
+.pl-state b{color:#7ee2a8;font-weight:700}.lpulse.down .pl-state b{color:#ff6b6b}
+.pl-mid{display:flex;align-items:center;gap:18px;min-width:0}
+.pl-ecg{flex:1;min-width:120px;height:46px;display:block}
+.pl-ms{font-family:var(--mono);text-align:right;white-space:nowrap}
+.pl-ms b{display:block;font-family:var(--disp);font-weight:900;font-size:30px;line-height:1;color:var(--text)}
+.pl-ms span{font-size:10px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.pl-meta{font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--mut);max-width:330px}
+.pl-meta a{color:var(--a2)}.pl-meta a:hover{text-decoration:underline}
+.pl-meta em{font-style:normal;color:#cfc9bf}
+@media(max-width:900px){.lpulse{padding:16px 20px}.lpulse-in{grid-template-columns:1fr;gap:12px}.pl-meta{max-width:none}}
+</style>
+<div class="lpulse" id="pulse" aria-label="Live status of Stayora">
+  <div class="lpulse-in">
+    <div class="pl-state"><i class="pl-dot" id="plDot"></i><span>Stayora is <b id="plWord">checking…</b></span></div>
+    <div class="pl-mid">
+      <canvas class="pl-ecg" id="plEcg" aria-hidden="true"></canvas>
+      <div class="pl-ms"><b id="plMs">–</b><span>ms from your browser</span></div>
+    </div>
+    <div class="pl-meta" id="plMeta">Pinging <em>stayora-two.vercel.app</em> from your browser. App server: Vercel, Mumbai.<br><span id="plCommit">Last code change: loading…</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const box = document.getElementById('pulse'); if (!box) return;
+  const cv = document.getElementById('plEcg'), g = cv.getContext('2d'), dot = document.getElementById('plDot');
+  const word = document.getElementById('plWord'), msEl = document.getElementById('plMs'), cm = document.getElementById('plCommit');
+  // Stayora sends Cross-Origin-Resource-Policy: same-origin on its pages (good security), so ping a public static file instead
+  const URL_ = 'https://stayora-two.vercel.app/icons/icon-192.png';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, D = 1, pts = [], spike = 0, spikeAmp = 0, visible = false, pings = 0, last = [];
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; g.setTransform(D, 0, 0, D, 0, 0); pts = new Array(Math.ceil(W / 2)).fill(0); }
+  size(); addEventListener('resize', size);
+  // heartbeat shape: a small bump, a tall spike, a dip, a slow wave
+  const SHAPE = [0, .08, .12, .06, 0, -.1, 1, -.35, 0, .05, .14, .2, .16, .08, 0];
+  let feed = [];
+  function beat(ms, ok) {
+    const amp = ok ? Math.max(.35, Math.min(1, 1.15 - ms / 900)) : .15;
+    feed = SHAPE.map(v => v * amp * (ok ? 1 : -1));
+    dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat');
+  }
+  let lastT = 0;
+  function draw(t) {
+    if (visible) {
+      if (t - lastT > 28) { lastT = t; pts.shift(); pts.push(feed.length ? feed.shift() : (Math.random() - .5) * .02); }
+      g.clearRect(0, 0, W, H);
+      const ok = !box.classList.contains('down'), col = ok ? '126,226,168' : '255,107,107';
+      g.lineWidth = 1.6; g.lineJoin = 'round';
+      const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, `rgba(${col},0)`); grad.addColorStop(.75, `rgba(${col},.55)`); grad.addColorStop(1, `rgba(${col},1)`);
+      g.strokeStyle = grad; g.beginPath();
+      const mid = H * .62, amp = H * .55;
+      pts.forEach((v, i) => { const x = i * 2, y = mid - v * amp; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke();
+      const lv = pts[pts.length - 1]; g.fillStyle = `rgba(${col},1)`; g.beginPath(); g.arc(W - 2, mid - lv * amp, 2.6, 0, 6.283); g.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  if (!RM) requestAnimationFrame(draw);
+  async function ping() {
+    const t0 = performance.now();
+    try {
+      await fetch(URL_ + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' });
+      const ms = Math.round(performance.now() - t0); pings++;
+      box.classList.add('up'); box.classList.remove('down'); word.textContent = 'online';
+      last.push(ms); if (last.length > 5) last.shift();
+      msEl.textContent = ms; msEl.title = 'Last ' + last.length + ' pings: ' + last.join(', ') + ' ms';
+      beat(ms, true);
+    } catch (e) {
+      box.classList.add('down'); box.classList.remove('up'); word.textContent = 'unreachable from here'; msEl.textContent = '–'; beat(0, false);
+    }
+  }
+  // ping only while the strip is on screen, and slow down after a while
+  let timer = null;
+  function loop() { clearTimeout(timer); if (!visible) return; ping(); timer = setTimeout(loop, pings < 12 ? 4000 : 15000); }
+  new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (visible) loop(); else clearTimeout(timer); })).observe(box);
+  // last real code change, straight from GitHub
+  const ago = d => { const s = (Date.now() - d) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; const n = Math.round(s / 86400); return n + (n === 1 ? ' day ago' : ' days ago'); };
+  fetch('https://api.github.com/repos/Prashant00000000/Stayora/commits?per_page=10').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(list => {
+    const c = list.find(x => x.parents && x.parents.length === 1) || list[0]; if (!c) throw 0;
+    const msg = c.commit.message.split('\n')[0], when = new Date(c.commit.committer.date);
+    cm.textContent = 'Last code change ' + ago(when) + ': ';
+    const a = document.createElement('a'); a.href = c.html_url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = '"' + (msg.length > 70 ? msg.slice(0, 68) + '…' : msg) + '"'; cm.appendChild(a);
+  }).catch(() => { cm.innerHTML = 'Code: <a href="https://github.com/Prashant00000000/Stayora/commits/main" target="_blank" rel="noopener">see the latest commits on GitHub</a>'; });
+})();
+</script>
 
 <!-- ============ PROJECTS 2 ============ -->
 <style>
@@ -721,6 +818,356 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 })();
 </script>
 
+<!-- ============ TIME MACHINE: STAYORA'S BUILD LOG ============ -->
+<style>
+#timeline .tm-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 24px}
+#timeline .tm-lead b{color:var(--text);font-weight:600}
+.tm-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:stretch}
+.tm-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0d0d0f;box-shadow:0 30px 80px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.tm-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);background:#121214}
+.tm-bar i{width:10px;height:10px;border-radius:50%;background:#3a3a3e}
+.tm-bar i:nth-child(1){background:#ff5f57}.tm-bar i:nth-child(2){background:#febc2e}.tm-bar i:nth-child(3){background:#28c840}
+.tm-url{margin-left:10px;flex:1;font-family:var(--mono);font-size:11px;color:#8f8a82;background:#0a0a0b;border:1px solid #232327;border-radius:7px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-url b{color:var(--a2);font-weight:400}
+.tm-shot{position:relative;aspect-ratio:16/10;background:#0a0a0b;overflow:hidden}
+.tm-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .45s ease,transform .6s ease}
+.tm-shot img.out{opacity:0;transform:scale(1.015)}
+.tm-stamp{position:absolute;left:12px;bottom:12px;z-index:2;font-family:var(--mono);font-size:11px;letter-spacing:.1em;background:rgba(0,0,0,.72);color:#f3efe8;border:1px solid #ffffff22;border-radius:8px;padding:5px 10px}
+.tm-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#131315,#0e0e10);padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.tm-date{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--a);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.tm-date span{color:var(--mut)}
+.tm-card h3{font-family:var(--disp);font-weight:900;font-size:clamp(30px,3.4vw,42px);line-height:.95;text-transform:uppercase}
+.tm-card p{color:var(--mut);font-size:15px;line-height:1.6}
+.tm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tm-st{border:1px solid #232327;border-radius:10px;padding:10px 8px;background:#0b0b0c;text-align:center}
+.tm-st b{display:block;font-family:var(--disp);font-weight:900;font-size:26px;line-height:1;color:var(--text)}
+.tm-st b em{font-style:normal;color:var(--a);font-size:13px;margin-left:2px;font-family:var(--mono);font-weight:700}
+.tm-st span{display:block;margin-top:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tm-commits{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.tm-commits li{font-family:var(--mono);font-size:11.5px;line-height:1.5;color:#cfc9bf;display:flex;gap:9px;min-width:0}
+.tm-commits li a{color:var(--a2);flex:none}
+.tm-commits li a:hover{text-decoration:underline}
+.tm-commits li span{min-width:0}
+.tm-rail{margin-top:26px;display:flex;align-items:center;gap:16px}
+.tm-play{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--a);color:var(--a2);display:grid;place-items:center;font-size:15px;transition:.2s}
+.tm-play:hover{background:var(--a);color:#160a00}
+.tm-track{position:relative;flex:1;padding:18px 0 30px}
+.tm-track input{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:24px;position:relative;z-index:2}
+.tm-track input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a) var(--p,0%),#2a2a2e var(--p,0%))}
+.tm-track input::-moz-range-track{height:4px;border-radius:4px;background:#2a2a2e}
+.tm-track input::-moz-range-progress{height:4px;border-radius:4px;background:var(--a)}
+.tm-track input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff3e6;border:4px solid var(--a);box-shadow:0 0 18px var(--glow)}
+.tm-track input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff3e6;border:4px solid var(--a)}
+.tm-ticks{position:absolute;left:11px;right:11px;top:44px;height:22px;pointer-events:none}
+.tm-ticks button{pointer-events:auto;position:absolute;top:0;transform:translateX(-50%);padding:2px 4px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#6f6a62;white-space:nowrap;transition:color .2s}
+.tm-ticks button::before{content:"";position:absolute;top:-21px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#3a3a3e}
+.tm-ticks button.on{color:var(--a2)}
+.tm-ticks button.on::before,.tm-ticks button.past::before{background:var(--a)}
+.tm-note{margin-top:4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#6b675f}
+@media(max-width:900px){.tm-grid{grid-template-columns:1fr}.tm-ticks button span{display:none}.tm-ticks button::after{content:attr(data-s)}}
+@media(max-width:520px){.tm-stats{grid-template-columns:repeat(2,1fr)}.tm-card{padding:18px}}
+</style>
+<section id="timeline">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// Build Log</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">Time Machine</h2></div><p>Stayora, from the first push to today. Real commits, real screenshots.</p></div>
+    <p class="tm-lead">Drag the slider to travel through <b>Stayora's git history</b>. Each stop is the app as it really looked that day, with the commits that shaped it.</p>
+    <div class="tm-grid">
+      <div class="tm-frame">
+        <div class="tm-bar"><i></i><i></i><i></i><div class="tm-url">stayora-two.vercel.app<span id="tmPath">/listings</span> &nbsp;·&nbsp; <b id="tmHash">a7743d6</b></div></div>
+        <div class="tm-shot" id="tmShot"><img id="tmImg" alt="Stayora on its first day" src="assets/tm/1.jpg"><span class="tm-stamp" id="tmStamp">DEC 09, 2026</span></div>
+      </div>
+      <div class="tm-card" aria-live="polite">
+        <div class="tm-date"><b id="tmDate">Dec 09</b><span id="tmStep">Stop 1 / 7</span></div>
+        <h3 id="tmTitle">First push</h3>
+        <p id="tmText"></p>
+        <div class="tm-stats">
+          <div class="tm-st"><b id="tmC">1</b><span>Commits</span></div>
+          <div class="tm-st"><b id="tmF">83</b><span>Files</span></div>
+          <div class="tm-st"><b id="tmL">9.3<em>k</em></b><span>Lines</span></div>
+          <div class="tm-st"><b id="tmT">39</b><span>Tests</span></div>
+        </div>
+        <ul class="tm-commits" id="tmCommits"></ul>
+      </div>
+    </div>
+    <div class="tm-rail">
+      <button class="tm-play" id="tmPlay" type="button" aria-label="Play the timeline">&#9654;</button>
+      <div class="tm-track">
+        <input type="range" id="tmRange" min="0" max="6" step="1" value="0" aria-label="Point in Stayora's history">
+        <div class="tm-ticks" id="tmTicks"></div>
+      </div>
+    </div>
+    <p class="tm-note">Stats are counted from the repository at each commit: files and lines exclude images and the lock file; tests are the test cases written in the repo.</p>
+  </div>
+</section>
+<script>
+(() => {
+  const R = 'https://github.com/Prashant00000000/Stayora/commit/';
+  const STOPS = [
+    {h:'a7743d6', u:'/listings', d:'Dec 09', D:'DEC 09, 2026', t:'First push', x:'The core app goes up: listings with search, sign-up and login, wishlists, host and admin pages, and the booking engine with its first tests.', c:1, f:83, l:9330, n:39,
+      k:[['a7743d6','Initial commit: Stayora']]},
+    {h:'c071b04', u:'/listings?view=map', d:'Dec 10', D:'DEC 10, 2026', t:'Live on Vercel', x:'Deployed to Vercel, payment-confirmation races fixed, then a big feature drop: chat, coupons, invoices, map view, dark mode, Hindi, PWA and 2FA.', c:15, f:113, l:13186, n:105,
+      k:[['ed49110','Add Vercel adapter and fix read-only upload folder'],['ee9a60b','Fix payment-confirmation races that could lose bookings or refunds'],['c071b04','Add chat, reminders, coupons, invoices, map, dark mode, Hindi, PWA, 2FA']]},
+    {h:'beef682', u:'/login', d:'Dec 11', D:'DEC 11, 2026', t:'Race tests & security', x:'Concurrency tests prove one winner per night. Passwords move to Argon2id, Google and GitHub sign-in arrive, then passkeys, recovery codes and a hardened login.', c:39, f:149, l:17594, n:168,
+      k:[['64b57d0','Add reserve race tests: one winner per night under concurrent bookings'],['29596ce','Hash passwords with Argon2id, add password rules and Google/GitHub sign-in'],['4032dab','Add passkeys and recovery codes as ways back in']]},
+    {h:'cac2435', u:'/listings/(a stay)', d:'Dec 12', D:'DEC 12, 2026', t:'Payments that add up', x:'Razorpay test-mode payments completed end to end: history, webhooks and duplicate handling. Then reconciliation, monitoring, admin roles and backups for production.', c:65, f:193, l:24125, n:242,
+      k:[['264bc8e','Complete Razorpay test-mode payments: history, admin view, webhooks, duplicates'],['bacf026','New listings wait for admin approval'],['dfa4331','Production reliability: reconciliation, monitoring, admin roles, backups, CI']]},
+    {h:'1f55883', u:'/', d:'Dec 14', D:'DEC 14, 2026', t:'Fast & redesigned', x:'Browser tests with Playwright, a startup that runs once per deployment, long caching, then a full redesign with a real dark theme and one icon system.', c:79, f:221, l:26582, n:277,
+      k:[['1dca7e1','Browser tests, full type check, production smoke load test'],['06b9690','Speed: startup once per deployment, own-origin CSS, long caching'],['b342805','Premium UI redesign: header, categories, search, cards, footer']]},
+    {h:'d7fcceb', u:'/listings', d:'Dec 21', D:'DEC 21, 2026', t:'A world of stays', x:'Colourful categories and filters, more than a hundred sample stays with full photo galleries, from Rajasthan palaces to northern-lights cabins, all bookable with the test checkout.', c:99, f:222, l:28240, n:279,
+      k:[['72762dc','Colourful category chips and filters, plus 50 new sample listings'],['9068add','Make the new sample listings bookable with the test checkout'],['f531c43','Full photo galleries for every sample listing, plus palaces']]},
+    {h:'fe43b52', u:'/listings/(a stay)', d:'Dec 22', D:'DEC 22, 2026', t:'Today', x:'Polish: listing photos become a slider, one photo at a time with arrows and swipe. The site you can open right now.', c:103, f:222, l:28258, n:279,
+      k:[['72bf86e','Listing photos: one photo at a time with slide arrows and swipe'],['ad496fd','Remove the demo note from the listing page booking box']]}
+  ];
+  const $i = id => document.getElementById(id);
+  const range = $i('tmRange'), img = $i('tmImg'), ticks = $i('tmTicks'), play = $i('tmPlay');
+  if (!range) return;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  STOPS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.s = String(i + 1); b.innerHTML = '<span>' + s.d + '</span>'; b.setAttribute('aria-label', 'Go to ' + s.d + ': ' + s.t); b.style.left = (i / (STOPS.length - 1) * 100) + '%'; b.onclick = () => { stop(); show(i); }; ticks.appendChild(b); });
+  // preload all screenshots so dragging feels instant
+  STOPS.forEach((s, i) => { const im = new Image(); im.src = 'assets/tm/' + (i + 1) + '.jpg'; });
+  const cur = {c:1, f:83, l:9330, n:39};
+  const fmtL = v => v >= 1000 ? (v / 1000).toFixed(1) + '<em>k</em>' : String(v);
+  function count(to) {
+    const from = Object.assign({}, cur), t0 = performance.now(), dur = RM ? 1 : 650;
+    (function f(now) { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      ['c', 'f', 'l', 'n'].forEach(key => { cur[key] = Math.round(from[key] + (to[key] - from[key]) * e); });
+      $i('tmC').textContent = cur.c; $i('tmF').textContent = cur.f; $i('tmL').innerHTML = fmtL(cur.l); $i('tmT').textContent = cur.n;
+      if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+  let at = -1;
+  function show(i) {
+    i = Math.max(0, Math.min(STOPS.length - 1, i)); if (i === at) return; at = i; const s = STOPS[i];
+    range.value = i; range.style.setProperty('--p', (i / (STOPS.length - 1) * 100) + '%');
+    [...ticks.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('past', j < i); });
+    img.classList.add('out');
+    setTimeout(() => { img.src = 'assets/tm/' + (i + 1) + '.jpg'; img.alt = 'Stayora ' + s.u + ' on ' + s.D.toLowerCase(); img.classList.remove('out'); }, RM ? 0 : 180);
+    $i('tmHash').textContent = s.h; $i('tmPath').textContent = s.u; $i('tmStamp').textContent = s.D; $i('tmDate').textContent = s.d;
+    $i('tmStep').textContent = 'Stop ' + (i + 1) + ' / ' + STOPS.length; $i('tmTitle').textContent = s.t; $i('tmText').textContent = s.x;
+    const ul = $i('tmCommits'); ul.innerHTML = '';
+    s.k.forEach(([h, m]) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = R + h; a.target = '_blank'; a.rel = 'noopener'; a.textContent = h;
+      const sp = document.createElement('span'); sp.textContent = m; li.append(a, sp); ul.appendChild(li); });
+    count(s);
+  }
+  range.addEventListener('input', () => { stop(); show(+range.value); });
+  let timer = null;
+  function stop() { if (timer) { clearInterval(timer); timer = null; play.innerHTML = '&#9654;'; play.setAttribute('aria-label', 'Play the timeline'); } }
+  play.addEventListener('click', () => {
+    if (timer) return stop();
+    if (at >= STOPS.length - 1) show(0);
+    play.innerHTML = '&#10074;&#10074;'; play.setAttribute('aria-label', 'Pause the timeline');
+    timer = setInterval(() => { if (at >= STOPS.length - 1) return stop(); show(at + 1); }, 2600);
+  });
+  show(0);
+})();
+</script>
+
+<!-- ============ FIX MY SERVER: INCIDENT PUZZLE ============ -->
+<style>
+#puzzle .fx-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 24px}
+#puzzle .fx-lead b{color:var(--text);font-weight:600}
+.fx-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.fx-prog{display:flex;gap:6px}
+.fx-prog i{width:28px;height:6px;border-radius:6px;background:#2a2a2e;transition:.3s}
+.fx-prog i.on{background:var(--a);box-shadow:0 0 10px var(--glow)}
+.fx-prog i.ok{background:#7ee2a8}
+.fx-score{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+.fx-score b{color:var(--text)}
+.fx-board{display:grid;grid-template-columns:330px 1fr;gap:18px}
+.fx-alert{border:1px solid #5a2323;border-radius:16px;background:linear-gradient(180deg,#1a0f0f,#110b0b);padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .4s,background .4s}
+.fx-alert.fixed{border-color:#2f5a3f;background:linear-gradient(180deg,#0f1a13,#0b110d)}
+.fx-sev{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ff8a8a}
+.fx-sev i{width:9px;height:9px;border-radius:50%;background:#ff6b6b;box-shadow:0 0 10px #ff6b6b;animation:fxblink 1s steps(2) infinite}
+.fx-alert.fixed .fx-sev{color:#7ee2a8}.fx-alert.fixed .fx-sev i{background:#7ee2a8;box-shadow:0 0 10px #7ee2a8;animation:none}
+@keyframes fxblink{50%{opacity:.25}}
+.fx-alert h3{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1;text-transform:uppercase}
+.fx-alert p{color:#c9b9b5;font-size:14.5px;line-height:1.6}
+.fx-alert.fixed p{color:#b9cfc1}
+.fx-logs{font-family:var(--mono);font-size:11px;line-height:1.7;color:#ff9d9d;background:#0a0707;border:1px solid #2a1717;border-radius:10px;padding:10px 12px}
+.fx-alert.fixed .fx-logs{color:#9fe3b3;background:#070a08;border-color:#173a24}
+.fx-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fx-flow{position:relative;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#121214,#0c0c0e);padding:30px 18px;display:flex;align-items:center;justify-content:center;gap:0;min-height:170px;overflow:hidden}
+.fx-n{position:relative;z-index:1;flex:0 1 150px;min-width:0;border:1px solid #2c2b2e;border-radius:12px;background:#0f0f11;padding:14px 8px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#cfc9bf}
+.fx-n small{display:block;margin-top:4px;color:var(--mut);font-size:9.5px;text-transform:none;letter-spacing:.02em}
+.fx-arrow{position:relative;flex:1 1 40px;min-width:22px;max-width:80px;height:2px;background:repeating-linear-gradient(90deg,#4a4640 0 6px,transparent 6px 11px)}
+.fx-arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:#4a4640;border-right:0}
+.fx-flow.fixed .fx-arrow{background:repeating-linear-gradient(90deg,#7ee2a8 0 6px,transparent 6px 11px);background-size:22px 2px;animation:fxflow .6s linear infinite}
+.fx-flow.fixed .fx-arrow::after{border-left-color:#7ee2a8}
+@keyframes fxflow{to{background-position:22px 0}}
+.fx-flow.broken .fx-arrow.cut{background:repeating-linear-gradient(90deg,#ff6b6b 0 6px,transparent 6px 11px)}
+.fx-slot{position:relative;z-index:1;flex:0 1 160px;min-width:0;min-height:62px;border:2px dashed #ff8a8a;border-radius:12px;display:grid;place-items:center;padding:10px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#ff9d9d;text-transform:uppercase;background:rgba(255,107,107,.05);transition:.25s}
+.fx-slot.over{border-color:var(--a);color:var(--a2);background:rgba(255,154,92,.1);transform:scale(1.04)}
+.fx-slot.wrong{animation:fxshake .45s}
+.fx-slot.done{border-style:solid;border-color:#7ee2a8;color:#0c1a11;background:#7ee2a8;font-weight:700;box-shadow:0 0 26px -4px #7ee2a8}
+@keyframes fxshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fx-tools{display:flex;flex-wrap:wrap;gap:10px}
+.fx-tool{display:inline-flex;align-items:center;gap:8px;border:1px solid #3a3733;border-radius:10px;background:#141416;padding:10px 14px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#e6e0d6;touch-action:none;user-select:none;transition:border-color .2s,transform .2s,opacity .2s}
+.fx-tool:hover{border-color:var(--a);transform:translateY(-2px)}
+.fx-tool span{font-size:15px}
+.fx-tool.used{opacity:.35;border-style:dashed}
+.fx-tool.drag{position:fixed;z-index:3000;pointer-events:none;border-color:var(--a);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 24px var(--glow);transform:rotate(-3deg) scale(1.05)}
+.fx-tool.pick{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+.fx-msg{border:1px solid var(--line);border-radius:14px;background:#0f0f11;padding:14px 18px;font-size:14.5px;line-height:1.6;color:var(--mut);min-height:52px}
+.fx-msg b{color:var(--text)}
+.fx-msg.bad{border-color:#6b2f2f;background:linear-gradient(90deg,rgba(255,107,107,.08),transparent)}
+.fx-msg.bad b:first-child{color:#ff8a8a}
+.fx-msg.ok{border-color:#2f5a3f;background:linear-gradient(90deg,rgba(126,226,168,.08),transparent)}
+.fx-msg.ok b:first-child{color:#7ee2a8}
+.fx-msg a{color:var(--a2);font-family:var(--mono);font-size:12px}
+.fx-next{align-self:flex-start}
+.fx-end{text-align:center;padding:34px 20px;border:1px solid var(--line);border-radius:16px;background:radial-gradient(500px 200px at 50% 0,rgba(126,226,168,.1),transparent 70%),#0f0f11}
+.fx-end h3{font-family:var(--disp);font-weight:900;font-size:clamp(40px,6vw,64px);line-height:1;text-transform:uppercase}
+.fx-end p{color:var(--mut);max-width:560px;margin:12px auto 20px;line-height:1.6}
+@media(max-width:900px){.fx-board{grid-template-columns:1fr}.fx-flow{flex-direction:column;gap:0;padding:18px}.fx-n,.fx-slot{flex:none;width:100%;max-width:280px}.fx-arrow{width:2px;height:22px;min-height:22px;flex:none;max-width:none;background:repeating-linear-gradient(180deg,#4a4640 0 6px,transparent 6px 11px)}.fx-arrow::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top-color:#4a4640;border-bottom:0}.fx-flow.fixed .fx-arrow{background:repeating-linear-gradient(180deg,#7ee2a8 0 6px,transparent 6px 11px);background-size:2px 22px}.fx-flow.fixed .fx-arrow::after{border-top-color:#7ee2a8;border-left-color:transparent}@keyframes fxflow{to{background-position:0 22px}}}
+</style>
+<section id="puzzle">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// On Call</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">Fix My Server</h2></div><p>Six real production problems. You are on call. Drag the right fix into the gap.</p></div>
+    <p class="fx-lead">Every incident here is a bug a booking site really runs into, and every fix is one I built into <b>Stayora</b>. Drag a tool into the red gap, or tap a tool and then tap the gap.</p>
+    <div class="fx-top"><div class="fx-prog" id="fxProg"></div><div class="fx-score" id="fxScore">Fixed first try: <b>0</b> / 6</div></div>
+    <div id="fxGame">
+      <div class="fx-board">
+        <div class="fx-alert" id="fxAlert">
+          <div class="fx-sev"><i></i><span id="fxSev">Incident 1 · 02:14 AM</span></div>
+          <h3 id="fxTitle"></h3>
+          <p id="fxDesc"></p>
+          <div class="fx-logs" id="fxLogs"></div>
+        </div>
+        <div class="fx-main">
+          <div class="fx-flow" id="fxFlow"></div>
+          <div class="fx-tools" id="fxTools" aria-label="Toolbox"></div>
+          <div class="fx-msg" id="fxMsg" aria-live="polite">Pick a fix from the toolbox.</div>
+          <button class="btn solid fx-next hide" id="fxNext" type="button">Next incident &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const $i = id => document.getElementById(id); if (!$i('fxGame')) return;
+  const C = 'https://github.com/Prashant00000000/Stayora/commit/';
+  const TOOLS = {
+    unique: {i:'🔒', n:'Unique index', does:'makes the database refuse a second copy of the same key'},
+    hook:   {i:'📨', n:'Webhook', does:'lets Razorpay tell the server about a payment directly, server to server'},
+    idem:   {i:'🧾', n:'Idempotency key', does:'remembers which events were already handled, so a repeat does nothing'},
+    cache:  {i:'⚡', n:'Cache (2 min)', does:'keeps a recent answer in memory instead of computing it again'},
+    rate:   {i:'🚦', n:'Rate limit', does:'caps how many requests one client can make in a minute'},
+    alert:  {i:'📟', n:'Monitor + alert', does:'watches errors and pages someone when they spike'},
+    big:    {i:'🖥️', n:'Bigger server', does:'adds CPU and memory'},
+    retry:  {i:'🔁', n:'Retry loop', does:'tries a failed call again'}
+  };
+  const INC = [
+    {t:'Two guests, one room', time:'02:14 AM', d:'Two guests pressed Reserve at the same moment. Both saw "available", both paid, and both are now driving to the same cabin.',
+      logs:['[A] findOne nights 14–15 → free','[B] findOne nights 14–15 → free','[A] insert ✓   [B] insert ✓','DOUBLE BOOKING: cabin 42, 14 Mar'],
+      flow:['Guests|A and B','Express API|check, then save','?','MongoDB|nights'], fix:'unique',
+      win:'Each night is its own document, and a <b>unique index</b> on (listing, night) lets MongoDB accept the first insert and reject the second with E11000. There is no gap between "check" and "save" any more.', ref:['64b57d0','one winner per night under concurrent bookings']},
+    {t:'Paid, but not booked', time:'09:41 AM', d:'A guest paid by UPI, then closed the tab before the redirect came back. Money taken, booking still "pending payment".',
+      logs:['razorpay: payment captured ₹42,000','browser: tab closed before /verify','booking STY-8K2QXA: pending_payment','guest email: "where is my booking?"'],
+      flow:['Guest|pays by UPI','Razorpay|captured','?','Stayora server|confirm booking'], fix:'hook',
+      win:'A <b>webhook</b> lets Razorpay call the server itself, so the booking is confirmed even if the guest\'s browser never comes back. The signature is verified first, and the amount must match.', ref:['264bc8e','Razorpay webhooks, duplicates']},
+    {t:'Booked twice by one payment', time:'11:03 AM', d:'Razorpay did not get a fast reply, so it sent the same "payment captured" event again. The server handled both.',
+      logs:['webhook evt_Nx91 payment.captured → confirmed','webhook evt_Nx91 payment.captured → confirmed','2 confirmation emails, 2 invoices','support ticket: "charged twice?"'],
+      flow:['Razorpay|sends evt_Nx91 twice','?','Stayora server|confirm booking'], fix:'idem',
+      win:'An <b>idempotency key</b>: each event id is saved under a unique key before it is processed. The second copy finds it already there and is ignored, so one payment is one booking.', ref:['264bc8e','idempotent webhooks']},
+    {t:'Listing page crawls', time:'07:30 PM', d:'Evening traffic. Every visit to a listing recomputes "similar places" from scratch, and pages now take seconds to load.',
+      logs:['GET /listings/:id  3.1 s','similar-places query  2.4 s (every request)','db CPU 92%','bounce rate climbing'],
+      flow:['Visitors|evening rush','Express API|listing page','?','MongoDB|similar places'], fix:'cache',
+      win:'A small <b>cache</b>: similar places are kept for 2 minutes and reused, with a size cap so memory stays bounded. The database does the work once, not on every visit.', ref:['151036f','Cache similar places for 2 minutes']},
+    {t:'Password spray', time:'03:52 AM', d:'One bot is trying a thousand passwords a minute against the login form.',
+      logs:['POST /login 401 ×1,000 / min','same IP, rotating emails','auth CPU spiking','real users: "login is slow"'],
+      flow:['Bot|1,000 tries / min','?','Express API|/login'], fix:'rate',
+      win:'A <b>rate limit</b> on the sign-in routes: after a few attempts the client has to wait. Real users barely notice; a bot gets nowhere. Passkeys and recovery codes get their own limits too.', ref:['522e355','rate limits for passkey and recovery routes']},
+    {t:'Nobody noticed', time:'02:00 AM', d:'Payments started failing at 2 AM. Nobody found out until guests complained at breakfast.',
+      logs:['02:00 payment errors ↑','03:00 payment errors ↑↑','08:15 first complaint','08:20 someone finally looks'],
+      flow:['Errors|payments failing','?','On-call phone|wake up'], fix:'alert',
+      win:'<b>Monitoring with alerts</b>: errors are counted, and a spike pages the admin straight away. Problems are found in minutes, not at breakfast. Stayora also reconciles payments so nothing slips through.', ref:['dfa4331','reconciliation, monitoring']}
+  ];
+  const WHY = {
+    big:'A bigger server just makes the same mistake faster. It doesn\'t change the logic.',
+    retry:'Retrying repeats the same request. Here that makes things worse, not better.'
+  };
+  let lvl = 0, tries = 0, firstTry = 0, solved = false, picked = null;
+  const prog = $i('fxProg'), flow = $i('fxFlow'), tools = $i('fxTools'), msg = $i('fxMsg'), next = $i('fxNext');
+  INC.forEach(() => prog.appendChild(document.createElement('i')));
+  Object.entries(TOOLS).forEach(([k, t]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fx-tool'; b.dataset.k = k;
+    b.innerHTML = '<span aria-hidden="true">' + t.i + '</span>' + t.n; tools.appendChild(b);
+  });
+  function render() {
+    const I = INC[lvl]; solved = false; tries = 0; picked = null;
+    $i('fxAlert').classList.remove('fixed'); $i('fxSev').textContent = 'Incident ' + (lvl + 1) + ' · ' + I.time;
+    $i('fxTitle').textContent = I.t; $i('fxDesc').textContent = I.d;
+    $i('fxLogs').innerHTML = ''; I.logs.forEach(l => { const d = document.createElement('div'); d.textContent = l; $i('fxLogs').appendChild(d); });
+    flow.className = 'fx-flow broken'; flow.innerHTML = '';
+    I.flow.forEach((n, i) => {
+      if (i) { const a = document.createElement('i'); a.className = 'fx-arrow' + (n === '?' || I.flow[i - 1] === '?' ? ' cut' : ''); flow.appendChild(a); }
+      if (n === '?') { const s = document.createElement('div'); s.className = 'fx-slot'; s.id = 'fxSlot'; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'The gap: drop a fix here'); s.textContent = 'Drop a fix here'; flow.appendChild(s); return; }
+      const [a, b] = n.split('|'); const d = document.createElement('div'); d.className = 'fx-n'; d.textContent = a;
+      const sm = document.createElement('small'); sm.textContent = b || ''; d.appendChild(sm); flow.appendChild(d);
+    });
+    [...tools.children].forEach(b => b.classList.remove('used', 'pick'));
+    msg.className = 'fx-msg'; msg.textContent = 'Pick a fix from the toolbox.'; next.classList.add('hide');
+    [...prog.children].forEach((p, i) => { p.classList.toggle('on', i === lvl); });
+  }
+  function tryFix(k) {
+    if (solved) return; const I = INC[lvl], T = TOOLS[k], slot = $i('fxSlot'); tries++;
+    if (k === I.fix) {
+      solved = true; if (tries === 1) firstTry++;
+      slot.className = 'fx-slot done'; slot.textContent = T.i + ' ' + T.n;
+      flow.className = 'fx-flow fixed'; $i('fxAlert').classList.add('fixed'); $i('fxSev').textContent = 'Resolved · incident ' + (lvl + 1);
+      $i('fxLogs').innerHTML = '<div>fix deployed: ' + T.n.toLowerCase() + '</div><div>error rate back to 0</div>';
+      msg.className = 'fx-msg ok';
+      msg.innerHTML = '<b>Fixed' + (tries === 1 ? ' on the first try.' : '.') + '</b> ' + I.win + ' <a href="' + C + I.ref[0] + '" target="_blank" rel="noopener">see it in Stayora: ' + I.ref[0] + ' ↗</a>';
+      prog.children[lvl].classList.add('ok');
+      $i('fxScore').innerHTML = 'Fixed first try: <b>' + firstTry + '</b> / ' + INC.length;
+      next.textContent = lvl < INC.length - 1 ? 'Next incident →' : 'See your result →'; next.classList.remove('hide');
+    } else {
+      slot.classList.remove('wrong'); void slot.offsetWidth; slot.classList.add('wrong');
+      const b = tools.querySelector('[data-k="' + k + '"]'); if (b) b.classList.add('used');
+      msg.className = 'fx-msg bad';
+      msg.innerHTML = '<b>Not this one.</b> ' + T.n + ' ' + T.does + '. ' + (WHY[k] || 'That is useful elsewhere, but it doesn\'t close this gap.') + ' Look at the logs again.';
+    }
+  }
+  next.addEventListener('click', () => {
+    if (lvl < INC.length - 1) { lvl++; render(); $i('fxGame').scrollIntoView({behavior: 'smooth', block: 'nearest'}); return; }
+    const rank = firstTry === 6 ? 'Staff engineer energy' : firstTry >= 4 ? 'Ready for on-call' : firstTry >= 2 ? 'Solid instincts' : 'Every senior started here';
+    $i('fxGame').innerHTML = '<div class="fx-end"><div class="eyebrow">All 6 incidents resolved</div><h3>' + rank + '</h3><p>You fixed <b style="color:var(--text)">' + firstTry + ' of 6</b> on the first try. These are the same problems I solved while building Stayora: concurrency, payments, duplicates, speed, abuse and monitoring.</p><button class="btn solid" type="button" onclick="location.reload()">Play again</button> <a class="btn ghost" href="#contact">Talk to me</a></div>';
+  });
+  // tap / click: pick a tool, then tap the gap (or tap a tool twice)
+  tools.addEventListener('click', e => {
+    const b = e.target.closest('.fx-tool'); if (!b || moved) return;
+    if (picked === b) { tryFix(b.dataset.k); picked = null; b.classList.remove('pick'); return; }
+    [...tools.children].forEach(x => x.classList.remove('pick')); picked = b; b.classList.add('pick');
+    msg.className = 'fx-msg'; msg.innerHTML = '<b>' + TOOLS[b.dataset.k].n + '</b> picked. Tap the red gap to deploy it (or tap the tool again).';
+  });
+  flow.addEventListener('click', e => { if (e.target.closest('#fxSlot') && picked) { tryFix(picked.dataset.k); picked.classList.remove('pick'); picked = null; } });
+  flow.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'fxSlot' && picked) { e.preventDefault(); tryFix(picked.dataset.k); picked.classList.remove('pick'); picked = null; } });
+  // drag with pointer events (mouse, pen and touch)
+  let ghost = null, src = null, sx = 0, sy = 0, moved = false;
+  tools.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.fx-tool'); if (!b || solved || e.button > 0) return;
+    src = b; sx = e.clientX; sy = e.clientY; moved = false; b.setPointerCapture(e.pointerId);
+  });
+  tools.addEventListener('pointermove', e => {
+    if (!src) return;
+    if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+    if (!moved) { moved = true; ghost = src.cloneNode(true); ghost.classList.add('drag'); document.body.appendChild(ghost); }
+    ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + 'px'; ghost.style.top = (e.clientY - ghost.offsetHeight / 2) + 'px';
+    const s = $i('fxSlot'); if (s) { const r = s.getBoundingClientRect(); s.classList.toggle('over', e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom); }
+  });
+  function endDrag(e) {
+    if (!src) return; const s = $i('fxSlot');
+    if (moved && s) { const r = s.getBoundingClientRect(); s.classList.remove('over');
+      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) tryFix(src.dataset.k); }
+    if (ghost) ghost.remove(); ghost = null; src = null; setTimeout(() => { moved = false; }, 0);
+  }
+  tools.addEventListener('pointerup', endDrag); tools.addEventListener('pointercancel', endDrag);
+  render();
+})();
+</script>
+
 <!-- ============ SKILLS ============ -->
 <style>
 .flow{display:flex;align-items:stretch;gap:0;margin-bottom:26px;border:1px solid var(--line);border-radius:16px;background:#0f0f11;overflow:hidden}
@@ -897,6 +1344,112 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
   </div>
 </section>
 <div class="lb" id="lb"><button>CLOSE &#10005;</button><img id="lbImg" alt="Certificate"></div>
+
+<!-- ============ PORTFOLIO API ============ -->
+<style>
+#api .ap-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 24px}
+#api .ap-lead b,#api .ap-lead code{color:var(--text);font-weight:600}
+#api code,.apd code{font-family:var(--mono);font-size:.92em;background:#141416;border:1px solid #26252a;border-radius:6px;padding:1px 6px}
+.ap-grid{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.ap-eps{display:flex;flex-direction:column;gap:8px}
+.ap-ep{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #2a292c;border-radius:10px;background:#0f0f11;padding:11px 14px;font-family:var(--mono);font-size:12.5px;color:#cfc9bf;transition:.2s}
+.ap-ep em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;color:#7ee2a8;border:1px solid #2f5a3f;border-radius:5px;padding:2px 6px}
+.ap-ep:hover{border-color:var(--a);color:#fff}
+.ap-ep.on{border-color:var(--a);background:#1a1007;color:#fff;box-shadow:0 0 22px -6px var(--glow)}
+.ap-term{border:1px solid var(--line);border-radius:16px;background:#08080a;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ap-cmd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1c1c20;background:#0e0e10;font-family:var(--mono);font-size:12.5px;color:#e6e0d6;min-width:0}
+.ap-cmd span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-cmd span i{font-style:normal;color:var(--a)}
+.ap-cmd button{flex:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border:1px solid #302e2b;border-radius:7px;padding:6px 10px;color:#cfc9bf}
+.ap-cmd button:hover{border-color:var(--a);color:var(--a2)}
+.ap-meta{display:flex;gap:14px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid #1c1c20;font-family:var(--mono);font-size:11px;color:var(--mut)}
+.ap-meta b{color:#7ee2a8;font-weight:700}.ap-meta.err b{color:#ff7b7b}
+.ap-out{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.65;color:#cfc9bf;white-space:pre-wrap;word-break:break-word;max-height:440px;overflow:auto}
+.ap-out .k{color:#7cc4ff}.ap-out .s{color:#a5e3a0}.ap-out .n{color:#ffbf85}.ap-out .b{color:#ff9ad5}
+.ap-foot{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#6b675f;line-height:1.7}
+/* API mode: every section shows the endpoint that serves it */
+.ap-badge{display:none;align-items:center;gap:8px;margin-top:12px;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:#e6e0d6;border:1px solid #2f5a3f;background:rgba(126,226,168,.08);border-radius:8px;padding:6px 11px;width:max-content;max-width:100%}
+.ap-badge em{font-style:normal;font-weight:700;color:#7ee2a8;font-size:10px}
+.ap-badge:hover{border-color:#7ee2a8;color:#fff}
+html.apimode .ap-badge{display:inline-flex;animation:apin .35s ease}
+@keyframes apin{from{opacity:0;transform:translateY(-4px)}}
+.apd{position:fixed;top:0;right:0;bottom:0;z-index:3500;width:min(560px,100vw);background:#09090b;border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.apd.open{transform:none}
+.apd-hd{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
+.apd-hd button{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#cfc9bf;border:1px solid #302e2b;border-radius:7px;padding:6px 10px}
+.apd .ap-term{border:0;border-radius:0;flex:1;min-height:0}
+.apd .ap-out{max-height:none;flex:1}
+@media(max-width:900px){.ap-grid{grid-template-columns:1fr}.ap-eps{flex-direction:row;flex-wrap:wrap}.ap-ep{flex:1 1 auto}}
+</style>
+<section id="api">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// For Developers</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">This Site Is An API</h2></div><p>Everything on this page, as JSON. Try it in your terminal.</p></div>
+    <p class="ap-lead">I build backends, so my portfolio has one. Run <code>curl prashant-upadhyay.vercel.app/api/projects</code> in any terminal, or click an endpoint below. Switch on <b>{ } API</b> in the header to see which endpoint serves each section.</p>
+    <div class="ap-grid">
+      <div class="ap-eps" id="apEps" role="tablist" aria-label="Endpoints"></div>
+      <div class="ap-term" id="apTerm"></div>
+    </div>
+    <p class="ap-foot">Static JSON on Vercel's edge · CORS open · cached 5 min · read-only, so it can't break.</p>
+  </div>
+</section>
+<div class="apd" id="apDrawer" role="dialog" aria-label="API response" aria-hidden="true"><div class="apd-hd"><span id="apdTitle">GET /api</span><button type="button" id="apdX">CLOSE &#10005;</button></div><div class="ap-term" id="apdTerm"></div></div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!document.getElementById('api')) return;
+  const BASE = 'https://prashant-upadhyay.vercel.app';
+  const EPS = ['', 'profile', 'projects', 'skills', 'journey', 'achievements', 'certificates'];
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hl = json => esc(json).replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g, (m, str, colon, bool, num) =>
+    str ? (colon ? '<span class="k">' + str + '</span>' + colon : '<span class="s">' + str + '</span>') : bool ? '<span class="b">' + bool + '</span>' : '<span class="n">' + num + '</span>');
+  // one terminal widget, used in the section and in the drawer
+  function term(el) {
+    el.innerHTML = '<div class="ap-cmd"><span></span><button type="button">Copy</button></div><div class="ap-meta"></div><pre class="ap-out"></pre>';
+    const cmd = el.querySelector('.ap-cmd span'), meta = el.querySelector('.ap-meta'), out = el.querySelector('.ap-out'), copy = el.querySelector('.ap-cmd button');
+    let url = '';
+    copy.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText('curl ' + url); ok = true; } catch (e) {} copy.textContent = ok ? 'Copied' : 'Copy'; setTimeout(() => copy.textContent = 'Copy', 1500); };
+    return async ep => {
+      const path = '/api' + (ep ? '/' + ep : ''); url = BASE + path;
+      cmd.innerHTML = '<i>$</i> curl ' + esc(url);
+      meta.className = 'ap-meta'; meta.textContent = 'fetching…'; out.textContent = '';
+      const t0 = performance.now();
+      try {
+        const r = await fetch(path, { cache: 'no-store' });
+        const ms = Math.round(performance.now() - t0), ct = (r.headers.get('content-type') || '').split(';')[0];
+        if (!r.ok || !/json/.test(ct)) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        meta.innerHTML = '<span>HTTP <b>' + r.status + ' OK</b></span><span>' + esc(ct) + '</span><span>' + ms + ' ms</span><span>' + (JSON.stringify(data).length / 1024).toFixed(1) + ' KB</span>';
+        out.innerHTML = hl(JSON.stringify(data, null, 2)); out.scrollTop = 0;
+      } catch (e) {
+        meta.className = 'ap-meta err'; meta.innerHTML = '<span><b>Offline preview</b></span><span>open the live site to call the API</span>';
+        out.textContent = '// The API answers on ' + BASE + path + '\n// (it is not reachable from a file opened on disk)';
+      }
+    };
+  }
+  const run = term(document.getElementById('apTerm')), eps = document.getElementById('apEps');
+  EPS.forEach((ep, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ap-ep'; b.setAttribute('role', 'tab');
+    b.innerHTML = '<em>GET</em>/api' + (ep ? '/' + ep : ''); b.onclick = () => { [...eps.children].forEach(x => x.classList.toggle('on', x === b)); run(ep); }; eps.appendChild(b); });
+  let loaded = false;
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !loaded) { loaded = true; eps.children[2].click(); o.disconnect(); } }), { rootMargin: '200px' }).observe(eps);
+  // API mode: a badge on each section head, opening the drawer with the live JSON
+  const drawer = document.getElementById('apDrawer'), runD = term(document.getElementById('apdTerm'));
+  const MAP = { hero: 'profile', work: 'projects', work2: 'projects', skills: 'skills', journey: 'journey', recognition: 'achievements', certs: 'certificates', contact: 'profile' };
+  Object.entries(MAP).forEach(([id, ep]) => {
+    const sec = document.getElementById(id); if (!sec) return;
+    const head = sec.querySelector('.sec-head > div') || sec.querySelector('.hero-l') || sec.querySelector('.wrap'); if (!head) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ap-badge'; b.innerHTML = '<em>GET</em>/api/' + ep + ' &#8599;';
+    b.onclick = e => { e.stopPropagation(); openD(ep); }; head.appendChild(b);
+  });
+  function openD(ep) { document.getElementById('apdTitle').textContent = 'GET /api/' + ep; drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); runD(ep); }
+  function closeD() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+  document.getElementById('apdX').onclick = closeD;
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); });
+  const btn = document.getElementById('apiBtn');
+  function setMode(on) { document.documentElement.classList.toggle('apimode', on); if (btn) { btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('on', on); } if (!on) closeD(); try { sessionStorage.setItem('apimode', on ? '1' : ''); } catch (e) {} }
+  if (btn) btn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('apimode')));
+  try { if (sessionStorage.getItem('apimode')) setMode(true); } catch (e) {}
+});
+</script>
 
 <!-- ============ CONTACT ============ -->
 <style>
@@ -1545,10 +2098,10 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 })();
 
 /* dots + nav highlight */
-const SECS = ['hero','work','work2','lab','skills','journey','recognition','certs','contact','closing'];
+const SECS = ['hero','work','work2','lab','timeline','puzzle','skills','journey','recognition','certs','api','contact','closing'];
 const dots = $('#dots');
 SECS.forEach(id => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Go to ' + id + ' section'); b.onclick = () => goTo(id); dots.appendChild(b); });
-const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
+const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', timeline:'#lab', puzzle:'#lab', api:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
 function spyUpdate(){
   const mid = window.innerHeight * 0.45; let cur = SECS[0];
   SECS.forEach(id => { const r = document.getElementById(id).getBoundingClientRect(); if (r.top <= mid) cur = id; });
@@ -2085,5 +2638,133 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
 })();
 </script>
 <!-- v7 -->
+<!-- ============ RECRUITER VIEW: ONE CLEAN PAGE, PRINTABLE ============ -->
+<style>
+.hbtns{display:flex;align-items:center;gap:10px}
+.hb{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid #3a3733;color:#d6d0c6;border-radius:10px;padding:10px 13px;white-space:nowrap;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.hb:hover{border-color:var(--a);color:var(--a2)}
+.hb.on{border-color:#7ee2a8;color:#7ee2a8;background:rgba(126,226,168,.08)}
+.hb svg{width:14px;height:14px}
+@media(max-width:900px){.hb{padding:8px 10px;font-size:10.5px}.hb .hl{display:none}}
+@media(max-width:520px){.hbtns{gap:6px}.hb{padding:7px 8px}.brand small{font-size:8.5px;letter-spacing:.06em;white-space:nowrap}.brand small i{margin-right:5px}}
+html.rec-open,html.rec-open body{overflow:hidden}
+#rec{position:fixed;inset:0;z-index:5000;background:#e9e5de;overflow:auto;display:none;color:#1b1a18;font-family:var(--body)}
+html.rec-open #rec{display:block;animation:recin .35s ease}
+@keyframes recin{from{opacity:0;transform:scale(.985)}}
+.rec-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 20px;background:rgba(233,229,222,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #d6d0c6}
+.rec-bar .t{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7a5a3c}
+.rec-bar div{display:flex;gap:8px;flex-wrap:wrap}
+.rec-bar button,.rec-bar a{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid #bdb3a5;border-radius:8px;padding:8px 12px;color:#1b1a18;background:#f6f3ee;cursor:pointer}
+.rec-bar button:hover,.rec-bar a:hover{border-color:#c2611f;color:#c2611f}
+.rec-bar .pri{background:#1b1a18;color:#fff;border-color:#1b1a18}
+.rec-bar .pri:hover{background:#c2611f;border-color:#c2611f;color:#fff}
+.rec-paper{max-width:880px;margin:26px auto 60px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.12);padding:52px 58px;font-size:14px;line-height:1.55}
+.rec-paper h1{font-family:var(--disp);font-weight:900;font-size:46px;line-height:.95;letter-spacing:.01em;text-transform:uppercase;color:#111}
+.rec-paper .rec-role{margin-top:6px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#c2611f}
+.rec-paper .ct{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#444}
+.rec-paper .ct a{color:#1b1a18;border-bottom:1px solid #ddd}
+.rec-paper .ct a:hover{border-color:#c2611f}
+.rec-paper h2{margin:26px 0 10px;padding-bottom:5px;border-bottom:2px solid #1b1a18;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#1b1a18}
+.rec-paper p{color:#333}
+.rec-sk{display:grid;grid-template-columns:150px 1fr;gap:5px 16px}
+.rec-sk b{font-weight:700;color:#111}
+.rec-sk span{color:#333}
+.rec-pj{margin-bottom:16px;break-inside:avoid}
+.rec-pj .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rec-pj .h b{font-size:16px;color:#111}
+.rec-pj .h b small{font-weight:500;color:#666;font-size:13px}
+.rec-pj .h span{flex:none;font-family:var(--mono);font-size:11.5px;color:#666}
+.rec-pj ul{margin:6px 0 4px 18px}
+.rec-pj li{margin-bottom:3px;color:#333}
+.rec-pj li b{color:#111}
+.rec-pj .st{font-size:12.5px;color:#555}
+.rec-pj .st a{color:#c2611f}
+.rec-ed{display:flex;justify-content:space-between;gap:12px}
+.rec-ed span{font-family:var(--mono);font-size:11.5px;color:#666;flex:none}
+.rec-li{margin-left:18px}.rec-li li{margin-bottom:4px;color:#333}.rec-li li b{color:#111}
+.rec-ft{margin-top:26px;padding-top:10px;border-top:1px solid #e5e1da;font-family:var(--mono);font-size:10.5px;color:#888;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.rec-paper{margin:0;padding:28px 20px;box-shadow:none}.rec-paper h1{font-size:34px}.rec-sk{grid-template-columns:1fr;gap:2px}.rec-sk b{margin-top:6px}.rec-pj .h,.rec-ed{flex-direction:column;gap:2px}}
+@media print{
+  @page{margin:12mm}
+  html.rec-open,html.rec-open body{overflow:visible!important;background:#fff!important}
+  html.rec-open body>*:not(#rec){display:none!important}
+  html.rec-open body::before,html.rec-open body::after{display:none!important}
+  #rec{position:static;overflow:visible;background:#fff}
+  .rec-bar{display:none!important}
+  .rec-paper{margin:0;max-width:none;box-shadow:none;padding:0;font-size:12px}
+  .rec-paper h1{font-size:34px}.rec-paper h2{margin-top:16px}
+  .rec-pj{margin-bottom:10px}
+  a{text-decoration:none}
+}
+</style>
+<div id="rec" role="dialog" aria-modal="true" aria-label="Recruiter view: one-page resume">
+  <div class="rec-bar">
+    <span class="t">Recruiter view · the whole portfolio on one page</span>
+    <div>
+      <button type="button" id="recBack">&larr; Back to the full site</button>
+      <button type="button" id="recCopy">Copy link</button>
+      <button type="button" class="pri" id="recPrint">Print / Save as PDF</button>
+    </div>
+  </div>
+  <article class="rec-paper" id="recPaper"></article>
+</div>
+<script>
+(() => {
+  const rec = document.getElementById('rec'); if (!rec || typeof PROJECTS === 'undefined') return;
+  const root = document.documentElement, L = CONFIG.links;
+  const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const link = (u, t) => u ? '<a href="' + e(u) + '" target="_blank" rel="noopener">' + e(t) + '</a>' : '';
+  const ACH = [
+    ['Recommended for NDA', 'cleared the Service Selection Board (SSB) assessment.'],
+    ['Google Gemini Student Ambassador', 'selected by Google.'],
+    ['600+ DSA problems', 'on LeetCode and GeeksforGeeks, 71% acceptance rate (C++ / Java).'],
+    ['Courses', 'C/C++ and Java programming (GUVI), Mastering MySQL (HCL GUVI), Red Hat System Administration I.']
+  ];
+  function build() {
+    const pj = Object.values(PROJECTS).map(P => {
+      const period = P.meta.find(m => /20\d\d/.test(m)) || '';
+      const stack = [...new Set(P.stack.flatMap(s => s[1]))].join(', ');
+      const links = P.links.map(([label, key]) => L[key] ? link(L[key], /live/i.test(label) ? 'Live demo' : 'Code') : '').filter(Boolean).join(' · ');
+      const top = P.stats.filter(s => /\d/.test(s[0])).map(s => s[0] + ' ' + s[1]).join(' · ');
+      return '<div class="rec-pj"><div class="h"><b>' + e(P.name) + ' <small>— ' + e(P.sub) + '</small></b><span>' + e(period) + '</span></div>' +
+        '<p>' + e(P.built) + '</p><ul>' + P.feats.slice(0, 5).map(f => '<li><b>' + e(f[0]) + ':</b> ' + e(f[1]) + '</li>').join('') + '</ul>' +
+        '<div class="st"><b>Stack:</b> ' + e(stack) + (top ? ' &nbsp;|&nbsp; <b>Results:</b> ' + e(top) : '') + (links ? ' &nbsp;|&nbsp; ' + links : '') + '</div></div>';
+    }).join('');
+    const sk = SKILLS.map(s => '<b>' + e(s.t) + '</b><span>' + e(s.i.join(', ')) + '</span>').join('');
+    document.getElementById('recPaper').innerHTML =
+      '<h1>Prashant Upadhyay</h1><div class="rec-role">Full-Stack Developer · Backend &amp; APIs</div>' +
+      '<div class="ct"><span>Noida, India</span>' + link('mailto:uprashant704@gmail.com', 'uprashant704@gmail.com') + '<span>+91 89232 82551</span>' +
+      link(L.github, 'GitHub') + link(L.linkedin, 'LinkedIn') + link(L.leetcode, 'LeetCode') + link(L.stayoraLive, 'Stayora (live)') + link(L.resume, 'Resume PDF') + '</div>' +
+      '<h2>Summary</h2><p>Full-Stack Developer who builds reliable backends: booking logic that never double-books, payments that reconcile, and real-time features that stay stable. B.Tech CSE student (CGPA 8.2), open to SDE roles and internships.</p>' +
+      '<h2>Projects</h2>' + pj +
+      '<h2>Skills</h2><div class="rec-sk">' + sk + '</div>' +
+      '<h2>Education</h2><div class="rec-ed"><div><b>B.Tech, Computer Science and Engineering</b> — Galgotias University, Greater Noida · CGPA 8.2</div><span>2024 – 2028</span></div>' +
+      '<h2>Achievements</h2><ul class="rec-li">' + ACH.map(a => '<li><b>' + e(a[0]) + '</b> — ' + e(a[1]) + '</li>').join('') + '</ul>' +
+      '<h2>Certificates</h2><ul class="rec-li">' + CERTS.map(c => '<li><b>' + e(c.t) + '</b> — ' + e(c.m) + (c.v ? ' · ' + link(c.v, 'verify') : '') + '</li>').join('') + '</ul>' +
+      '<div class="rec-ft"><span>prashant-upadhyay.vercel.app</span><span>Also as JSON: prashant-upadhyay.vercel.app/api</span></div>';
+  }
+  let built = false, lastFocus = null;
+  function open(push) {
+    if (!built) { build(); built = true; }
+    lastFocus = document.activeElement; root.classList.add('rec-open'); rec.scrollTop = 0;
+    if (push && location.hash !== '#recruiter') history.replaceState(null, '', '#recruiter');
+    document.getElementById('recBack').focus();
+    const b = document.getElementById('recBtn'); if (b) b.setAttribute('aria-expanded', 'true');
+  }
+  function close() {
+    root.classList.remove('rec-open'); if (location.hash === '#recruiter') history.replaceState(null, '', location.pathname + location.search);
+    const b = document.getElementById('recBtn'); if (b) b.setAttribute('aria-expanded', 'false'); if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  const btn = document.getElementById('recBtn'); if (btn) btn.addEventListener('click', () => open(true));
+  document.getElementById('recBack').onclick = close;
+  document.getElementById('recPrint').onclick = () => window.print();
+  document.getElementById('recCopy').onclick = async ev => { const b = ev.currentTarget; let ok = false;
+    try { await navigator.clipboard.writeText(location.origin + location.pathname + '#recruiter'); ok = true; } catch (x) {}
+    b.textContent = ok ? 'Link copied' : 'Copy failed'; setTimeout(() => b.textContent = 'Copy link', 1600); };
+  addEventListener('keydown', ev => { if (ev.key === 'Escape' && root.classList.contains('rec-open')) close(); });
+  if (location.hash === '#recruiter' || /[?&]view=recruiter\b/.test(location.search)) open(false);
+})();
+</script>
+
 </body>
 </html>

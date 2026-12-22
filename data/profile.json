@@ -1,0 +1,33 @@
+{
+  "name": "Prashant Upadhyay",
+  "title": "Full-Stack Developer",
+  "roles": [
+    "BACKEND & API BUILDER",
+    "FULL-STACK DEVELOPER",
+    "MERN STACK ENGINEER",
+    "SDE ASPIRANT"
+  ],
+  "location": "Noida, India",
+  "summary": "Full-Stack Developer who builds reliable backends: booking logic that never double-books, payments that reconcile, and real-time features that stay stable.",
+  "open_to": [
+    "Software Development Engineer (SDE) roles",
+    "Internships"
+  ],
+  "education": {
+    "degree": "B.Tech, Computer Science and Engineering",
+    "school": "Galgotias University, Greater Noida",
+    "years": "2024 – 2028",
+    "cgpa": 8.2
+  },
+  "contact": {
+    "email": "uprashant704@gmail.com"
+  },
+  "links": {
+    "portfolio": "https://prashant-upadhyay.vercel.app",
+    "resume": "https://drive.google.com/file/d/13CPQioYewjkqdY8SKpYPaW8wiOMqbjQn/view?usp=sharing",
+    "github": "https://github.com/Prashant00000000",
+    "linkedin": "https://www.linkedin.com/in/prashant-upadhyay-3aa420337/",
+    "leetcode": "https://leetcode.com/u/prashant704/",
+    "live_project": "https://stayora-two.vercel.app"
+  }
+}

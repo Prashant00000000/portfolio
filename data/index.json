@@ -1,0 +1,14 @@
+{
+  "hello": "You found my API. Everything on the site, as JSON.",
+  "by": "Prashant Upadhyay",
+  "endpoints": {
+    "profile": "https://prashant-upadhyay.vercel.app/api/profile",
+    "projects": "https://prashant-upadhyay.vercel.app/api/projects",
+    "skills": "https://prashant-upadhyay.vercel.app/api/skills",
+    "journey": "https://prashant-upadhyay.vercel.app/api/journey",
+    "achievements": "https://prashant-upadhyay.vercel.app/api/achievements",
+    "certificates": "https://prashant-upadhyay.vercel.app/api/certificates"
+  },
+  "try": "curl https://prashant-upadhyay.vercel.app/api/projects",
+  "note": "Static JSON served by Vercel, CORS open, cached for 5 minutes."
+}

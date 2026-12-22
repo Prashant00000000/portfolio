@@ -1,0 +1,63 @@
+{
+  "Languages": [
+    "C++",
+    "Java",
+    "JavaScript (ES6+)",
+    "SQL"
+  ],
+  "Frontend": [
+    "React.js",
+    "HTML5",
+    "CSS3",
+    "Tailwind CSS",
+    "Bootstrap",
+    "EJS",
+    "Leaflet (maps)"
+  ],
+  "Backend": [
+    "Node.js",
+    "Express.js",
+    "REST APIs",
+    "Webhooks",
+    "WebSocket",
+    "Passport.js",
+    "Razorpay (UPI, Cards, Refunds)"
+  ],
+  "Databases": [
+    "MongoDB",
+    "Mongoose (Indexes, TTL Indexes, Atomic Updates)",
+    "Redis",
+    "SQL"
+  ],
+  "Security": [
+    "OAuth 2.0",
+    "2FA (TOTP)",
+    "Passkeys (WebAuthn)",
+    "RBAC",
+    "Rate Limiting"
+  ],
+  "Testing & DevOps": [
+    "Playwright (E2E)",
+    "Node.js Test Runner",
+    "GitHub Actions (CI)",
+    "Docker",
+    "Nginx",
+    "Vercel",
+    "Cloudinary"
+  ],
+  "Core CS": [
+    "Data Structures & Algorithms",
+    "OOP",
+    "DBMS",
+    "Operating Systems",
+    "Computer Networks",
+    "System Design"
+  ],
+  "Developer Tools": [
+    "Git",
+    "GitHub",
+    "VS Code",
+    "Hoppscotch",
+    "Google Lighthouse"
+  ]
+}

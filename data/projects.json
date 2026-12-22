@@ -1,0 +1,338 @@
+[
+  {
+    "id": "stayora",
+    "name": "Stayora",
+    "tagline": "Vacation Rental Booking Platform",
+    "period": "Oct 2026 – Dec 2026",
+    "tags": [
+      "Live on Vercel",
+      "Guest · Host · Admin"
+    ],
+    "problem": "A rental platform has to serve three groups at once: guests who want to find and book a stay, hosts who manage listings, and admins who keep things running. The hard part is correctness. Two guests must not be able to book the same dates, and every payment and refund has to add up.",
+    "built": "A full-stack vacation-rental booking website with separate guest, host and admin roles, deployed on Vercel. Guests search stays with a map view, save favourites, book dates and pay through Razorpay. Hosts get a dashboard with booking analytics, and guests can raise support tickets without leaving the app.",
+    "features": [
+      {
+        "title": "Three roles",
+        "detail": "Guest, host and admin each get their own experience, with role-based access control."
+      },
+      {
+        "title": "Search with map view",
+        "detail": "Find stays by place and see them as pins on a Leaflet map."
+      },
+      {
+        "title": "Wishlist & reviews",
+        "detail": "Guests save stays they like and rate them, with photos delivered through Cloudinary."
+      },
+      {
+        "title": "No double bookings",
+        "detail": "One record per booked night under a unique MongoDB index, with 15-minute holds while payment is pending."
+      },
+      {
+        "title": "Razorpay payments",
+        "detail": "Test-mode UPI and card payments with signature-verified, idempotent webhooks."
+      },
+      {
+        "title": "GST, coupons & refunds",
+        "detail": "GST price breakdown, coupons and policy-based cancellation refunds."
+      },
+      {
+        "title": "Secure sign-in",
+        "detail": "Email verification, Google/GitHub OAuth 2.0, passkeys (WebAuthn) and TOTP 2FA."
+      },
+      {
+        "title": "Host dashboard & chat",
+        "detail": "Booking analytics for hosts, guest-host chat and in-app support tickets."
+      },
+      {
+        "title": "PDF booking slips",
+        "detail": "Downloadable booking slip with a QR code for host check-in."
+      }
+    ],
+    "stack": {
+      "frontend": [
+        "EJS",
+        "Bootstrap",
+        "Leaflet"
+      ],
+      "backend": [
+        "Node.js",
+        "Express.js",
+        "REST APIs",
+        "Passport.js"
+      ],
+      "database": [
+        "MongoDB",
+        "Mongoose"
+      ],
+      "security": [
+        "OAuth 2.0",
+        "WebAuthn",
+        "TOTP 2FA",
+        "Argon2id"
+      ],
+      "payments": [
+        "Razorpay (test mode)"
+      ],
+      "testing_ci": [
+        "Playwright",
+        "Node.js Test Runner",
+        "GitHub Actions"
+      ],
+      "deploy": [
+        "Docker",
+        "Nginx",
+        "Vercel",
+        "Cloudinary"
+      ]
+    },
+    "highlights": [
+      {
+        "value": "270+",
+        "label": "Automated tests in CI"
+      },
+      {
+        "value": "74 → 85",
+        "label": "Lighthouse mobile score"
+      },
+      {
+        "value": "4.2 s → 2.4 s",
+        "label": "First contentful paint"
+      },
+      {
+        "value": "3",
+        "label": "User roles"
+      }
+    ],
+    "how_it_works": [
+      {
+        "step": "Pick dates",
+        "detail": "Guest searches by place or on the map and chooses a stay."
+      },
+      {
+        "step": "Hold the nights",
+        "detail": "Each night is saved under a unique index and held for 15 minutes, so the same stay can't be double-booked."
+      },
+      {
+        "step": "Pay",
+        "detail": "Razorpay checkout in test mode, with a GST price breakdown."
+      },
+      {
+        "step": "Confirm or refund",
+        "detail": "A verified webhook confirms the booking only when the payment is captured and the amount matches; refunds follow the cancellation policy."
+      }
+    ],
+    "links": {
+      "live": "https://stayora-two.vercel.app",
+      "code": "https://github.com/Prashant00000000/Stayora"
+    }
+  },
+  {
+    "id": "nexaai",
+    "name": "NexaAI",
+    "tagline": "Context-Aware AI Workspace",
+    "period": "Jan 2026 – Feb 2026",
+    "tags": [
+      "Gemini · OpenAI",
+      "Streaming"
+    ],
+    "problem": "Chatting with an LLM gets expensive and forgetful as conversations grow. Every message resends context, tokens add up, and old chats are hard to find again. It also has to stay fast and stable while many users stream replies at once.",
+    "built": "An AI chat workspace where users talk to Gemini and OpenAI models and keep their past conversations. Replies stream in word by word, saved chats are searchable, and long conversations are summarised so context stays short and API cost stays low.",
+    "features": [
+      {
+        "title": "Streaming replies",
+        "detail": "Answers appear word by word instead of all at once."
+      },
+      {
+        "title": "Saved conversations",
+        "detail": "Every chat is kept so users can pick up where they left off."
+      },
+      {
+        "title": "Search across chats",
+        "detail": "Find any saved conversation quickly."
+      },
+      {
+        "title": "Context summaries",
+        "detail": "Long chats are summarised to cut token usage and API cost."
+      },
+      {
+        "title": "Two model providers",
+        "detail": "Talk to Gemini or OpenAI models from one workspace."
+      },
+      {
+        "title": "Redis caching",
+        "detail": "Caching keeps responses and lookups fast."
+      },
+      {
+        "title": "Rate limiting",
+        "detail": "Protects the API and keeps usage fair."
+      },
+      {
+        "title": "Automatic retries",
+        "detail": "Failed calls are retried for stable performance."
+      },
+      {
+        "title": "Private by design",
+        "detail": "Each user's data is kept separate."
+      }
+    ],
+    "stack": {
+      "frontend": [
+        "React.js"
+      ],
+      "backend": [
+        "Node.js",
+        "Express.js",
+        "WebSockets"
+      ],
+      "data": [
+        "MongoDB",
+        "Redis"
+      ],
+      "ai": [
+        "Gemini API",
+        "OpenAI API"
+      ]
+    },
+    "highlights": [
+      {
+        "value": "2",
+        "label": "LLM providers"
+      },
+      {
+        "value": "Streaming",
+        "label": "Word-by-word replies"
+      },
+      {
+        "value": "Redis",
+        "label": "Cache + rate limiting"
+      },
+      {
+        "value": "Summaries",
+        "label": "Shorter context, lower cost"
+      }
+    ],
+    "how_it_works": [
+      {
+        "step": "Ask",
+        "detail": "User sends a prompt from the chat workspace."
+      },
+      {
+        "step": "Protect",
+        "detail": "Rate limiting and caching keep the API fast and fair."
+      },
+      {
+        "step": "Stream",
+        "detail": "The reply streams back word by word from Gemini or OpenAI."
+      },
+      {
+        "step": "Save & summarise",
+        "detail": "The chat is saved and searchable; long chats are summarised to cut tokens."
+      }
+    ],
+    "links": {}
+  },
+  {
+    "id": "prolink",
+    "name": "ProLink",
+    "tagline": "Intelligent Professional Networking Platform",
+    "period": "Oct 2025 – Nov 2025",
+    "tags": [
+      "Real-time",
+      "WebSockets"
+    ],
+    "problem": "A networking site is only useful if you can find the right people and hear from them instantly. That needs relevant discovery, a feed that ranks what matters, and messaging that stays responsive, while keeping profiles private and spam out.",
+    "built": "A professional networking website with user profiles and a personalised feed. Skill-based discovery surfaces relevant professionals, ranking logic orders feed posts, and real-time messaging and notifications run over WebSockets with online status and read receipts.",
+    "features": [
+      {
+        "title": "User profiles",
+        "detail": "Each professional gets a profile of their own."
+      },
+      {
+        "title": "Personalised feed",
+        "detail": "A feed shaped around the person reading it."
+      },
+      {
+        "title": "Skill-based discovery",
+        "detail": "Find relevant professionals by skill."
+      },
+      {
+        "title": "Feed ranking",
+        "detail": "Ranking logic decides the order of posts."
+      },
+      {
+        "title": "Real-time messaging",
+        "detail": "Chat over WebSockets, with no refresh needed."
+      },
+      {
+        "title": "Live notifications",
+        "detail": "Notifications arrive as things happen."
+      },
+      {
+        "title": "Presence & read receipts",
+        "detail": "See who is online and when messages are read."
+      },
+      {
+        "title": "Privacy & spam control",
+        "detail": "Privacy controls and spam prevention keep the network clean."
+      },
+      {
+        "title": "Pagination & images",
+        "detail": "Pagination keeps long lists fast; images are delivered through Cloudinary."
+      }
+    ],
+    "stack": {
+      "frontend": [
+        "React.js"
+      ],
+      "backend": [
+        "Node.js",
+        "Express.js",
+        "WebSockets"
+      ],
+      "data": [
+        "MongoDB",
+        "Redis"
+      ],
+      "media": [
+        "Cloudinary"
+      ]
+    },
+    "highlights": [
+      {
+        "value": "Real-time",
+        "label": "Messaging + notifications"
+      },
+      {
+        "value": "Skill-based",
+        "label": "People discovery"
+      },
+      {
+        "value": "Ranked",
+        "label": "Feed posts"
+      },
+      {
+        "value": "Private",
+        "label": "Controls + spam prevention"
+      }
+    ],
+    "how_it_works": [
+      {
+        "step": "Build profile",
+        "detail": "Professionals add their skills and details."
+      },
+      {
+        "step": "Rank the feed",
+        "detail": "Ranking logic orders posts; pagination keeps long feeds fast."
+      },
+      {
+        "step": "Connect",
+        "detail": "Skill-based discovery surfaces the right people."
+      },
+      {
+        "step": "Talk live",
+        "detail": "Messages and notifications arrive over WebSockets with online status and read receipts."
+      }
+    ],
+    "links": {}
+  }
+]

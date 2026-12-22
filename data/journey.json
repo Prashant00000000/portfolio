@@ -1,0 +1,51 @@
+[
+  {
+    "year": "2022",
+    "when": "CLASS 10",
+    "title": "Class 10 Completed",
+    "where": "Secondary School",
+    "detail": "Completed Class 10 in 2022."
+  },
+  {
+    "year": "2024",
+    "when": "CLASS 12",
+    "title": "Class 12 Completed",
+    "where": "Senior Secondary School",
+    "detail": "Completed Class 12 in 2024, then started B.Tech the same year."
+  },
+  {
+    "year": "2024",
+    "when": "B.TECH",
+    "title": "Graduation Begins",
+    "where": "Galgotias University, Greater Noida",
+    "detail": "Started B.Tech in Computer Science and Engineering at Galgotias University (2024 – 2028)."
+  },
+  {
+    "year": "2025",
+    "when": "OCT – NOV 2025",
+    "title": "ProLink",
+    "where": "Professional Networking Platform",
+    "detail": "Built a professional networking website with profiles, a ranked feed, skill-based discovery and real-time messaging over WebSockets."
+  },
+  {
+    "year": "2026",
+    "when": "JAN – FEB 2026",
+    "title": "NexaAI",
+    "where": "Context-Aware AI Workspace",
+    "detail": "Built an AI chat workspace with Gemini/OpenAI models, streaming replies, saved conversations and summaries to cut token cost."
+  },
+  {
+    "year": "2026",
+    "when": "OCT – DEC 2026",
+    "title": "Stayora Goes Live",
+    "where": "Vacation Rental Booking Platform",
+    "detail": "Deployed a booking platform with guest, host and admin roles, Razorpay payments and double-booking protection."
+  },
+  {
+    "year": "2028",
+    "when": "EXPECTED",
+    "title": "Graduation Completes",
+    "where": "B.Tech CSE, CGPA 8.2 so far",
+    "detail": "Completing B.Tech in Computer Science and Engineering while building toward an SDE role."
+  }
+]
