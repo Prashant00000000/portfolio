@@ -181,7 +181,7 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 </style>
 <header>
   <a class="brand" href="#hero" aria-label="Prashant Upadhyay - Home"><small><i></i>FULL-STACK DEVELOPER / GALGOTIAS UNIVERSITY</small><b>PRASHANT UPADHYAY</b></a>
-  <nav class="main" id="mainNav"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#journey">Process</a><a href="#recognition">Recognition</a><a href="#contact">Contact</a></nav>
+  <nav class="main" id="mainNav"><a href="#work">Work</a><a href="#lab">Lab</a><a href="#skills">Skills</a><a href="#journey">Process</a><a href="#recognition">Recognition</a><a href="#contact">Contact</a></nav>
   <a class="pill" href="#contact">Open to SDE roles +</a>
 </header>
 <nav class="dots" id="dots" aria-label="Slide navigation"></nav>
@@ -444,6 +444,282 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
     </div>
   </div>
 </section>
+
+<!-- ============ LIVE LAB: DOUBLE-BOOKING RACE ============ -->
+<style>
+#lab .lab-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 24px}
+#lab .lab-lead b{color:var(--text);font-weight:600}
+.lab-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.lab-ctl .btn{padding:12px 18px}
+.lab-ctl .btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.lab-tg{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#d6d0c6;border:1px solid #302e2b;border-radius:10px;padding:11px 14px;margin-left:auto}
+.lab-tg i{flex:none;width:38px;height:20px;border-radius:99px;background:#3a1f1f;position:relative;transition:background .25s}
+.lab-tg i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#ff6b6b;transition:left .25s,background .25s}
+.lab-tg[aria-checked="true"] i{background:#1d3a29}
+.lab-tg[aria-checked="true"] i::after{left:21px;background:#7ee2a8;box-shadow:0 0 10px #7ee2a8}
+.lab-tg em{font-style:normal;font-weight:700;color:#ff6b6b}
+.lab-tg[aria-checked="true"] em{color:#7ee2a8}
+.lab-tg:disabled{opacity:.5;cursor:not-allowed}
+.lab-stage{position:relative;border:1px solid var(--line);border-radius:18px;background:radial-gradient(700px 260px at 50% 50%,rgba(255,154,92,.07),transparent 70%),linear-gradient(180deg,#121214,#0c0c0e);padding:26px 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 16px;align-items:center;overflow:hidden}
+.lab-wire{position:absolute;height:0;border-top:1.5px dashed #34322f;z-index:0;pointer-events:none}
+.lab-node{--c:#5a5650;position:relative;z-index:1;border:1px solid #2c2b2e;border-radius:12px;background:#0f0f11;padding:12px 8px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#cfc9bf;min-height:70px;display:flex;flex-direction:column;justify-content:center;gap:5px;transition:border-color .3s,box-shadow .3s,transform .3s}
+.lab-node small{color:var(--mut);font-size:9.5px;letter-spacing:.04em;text-transform:none}
+.lab-node.hit{border-color:var(--c);box-shadow:0 0 22px -4px var(--c)}
+.lab-node.bad{border-color:#ff6b6b;box-shadow:0 0 22px -4px #ff6b6b}
+.lab-node.okk{border-color:#7ee2a8;box-shadow:0 0 22px -4px #7ee2a8}
+.lab-g b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 auto;border-radius:50%;background:var(--lc);color:#120800;font-size:12px}
+.lab-done b{font-size:12px;color:var(--text)}
+.lab-db{grid-column:3;grid-row:1 / 3;align-self:stretch;min-height:0;padding:16px 8px;gap:8px;background:linear-gradient(180deg,#121a14,#0d100e)}
+.lab-db .ix{display:inline-block;margin:0 auto;padding:3px 8px;border-radius:6px;font-size:9px;letter-spacing:.06em;text-transform:none;border:1px solid #2f5a3f;color:#7ee2a8;transition:.25s}
+.lab-db .ix.off{border-color:#5a2f2f;color:#ff6b6b;text-decoration:line-through}
+.lab-cal{display:flex;gap:6px;justify-content:center}
+.lab-cal span{position:relative;width:44px;height:52px;border:1px dashed #3a3a3e;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;color:var(--mut);transition:.3s}
+.lab-cal span i{font-style:normal;display:flex;gap:2px;min-height:18px}
+.lab-cal span i u{text-decoration:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lc);color:#120800;font-weight:700;font-size:10px;animation:labpop .35s cubic-bezier(.3,1.6,.5,1)}
+.lab-cal span.taken{border-style:solid;border-color:#7ee2a8;color:#cfe9da}
+.lab-cal span.clash{border-style:solid;border-color:#ff6b6b;color:#ffb3b3;background:rgba(255,80,80,.08);animation:labshake .5s}
+@keyframes labpop{from{transform:scale(0)}}
+@keyframes labshake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.lab-pk{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--lc);box-shadow:0 0 12px var(--lc),0 0 28px var(--lc);z-index:3;pointer-events:none}
+.lab-pk.dead{background:#ff6b6b;box-shadow:0 0 12px #ff6b6b,0 0 28px #ff6b6b}
+.lab-res{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:15px;line-height:1.55;color:var(--mut);background:#0f0f11;min-height:58px;transition:border-color .3s,background .3s}
+.lab-res b{color:var(--text)}
+.lab-res.ok{border-color:#2f5a3f;background:linear-gradient(90deg,rgba(126,226,168,.08),transparent)}
+.lab-res.bad{border-color:#6b2f2f;background:linear-gradient(90deg,rgba(255,107,107,.1),transparent)}
+.lab-res.bad b:first-child{color:#ff8a8a}.lab-res.ok b:first-child{color:#7ee2a8}
+.lab-bot{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}
+.lab-log{border:1px solid var(--line);border-radius:14px;background:#08080a;padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.75;height:236px;overflow:auto;color:#8f8a82}
+.lab-log div{white-space:pre-wrap;word-break:break-word}
+.lab-log .t{color:#55524d}
+.lab-log .A{color:var(--a)}.lab-log .B{color:#7cc4ff}
+.lab-log .ok{color:#7ee2a8}.lab-log .bad{color:#ff7b7b}
+.lab-why{border:1px solid var(--line);border-radius:14px;background:#0f0f11;padding:18px 20px}
+.lab-why h3{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--a);text-transform:uppercase;margin-bottom:12px}
+.lab-why li{list-style:none;color:var(--mut);font-size:14px;line-height:1.55;padding-left:18px;position:relative;margin-bottom:9px}
+.lab-why li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;background:var(--a);transform:rotate(45deg)}
+.lab-why li b{color:var(--text);font-weight:600}
+.lab-note{margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#6b675f}
+@media(max-width:900px){.lab-bot{grid-template-columns:1fr}.lab-tg{margin-left:0}}
+@media(max-width:640px){.lab-stage{padding:16px 10px;gap:16px 6px}.lab-node{font-size:8.5px;letter-spacing:.02em;padding:8px 3px;min-height:58px}.lab-node small{display:none}.lab-cal{flex-direction:column;align-items:center}.lab-cal span{width:40px;height:40px}.lab-db .ix{font-size:7.5px;padding:3px 4px;max-width:100%;overflow-wrap:anywhere;line-height:1.3}.lab-ctl .btn{flex:1 1 auto;justify-content:center}}
+</style>
+<section id="lab">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// Live Lab</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">Break My Booking</h2></div><p>Two guests. One cabin. Same nights. Try to double-book it.</p></div>
+    <p class="lab-lead">The hardest bug in a booking app is two people paying for the same night. Here is how <b>Stayora</b> stops it. Press <b>Race</b> to send both guests at the same moment, then switch the <b>unique index</b> off and try again.</p>
+
+    <div class="lab-ctl">
+      <button class="btn solid" id="labRace" type="button">&#9889; Race: both book now</button>
+      <button class="btn ghost" id="labA" type="button">Book as Guest A</button>
+      <button class="btn ghost" id="labB" type="button">Book as Guest B</button>
+      <button class="btn ghost" id="labHook" type="button" disabled>Replay webhook</button>
+      <button class="btn ghost" id="labReset" type="button">Reset</button>
+      <button class="lab-tg" id="labIx" type="button" role="switch" aria-checked="true"><i></i>Unique index <em>ON</em></button>
+    </div>
+
+    <div class="lab-stage" id="labStage">
+      <div class="lab-node lab-g" data-n="gA" style="--lc:var(--a);--c:var(--a);grid-column:1;grid-row:1"><b>A</b>Guest A<small>wants 14&ndash;15 Mar</small></div>
+      <div class="lab-node" data-n="aA" style="--c:var(--a);grid-column:2;grid-row:1">Express API<small>auth &middot; validate &middot; price</small></div>
+      <div class="lab-node" data-n="pA" style="--c:var(--a);grid-column:4;grid-row:1">Razorpay<small>15-min hold &middot; pay</small></div>
+      <div class="lab-node lab-done" data-n="dA" style="--c:var(--a);grid-column:5;grid-row:1">Booking<small>waiting</small></div>
+      <div class="lab-node lab-g" data-n="gB" style="--lc:#7cc4ff;--c:#7cc4ff;grid-column:1;grid-row:2"><b>B</b>Guest B<small>wants 14&ndash;15 Mar</small></div>
+      <div class="lab-node" data-n="aB" style="--c:#7cc4ff;grid-column:2;grid-row:2">Express API<small>auth &middot; validate &middot; price</small></div>
+      <div class="lab-node" data-n="pB" style="--c:#7cc4ff;grid-column:4;grid-row:2">Razorpay<small>15-min hold &middot; pay</small></div>
+      <div class="lab-node lab-done" data-n="dB" style="--c:#7cc4ff;grid-column:5;grid-row:2">Booking<small>waiting</small></div>
+      <div class="lab-node lab-db" data-n="db" style="--c:#7ee2a8">MongoDB<small>one document per night</small>
+        <div class="lab-cal" id="labCal"><span data-d="14">14 MAR<i></i></span><span data-d="15">15 MAR<i></i></span></div>
+        <span class="ix" id="labIxTag">unique(listing, night)</span>
+      </div>
+    </div>
+
+    <div class="lab-res" id="labRes" aria-live="polite">Press <b>Race</b> to start.</div>
+
+    <div class="lab-bot">
+      <div class="lab-log" id="labLog" aria-label="Server log"></div>
+      <div class="lab-why">
+        <h3>Why it can't double-book</h3>
+        <ul>
+          <li><b>One record per night.</b> A stay of 14&ndash;15 Mar is saved as two documents: (cabin, 14 Mar) and (cabin, 15 Mar).</li>
+          <li><b>A unique index guards them.</b> If two requests insert the same night, MongoDB keeps one and rejects the other. There is no gap between "check" and "save" to slip through.</li>
+          <li><b>Holds expire.</b> The winner gets 15 minutes to pay. If the payment never comes, the nights are freed.</li>
+          <li><b>Webhooks are idempotent.</b> Razorpay may send the same event twice. It is processed once, so nobody is charged or booked twice.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lab-note">A simulation in your browser of the booking flow I built for Stayora. No real requests or payments.</p>
+  </div>
+</section>
+<script>
+(() => {
+  const st = document.getElementById('labStage'); if (!st) return;
+  const N = k => st.querySelector('[data-n="' + k + '"]');
+  const logEl = document.getElementById('labLog'), res = document.getElementById('labRes');
+  const ixBtn = document.getElementById('labIx'), ixTag = document.getElementById('labIxTag');
+  const bRace = document.getElementById('labRace'), bA = document.getElementById('labA'), bB = document.getElementById('labB');
+  const bHook = document.getElementById('labHook'), bReset = document.getElementById('labReset');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sp = RM ? 0.25 : 1;
+  const sleep = ms => new Promise(r => setTimeout(r, ms * sp));
+  const G = {
+    A: { k: 'A', col: 'var(--a)', g: 'gA', a: 'aA', p: 'pA', d: 'dA', row: 0 },
+    B: { k: 'B', col: '#7cc4ff', g: 'gB', a: 'aB', p: 'pB', d: 'dB', row: 1 }
+  };
+  let indexOn = true, busy = false, t0 = 0, nights = { 14: [], 15: [] }, confirmed = [], hooks = {}, wires = [];
+
+  // dashed wires behind each lane
+  function drawWires() {
+    wires.forEach(w => w.remove()); wires = [];
+    const s = st.getBoundingClientRect();
+    ['A', 'B'].forEach(k => {
+      const a = N(G[k].g).getBoundingClientRect(), b = N(G[k].d).getBoundingClientRect();
+      const w = document.createElement('i'); w.className = 'lab-wire';
+      w.style.left = (a.left + a.width / 2 - s.left) + 'px';
+      w.style.width = (b.left + b.width / 2 - a.left - a.width / 2) + 'px';
+      w.style.top = (a.top + a.height / 2 - s.top) + 'px';
+      st.prepend(w); wires.push(w);
+    });
+  }
+  addEventListener('resize', drawWires); drawWires();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWires);
+
+  function pt(el, laneEl) {
+    const s = st.getBoundingClientRect(), r = el.getBoundingClientRect(), l = (laneEl || el).getBoundingClientRect();
+    return [r.left + r.width / 2 - s.left, l.top + l.height / 2 - s.top];
+  }
+  function packet(g) {
+    const p = document.createElement('i'); p.className = 'lab-pk'; p.style.setProperty('--lc', g.col);
+    const [x, y] = pt(N(g.g)); p.style.transform = `translate(${x}px,${y}px)`; st.appendChild(p); return p;
+  }
+  function move(p, fromEl, toEl, lane, ms) {
+    const [x1, y1] = pt(fromEl, lane), [x2, y2] = pt(toEl, lane);
+    const a = p.animate([{ transform: `translate(${x1}px,${y1}px)` }, { transform: `translate(${x2}px,${y2}px)` }],
+      { duration: (ms || 650) * sp, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+    return a.finished;
+  }
+  function hit(k, cls) { const n = N(k); n.classList.remove('hit', 'bad', 'okk'); n.classList.add(cls || 'hit'); }
+  function sub(k, txt) { N(k).querySelector('small').textContent = txt; }
+  function log(g, msg, cls) {
+    const d = document.createElement('div');
+    const t = ('+' + Math.round(performance.now() - t0) + 'ms').padStart(8, ' ');
+    d.innerHTML = '<span class="t">' + t + '</span> ' + (g ? '<span class="' + g.k + '">[' + g.k + ']</span> ' : '') + '<span class="' + (cls || '') + '"></span>';
+    d.lastChild.textContent = msg; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
+  }
+  function paintCal() {
+    document.querySelectorAll('#labCal span').forEach(s => {
+      const who = nights[s.dataset.d], i = s.querySelector('i');
+      i.innerHTML = who.map(k => '<u style="--lc:' + G[k].col + '">' + k + '</u>').join('');
+      s.classList.toggle('taken', who.length === 1); s.classList.toggle('clash', who.length > 1);
+    });
+  }
+  const code = () => 'STY-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  function lock(on) { busy = on; [bRace, bA, bB, bReset, ixBtn].forEach(b => b.disabled = on); bHook.disabled = on || !confirmed.length; }
+
+  async function flow(g, delay) {
+    await sleep(delay);
+    const p = packet(g), db = N('db'), lane = N(g.g);
+    hit(g.g); log(g, 'POST /listings/aurora-cabin/book  nights=14,15 Mar');
+    await move(p, N(g.g), N(g.a)); hit(g.a); log(g, 'session ok · dates valid · 2 nights priced');
+    await move(p, N(g.a), db, lane);
+    if (indexOn) {
+      log(g, 'insertMany nights [(cabin,14), (cabin,15)]');
+      if (nights[14].length || nights[15].length) {
+        hit('db', 'bad'); p.classList.add('dead');
+        log(g, 'E11000 duplicate key: night already booked', 'bad');
+        await move(p, db, N(g.g), lane, 500); p.remove(); hit(g.g, 'bad'); sub(g.g, 'dates just taken');
+        log(g, '409 → "Those dates were just booked. Pick other dates."', 'bad');
+        return false;
+      }
+      nights[14].push(g.k); nights[15].push(g.k); paintCal(); hit('db', 'okk');
+      log(g, 'inserted ✓  hold expires in 15:00', 'ok');
+    } else {
+      // without the index: read first, then write. Two requests can both read "free".
+      log(g, 'findOne nights 14–15 Mar → ' + (nights[14].length ? 'taken' : 'free'));
+      const free = !nights[14].length && !nights[15].length;
+      await sleep(260);
+      if (!free) {
+        hit('db', 'bad'); p.classList.add('dead'); log(g, 'app check: already booked → rejected', 'bad');
+        await move(p, db, N(g.g), lane, 500); p.remove(); hit(g.g, 'bad'); sub(g.g, 'dates taken');
+        return false;
+      }
+      nights[14].push(g.k); nights[15].push(g.k); paintCal();
+      log(g, 'insertMany nights ✓  (nothing stops a second copy)', nights[14].length > 1 ? 'bad' : 'ok');
+      hit('db', nights[14].length > 1 ? 'bad' : 'okk');
+    }
+    await move(p, db, N(g.p), lane); hit(g.p); sub(g.p, 'paying…');
+    log(g, 'Razorpay order created · UPI payment captured');
+    await sleep(350);
+    const c = code(); hooks[g.k] = 'pay_' + c.slice(4).toLowerCase();
+    await move(p, N(g.p), N(g.d)); p.remove();
+    log(g, 'webhook payment.captured · signature ✓ · event ' + hooks[g.k] + ' processed', 'ok');
+    hit(g.d, 'okk'); N(g.d).querySelector('small').innerHTML = ''; N(g.d).querySelector('small').textContent = 'confirmed ' + c;
+    confirmed.push(g.k); sub(g.p, 'paid once');
+    return true;
+  }
+
+  function verdict(race) {
+    const clash = nights[14].length > 1;
+    if (clash) {
+      res.className = 'lab-res bad';
+      res.innerHTML = '<b>Double booked.</b> Both guests read "free" before either one saved, so both paid for the same two nights. One of them arrives to a cabin that is already taken. <b>Switch the unique index back ON</b> and race again.';
+    } else if (race && confirmed.length === 1) {
+      const w = confirmed[0], l = w === 'A' ? 'B' : 'A';
+      res.className = 'lab-res ok';
+      res.innerHTML = '<b>1 booking, 0 double bookings.</b> Guest ' + w + ' won by a few milliseconds. Guest ' + l + ' was told straight away and paid nothing. ' +
+        (indexOn ? 'Now switch the <b>unique index OFF</b> and race again.' : 'Lucky this time: the race was not close enough. Try <b>Race</b> again.');
+    } else if (confirmed.length) {
+      res.className = 'lab-res ok';
+      res.innerHTML = '<b>Booked.</b> Guest ' + confirmed.join(' and ') + ' holds 14–15 Mar. Booking one after the other is easy to get right. Now press <b>Race</b>, where both arrive together.';
+    } else { res.className = 'lab-res'; res.innerHTML = '<b>Dates are taken.</b> Press <b>Reset</b> to free them.'; }
+  }
+
+  async function run(which) {
+    if (busy) return; lock(true);
+    if (!logEl.childElementCount) t0 = performance.now();
+    res.className = 'lab-res'; res.innerHTML = 'Requests on their way…';
+    if (which === 'race') {
+      const first = Math.random() < .5 ? 'A' : 'B', gap = 15 + Math.floor(Math.random() * 40);
+      log(null, '── race: A and B press "Reserve" ' + gap + 'ms apart ──');
+      await Promise.all([flow(G.A, first === 'A' ? 0 : gap), flow(G.B, first === 'B' ? 0 : gap)]);
+    } else await flow(G[which], 0);
+    verdict(which === 'race');
+    lock(false);
+  }
+
+  async function replay() {
+    if (busy || !confirmed.length) return; lock(true);
+    const g = G[confirmed[0]], p = packet(g);
+    const [x, y] = pt(N(g.p)); p.style.transform = `translate(${x}px,${y}px)`;
+    log(g, 'webhook payment.captured (same event ' + hooks[g.k] + ' sent again)');
+    await move(p, N(g.p), N(g.d)); p.remove();
+    log(g, 'event already processed → ignored. Still 1 booking, charged once.', 'ok');
+    res.className = 'lab-res ok';
+    res.innerHTML = '<b>Ignored.</b> Payment gateways can resend the same event. Stayora remembers each event id, so a repeat changes nothing: still one booking, charged once.';
+    lock(false);
+  }
+
+  function reset() {
+    if (busy) return;
+    nights = { 14: [], 15: [] }; confirmed = []; hooks = {}; paintCal(); logEl.innerHTML = '';
+    st.querySelectorAll('.lab-node').forEach(n => n.classList.remove('hit', 'bad', 'okk'));
+    ['A', 'B'].forEach(k => { sub(G[k].g, 'wants 14–15 Mar'); sub(G[k].p, '15-min hold · pay'); sub(G[k].d, 'waiting'); });
+    st.querySelectorAll('.lab-pk').forEach(p => p.remove());
+    res.className = 'lab-res'; res.innerHTML = 'Reset. Press <b>Race</b> to start.'; lock(false);
+  }
+
+  ixBtn.addEventListener('click', () => {
+    if (busy) return; indexOn = !indexOn;
+    ixBtn.setAttribute('aria-checked', String(indexOn)); ixBtn.querySelector('em').textContent = indexOn ? 'ON' : 'OFF';
+    ixTag.classList.toggle('off', !indexOn);
+    reset();
+    res.innerHTML = indexOn ? 'Unique index is <b>ON</b>. Press <b>Race</b>.' : 'Unique index is <b>OFF</b>: the app only checks, then saves. Press <b>Race</b> and watch.';
+  });
+  bRace.addEventListener('click', () => run('race'));
+  bA.addEventListener('click', () => run('A'));
+  bB.addEventListener('click', () => run('B'));
+  bHook.addEventListener('click', replay);
+  bReset.addEventListener('click', reset);
+})();
+</script>
 
 <!-- ============ SKILLS ============ -->
 <style>
@@ -1258,10 +1534,10 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 })();
 
 /* dots + nav highlight */
-const SECS = ['hero','work','work2','skills','journey','recognition','certs','contact','closing'];
+const SECS = ['hero','work','work2','lab','skills','journey','recognition','certs','contact','closing'];
 const dots = $('#dots');
 SECS.forEach(id => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Go to ' + id + ' section'); b.onclick = () => goTo(id); dots.appendChild(b); });
-const navMap = {hero:null, work:'#work', work2:'#work', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
+const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
 function spyUpdate(){
   const mid = window.innerHeight * 0.45; let cur = SECS[0];
   SECS.forEach(id => { const r = document.getElementById(id).getBoundingClientRect(); if (r.top <= mid) cur = id; });
