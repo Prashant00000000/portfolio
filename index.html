@@ -1112,7 +1112,6 @@ a.crow:hover{border-color:#5a3513;transform:translateX(4px)}
 
 <style>
 /* ================= v2: cursor, preloader, hero, headings ================= */
-html.cur,html.cur *{cursor:none!important}
 .cdot,.cring{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s}
 .cdot{z-index:2001;width:8px;height:8px;margin:-4px 0 0 -4px;background:#ff9a5c;box-shadow:0 0 10px rgba(255,154,92,.7);transition:opacity .3s,width .25s,height .25s,margin .25s,background .25s}
 .cring{z-index:2000;width:40px;height:40px;margin:-20px 0 0 -20px;border:1.5px solid rgba(255,138,46,.75);display:grid;place-items:center;transition:opacity .3s,width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1),margin .4s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,scale .2s}
@@ -1348,6 +1347,18 @@ html.moved .cspot{opacity:1}
 .cspot.hot{width:360px;height:360px;margin:-180px 0 0 -180px;background:radial-gradient(circle,rgba(255,255,250,.95) 0,rgba(255,240,220,.45) 30%,rgba(255,230,200,0) 64%)}
 .cdot{background:#ffb27a;transition:opacity .3s,width .25s,height .25s,margin .25s,background .25s,box-shadow .25s}
 .cring.h~.cdot,.cring.lbl~.cdot{background:#fff3e6;box-shadow:0 0 0 4px rgba(255,190,140,.18),0 0 22px 6px rgba(255,200,150,.35)}
+/* v8 cursor: the real system cursor (never lags), drawn in the site's orange, plus a soft warm glow right under it */
+html{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-50%25%27%20y%3D%27-50%25%27%20width%3D%27200%25%27%20height%3D%27200%25%27%3E%3CfeDropShadow%20dx%3D%270%27%20dy%3D%271.5%27%20stdDeviation%3D%271.5%27%20flood-color%3D%27%23000%27%20flood-opacity%3D%27.7%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M5%203%20L5%2024.5%20L10.6%2019.2%20L14.3%2027.4%20L17.8%2025.8%20L14.2%2017.8%20L21.8%2017.6%20Z%27%20fill%3D%27%23ff9a5c%27%20stroke%3D%27%231a0d04%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%20filter%3D%27url(%23s)%27%2F%3E%3Cpath%20d%3D%27M7%207.5%20L7%2019.5%27%20stroke%3D%27%23ffd2b0%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.7%27%2F%3E%3C%2Fsvg%3E") 5 3,auto}
+a,button,[role=button],[role=switch],label,select,summary,.chip,.pcard,.shot,.imgw,#cover,.onode,[data-pm],[data-pmbtn],.dots button{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-50%25%27%20y%3D%27-50%25%27%20width%3D%27200%25%27%20height%3D%27200%25%27%3E%3CfeDropShadow%20dx%3D%270%27%20dy%3D%271%27%20stdDeviation%3D%271.4%27%20flood-color%3D%27%23000%27%20flood-opacity%3D%27.7%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2711.5%27%20fill%3D%27rgba(255%2C154%2C92%2C.22)%27%20stroke%3D%27%23ffb27a%27%20stroke-width%3D%272%27%20filter%3D%27url(%23s)%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%273.4%27%20fill%3D%27%23fff1e4%27%2F%3E%3C%2Fsvg%3E") 16 16,pointer}
+input,textarea,[contenteditable=true]{cursor:text}
+button:disabled{cursor:not-allowed}
+.sbox .cs span,.pname{cursor:inherit}
+.cdot,.cring,.cspot,#smoke{display:none!important}
+.caura{position:fixed;left:0;top:0;z-index:1;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;pointer-events:none;opacity:0;will-change:transform;transition:opacity .35s;background:radial-gradient(circle,rgba(255,168,96,.22) 0,rgba(255,140,60,.1) 32%,rgba(255,120,40,0) 66%)}
+.caura::after{content:"";position:absolute;inset:25%;border-radius:50%;opacity:0;transition:opacity .25s;background:radial-gradient(circle,rgba(255,190,130,.28) 0,rgba(255,150,70,.1) 45%,rgba(255,120,40,0) 72%)}
+.caura.hot::after{opacity:1}
+html.moved .caura{opacity:1}
+html.out .caura{opacity:0}
 /* galaxy / smoke aura on hover (skills, socials) */
 .onode .bub,.cl-soc a,.socials a{position:relative;isolation:isolate}
 .onode .bub::before,.cl-soc a::before,.socials a::before,.ocenter .oic::before{content:"";position:absolute;inset:-16px;border-radius:50%;z-index:-1;pointer-events:none;opacity:0;background:conic-gradient(from 0deg,rgba(255,170,110,0),rgba(255,170,110,.6),rgba(0,0,0,0) 28%,rgba(255,130,60,.42) 52%,rgba(0,0,0,0) 70%,rgba(255,205,160,.38) 88%,rgba(255,180,120,0));filter:blur(10px);transition:opacity .45s;animation:galaxy 4s linear infinite}
@@ -2047,38 +2058,18 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { let ok 
     P.forEach((p, i) => p.c.style.transform = `translate(-50%,-50%) translate3d(0,${(-k * [90, 140, 60, 110][i]).toFixed(1)}px,0)`); }, {passive:true});
 })();
 
-/* v6: cursor dot leaves a smoky shadow trail (on move and on scroll) and lights up what it is over */
+/* v8: soft warm glow right under the real cursor: one element, moved once per frame, no trail and no lag */
 (function(){
-  if (matchMedia('(hover:none) and (pointer:coarse)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const c = document.createElement('canvas'); c.id = 'smoke'; c.setAttribute('aria-hidden', 'true');
-  const spot = document.createElement('div'); spot.className = 'cspot';
-  document.body.append(spot, c);
-  const x = c.getContext('2d'); let W, H, D, P = [], mx = -999, my = -999, lx = 0, ly = 0, on = false, lastY = scrollY, sx = -999, sy = -999;
-  function size(){ D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0); }
-  size(); addEventListener('resize', size);
-  function puff(px, py, vx, vy, k){ if (P.length > 220) P.shift();
-    P.push({x: px + (Math.random() - .5) * 4, y: py + (Math.random() - .5) * 4, vx: vx + (Math.random() - .5) * .35, vy: vy + (Math.random() - .5) * .35 - .08, r: 3 + Math.random() * 3, g: .5 + Math.random() * .7, a: (.2 + Math.random() * .12) * k, life: 1, hue: Math.random()}); }
-  const HOT = 'a,button,input,textarea,.chip,.pcard,.sbox,.rcard,.crow,.tile,.metric,.onode,.term,.shot,.imgw,.pm-f,#cover,h1,h2,h3,p,li,.pname,.ticker span';
-  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY;
-    if (!on) { on = true; lx = mx; ly = my; sx = mx; sy = my; }
-    const dx = mx - lx, dy = my - ly, d = Math.hypot(dx, dy), steps = Math.min(Math.floor(d / 5), 12);
-    for (let i = 1; i <= steps; i++) puff(lx + dx * i / steps, ly + dy * i / steps, -dx * .012, -dy * .012, 1);
-    if (steps) { lx = mx; ly = my; }
-    const t = e.target.closest && e.target.closest(HOT); spot.classList.toggle('hot', !!(t && t.closest('a,button,.onode,.pcard,.crow,.chip,.tile,.metric,.sbox,.rcard')));
-  }, {passive:true});
-  addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; if (!on || !d) return;
-    const n = Math.min(Math.ceil(Math.abs(d) / 6), 14); for (let i = 0; i < n; i++) puff(mx, my + Math.sign(d) * i * 3, 0, Math.sign(d) * (.6 + Math.random() * .8), 1.15); }, {passive:true});
-  (function f(){
-    sx += (mx - sx) * .25; sy += (my - sy) * .25; spot.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
-    x.clearRect(0, 0, W, H);
-    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.r += p.g; p.life -= .018;
-      if (p.life <= 0) { P.splice(i, 1); continue; }
-      const a = p.a * p.life, gr = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-      if (p.hue < .55) { gr.addColorStop(0, `rgba(255,205,165,${a})`); gr.addColorStop(.5, `rgba(150,110,90,${a * .45})`); }
-      else { gr.addColorStop(0, `rgba(215,208,200,${a * .7})`); gr.addColorStop(.5, `rgba(70,64,60,${a * .5})`); }
-      gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
-    requestAnimationFrame(f);
-  })();
+  if (matchMedia('(hover:none) and (pointer:coarse)').matches) return;
+  const root = document.documentElement, a = document.createElement('div'); a.className = 'caura'; a.setAttribute('aria-hidden', 'true'); document.body.appendChild(a);
+  const HOT = 'a,button,[role=button],.chip,.pcard,.sbox,.rcard,.crow,.tile,.metric,.onode,.shot,.imgw,#cover';
+  let x = -999, y = -999, queued = false;
+  const paint = () => { queued = false; a.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; };
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return;
+    x = e.clientX; y = e.clientY; root.classList.add('moved'); root.classList.remove('out');
+    a.classList.toggle('hot', !!(e.target.closest && e.target.closest(HOT)));
+    if (!queued) { queued = true; requestAnimationFrame(paint); } }, {passive:true});
+  root.addEventListener('mouseleave', () => root.classList.add('out'));
 })();
 /* v7: contact form -> WhatsApp / Gmail with the message pre-filled */
 (function(){
