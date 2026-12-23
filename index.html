@@ -2618,6 +2618,7 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
   show();
 
   // when the visitor reaches the journey, the orange glides from 2022 to "Stayora Goes Live"
+  // (always animated, even with reduced motion turned on in Windows: owner's request)
   if (TARGET > 0) {
     const orb = document.createElement('i'); orb.className = 'jorb'; tr.appendChild(orb);
     const ghosts = Array.from({ length: 22 }, () => { const g = document.createElement('i'); g.className = 'jghost'; tr.appendChild(g); return g; });
@@ -2631,7 +2632,6 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
       [0, 260].forEach(dl => setTimeout(() => { const w = document.createElement('i'); w.className = 'jwave'; w.style.transform = ''; w.style.left = P[TARGET][0] + 'px'; w.style.top = P[TARGET][1] + 'px'; tr.appendChild(w); setTimeout(() => w.remove(), 1400); }, dl));
       p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - upTo(TARGET)); };
     const fly = () => {
-      if (still) { land(); return; }
       // slow, hop by hop: glide to the next year, rest there for a moment, then go on
       const me = ++run; state = 'flying';
       const HOP = 1700, REST = 550, t0 = performance.now(), hist = [], TRAIL = 900;
@@ -2640,7 +2640,7 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
       const ease = x => -(Math.cos(Math.PI * x) - 1) / 2;
       (function step(now) {
         if (me !== run) return;
-        const el = now - t0, h = Math.min(TARGET - 1, Math.floor(el / (HOP + REST))), t = Math.min(1, (el - h * (HOP + REST)) / HOP), e = ease(t);
+        const el = Math.max(0, now - t0), h = Math.max(0, Math.min(TARGET - 1, Math.floor(el / (HOP + REST)))), t = Math.min(1, (el - h * (HOP + REST)) / HOP), e = ease(t);
         const [x, y] = bz(seg(h), e), moving = t < 1 ? Math.sin(t * Math.PI) : 0;
         orb.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (1 + .1 * moving) + ')';
         hist.unshift([x, y, now]); while (hist.length > 2 && now - hist[hist.length - 1][2] > TRAIL) hist.pop();
@@ -2657,7 +2657,7 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
     // start only when the whole road is on screen; leave and come back to see it again
     new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) { if (state !== 'idle') reset(); clearTimeout(waitT); return; }
-      if (e.intersectionRatio >= .8 && state === 'idle') { clearTimeout(waitT); state = 'waiting'; waitT = setTimeout(fly, still ? 0 : 700); }
+      if (e.intersectionRatio >= .8 && state === 'idle') { clearTimeout(waitT); state = 'waiting'; waitT = setTimeout(fly, 700); }
     }), { threshold: [0, .8] }).observe(tr);
   }
 })();
