@@ -326,22 +326,34 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 
 <div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
 
-<!-- ============ SPACE SAFAR: SCROLL TO FLY THROUGH THE PROJECTS ============ -->
+<!-- ============ SPACE SAFAR: A 3D FLIGHT THROUGH GALAXIES, A BLACK HOLE AND MY PROJECTS ============ -->
 <style>
 #safar{display:block;min-height:0;padding:0!important}
 .sf-run{position:relative;z-index:2}
 .sf-stick{position:sticky;top:0;height:100vh;overflow:hidden}
 .sf-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sf-intro,.sf-outro{position:absolute;left:0;right:0;text-align:center;pointer-events:none;padding:0 20px}
+.sf-gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none;opacity:0}
+.sf-frame{position:absolute;z-index:1;border:1px solid rgba(255,190,140,.2);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 60px rgba(255,120,50,.08),inset 0 0 80px rgba(0,0,0,.5);pointer-events:none;display:none;background:#020203}
+.sf-frame i{position:absolute;width:22px;height:22px;border-color:#ffbf85;border-style:solid;opacity:.85}
+.sf-frame i:nth-child(1){left:-2px;top:-2px;border-width:2px 0 0 2px}.sf-frame i:nth-child(2){right:-2px;top:-2px;border-width:2px 2px 0 0}
+.sf-frame i:nth-child(3){left:-2px;bottom:-2px;border-width:0 0 2px 2px}.sf-frame i:nth-child(4){right:-2px;bottom:-2px;border-width:0 2px 2px 0}
+.sf-frame b{position:absolute;right:14px;bottom:-22px;font:600 9.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#7d7268}
+.sf-frame b em{font-style:normal;color:#ff4d4d}
+.sf-on .sf-frame{display:block}
+.sf-ui{position:absolute;inset:0;z-index:3;pointer-events:none}
+.sf-intro,.sf-outro,.sf-cap{position:absolute;left:0;right:0;text-align:center;pointer-events:none;padding:0 20px}
 .sf-intro{top:50%;transform:translateY(-50%)}
 .sf-intro small,.sf-outro small{display:block;font:600 12px var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--a)}
 .sf-intro h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(56px,11vw,150px);line-height:.88;margin:14px 0 18px;background:linear-gradient(180deg,#fff,#ffcfa6 60%,#ff8a45);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,140,60,.35))}
 .sf-intro p{font:13px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#cfc6ba}
 .sf-intro p b{color:var(--a2)}
 .sf-outro{bottom:16vh}
-.sf-outro h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(34px,6vw,72px);margin-top:10px;color:#fff}
-.sf-card{position:absolute;top:50%;width:min(430px,40vw);border:1px solid rgba(255,190,140,.28);border-radius:22px;background:linear-gradient(180deg,rgba(18,15,13,.82),rgba(8,8,9,.88));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:26px 26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02) inset;opacity:0;pointer-events:none}
-.sf-card.l{left:7vw}.sf-card.r{right:7vw}
+.sf-outro h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(34px,6vw,72px);margin-top:10px;color:#fff;text-shadow:0 0 40px rgba(0,0,0,.8)}
+.sf-cap{bottom:15vh;opacity:0}
+.sf-cap span{display:inline-block;font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(28px,4.4vw,64px);letter-spacing:.04em;color:#fff;text-shadow:0 0 30px rgba(0,0,0,.9),0 0 60px rgba(255,120,50,.35)}
+.sf-cap small{display:block;font:600 11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--a2);margin-bottom:8px;text-shadow:0 0 12px #000}
+.sf-card{position:absolute;top:50%;width:min(430px,36vw);border:1px solid rgba(255,190,140,.28);border-radius:22px;background:linear-gradient(180deg,rgba(18,15,13,.78),rgba(8,8,9,.86));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:26px 26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02) inset;opacity:0;pointer-events:none}
+.sf-card.l{left:calc(var(--fx,34px) + 3vw)}.sf-card.r{right:calc(var(--fx,34px) + 3vw)}
 .sf-card .no{font:600 11px var(--mono);letter-spacing:.24em;color:var(--c,var(--a))}
 .sf-card h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(44px,5vw,70px);line-height:.9;margin:8px 0 6px;color:#fff}
 .sf-card .sub{color:#d9cfc3;font-size:15px;margin-bottom:14px}
@@ -353,89 +365,175 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 .sf-card .st small{font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8d857b}
 .sf-card .bt{display:flex;flex-wrap:wrap;gap:10px}
 .sf-card .bt .btn{padding:11px 16px}
-.sf-hud{position:absolute;left:28px;top:88px;font:600 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#a89c8e;line-height:1.9;pointer-events:none}
+.sf-hud{position:absolute;font:600 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#a89c8e;line-height:1.9;pointer-events:none;text-shadow:0 0 8px #000}
 .sf-hud b{color:var(--a2)}
-.sf-bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,70vw);height:3px;border-radius:9px;background:rgba(255,255,255,.08)}
+.sf-tools{position:absolute;display:flex;gap:8px;pointer-events:auto}
+.sf-tools button{border:1px solid rgba(255,190,140,.3);background:rgba(10,9,10,.72);color:#efe6da;border-radius:99px;padding:7px 12px;font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sf-tools button:hover,.sf-tools button.on{border-color:var(--a);color:var(--a2)}
+.sf-tools button.on{background:rgba(255,154,92,.16)}
+.sf-tip{position:absolute;font:10px var(--mono);letter-spacing:.06em;color:#9a9086;pointer-events:none;max-width:280px;line-height:1.5}
+.sf-bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,60vw);height:3px;border-radius:9px;background:rgba(255,255,255,.08)}
 .sf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--a2));box-shadow:0 0 10px var(--a)}
 .sf-bar em{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#1a1612;border:1.5px solid #6d655c}
 .sf-bar em.on{background:var(--a);border-color:#ffd2ad;box-shadow:0 0 10px var(--a)}
-.sf-skip{position:absolute;left:22px;bottom:14px;font:600 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9a9086;background:none;border:0;cursor:pointer;padding:6px}
+.sf-skip{position:absolute;left:22px;bottom:12px;font:600 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9a9086;background:none;border:0;cursor:pointer;padding:6px;pointer-events:auto}
 .sf-skip:hover{color:var(--a2)}
 @media(max-width:860px){
-  .sf-card{width:auto;left:16px!important;right:16px!important;top:auto;bottom:62px;padding:18px 18px 16px;border-radius:18px}
+  .sf-card{width:auto;left:16px!important;right:16px!important;top:auto;bottom:58px;padding:18px 18px 16px;border-radius:18px}
   .sf-card h3{font-size:44px}.sf-card .sub{font-size:13.5px;margin-bottom:10px}.sf-card .mt{display:none}
-  .sf-card .st b{font-size:17px}.sf-hud{left:16px;top:76px;font-size:9px}.sf-skip{left:auto;right:10px;top:72px;bottom:auto}
+  .sf-card .st b{font-size:17px}.sf-hud{font-size:9px}.sf-skip{left:auto;right:10px;top:72px;bottom:auto}
+  .sf-cap{bottom:auto;top:30vh}.sf-tip{display:none}
 }
 </style>
-<section id="safar" aria-label="Space Safar: fly through my projects">
+<section id="safar" aria-label="Space Safar: a 3D flight through galaxies, a black hole and my projects">
   <div class="sf-run" id="sfRun">
-    <div class="sf-stick">
+    <div class="sf-stick" id="sfStick">
       <canvas class="sf-cv" id="sfCv" aria-hidden="true"></canvas>
-      <div class="sf-hud" id="sfHud" aria-hidden="true"></div>
-      <div class="sf-intro" id="sfIntro"><small>// Space Safar</small><h2>Fly Through<br>My Work</h2><p>Scroll to launch &nbsp;<b>&darr;</b></p></div>
-      <div class="sf-card" id="sfCard" aria-live="polite"></div>
-      <div class="sf-outro" id="sfOutro"><small>// End of the safar</small><h3>Now, the details &darr;</h3></div>
-      <div class="sf-bar" id="sfBar" aria-hidden="true"><i></i></div>
-      <button class="sf-skip" id="sfSkip" type="button">Skip the safar &darr;</button>
+      <div class="sf-frame" id="sfFrame" aria-hidden="true"><i></i><i></i><i></i><i></i><b><em>&#9679;</em> live &middot; safar cam</b></div>
+      <canvas class="sf-gl" id="sfGl" aria-hidden="true"></canvas>
+      <div class="sf-ui">
+        <div class="sf-hud" id="sfHud" aria-hidden="true"></div>
+        <div class="sf-tools" id="sfTools"></div>
+        <div class="sf-tip" id="sfTip"></div>
+        <div class="sf-intro" id="sfIntro"><small>// Space Safar</small><h2>Fly Through<br>My Work</h2><p>Scroll to launch &nbsp;<b>&darr;</b></p></div>
+        <div class="sf-cap" id="sfCap" aria-live="polite"></div>
+        <div class="sf-card" id="sfCard" aria-live="polite"></div>
+        <div class="sf-outro" id="sfOutro"><small>// End of the safar</small><h3>Now, the details &darr;</h3></div>
+        <div class="sf-bar" id="sfBar" aria-hidden="true"><i></i></div>
+        <button class="sf-skip" id="sfSkip" type="button">Skip the safar &darr;</button>
+      </div>
     </div>
   </div>
 </section>
 <script>
 (() => {
   const run = document.getElementById('sfRun'); if (!run) return;
-  const cv = document.getElementById('sfCv'), g = cv.getContext('2d'), card = document.getElementById('sfCard');
+  const stick = document.getElementById('sfStick'), cv = document.getElementById('sfCv'), g = cv.getContext('2d'), card = document.getElementById('sfCard');
   const intro = document.getElementById('sfIntro'), outro = document.getElementById('sfOutro'), hud = document.getElementById('sfHud'), bar = document.getElementById('sfBar');
+  const cap = document.getElementById('sfCap'), frameEl = document.getElementById('sfFrame'), tools = document.getElementById('sfTools'), tip = document.getElementById('sfTip');
   const PL = [
     { key: 'stayora', tex: 'jupiter', side: 1, c: '#ff9a5c', glow: '255,140,60' },
     { key: 'nexaai', tex: 'neptune', side: -1, c: '#7cc4ff', glow: '90,160,255' },
     { key: 'prolink', tex: 'mars', side: 1, c: '#ff8a6b', glow: '255,110,80' }
   ];
-  const NP = PL.length, GAP = 1300, RW = 120;
-  PL.forEach((p, i) => { p.z = 1200 + i * GAP; });
-  run.style.height = (130 + NP * 150 + 60) + 'vh';
-  bar.insertAdjacentHTML('beforeend', PL.map((p, i) => '<em style="left:' + ((.08 + i * .26 + .13) * 100).toFixed(1) + '%"></em>').join(''));
+  // when each project card shows (share of the whole flight)
+  const WIN = [[.10, .24], [.36, .50], [.66, .80]];
+  const CAPS = [
+    [.022, .085, 'Hold on', 'Asteroid belt ahead'],
+    [.252, .338, '100,000 suns', 'Through a spiral galaxy'],
+    [.508, .586, 'No way back', 'Black hole ahead'],
+    [.601, .642, 'Spacetime, folded', 'Inside a wormhole'],
+    [.812, .9, 'Last stop', 'Saturn flyby']
+  ];
+  const WHERE = [[0, 'Deep space'], [.02, 'Asteroid belt'], [.1, 'Planet Stayora'], [.245, 'Spiral galaxy'], [.36, 'Planet NexaAI'], [.505, 'Black hole'], [.6, 'Wormhole'], [.645, 'Planet ProLink'], [.805, 'Saturn'], [.93, 'Home']];
+  const SFX = window.SFX = { prog: 0, eye: { x: 0, y: 0 }, frame: { x: 0, y: 0, w: 1, h: 1 }, W: 1, H: 1, mobile: false, gl: false, warp: 0, bh: 0, visible: false, WIN, PL };
+  run.style.height = '900vh';
+  bar.insertAdjacentHTML('beforeend', WIN.map(w => '<em style="left:' + (w[0] * 100).toFixed(1) + '%"></em>').join(''));
   const marks = [...bar.querySelectorAll('em')], fill = bar.querySelector('i');
-  // ---------- planets drawn from real texture maps, lit from one side
-  function sphere(tex, TW, TH, R) {
-    const D = 2 * R, c = document.createElement('canvas'); c.width = c.height = D; const cg = c.getContext('2d'), img = cg.createImageData(D, D), p = img.data;
-    const L = [-.55, -.38, .74], idx = [], lon = [], row = [], sh = [], al = [];
-    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
-      const nx = (x + .5 - R) / R, ny = (y + .5 - R) / R, r2 = nx * nx + ny * ny; if (r2 > 1) continue;
-      const nz = Math.sqrt(1 - r2), lat = Math.asin(ny), lo = Math.atan2(nx, nz);
-      const dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-      idx.push((y * D + x) * 4); lon.push(lo / 6.2832); row.push(Math.min(TH - 1, Math.floor((lat / Math.PI + .5) * TH)) * TW);
-      sh.push((.05 + Math.pow(dif, .85) * 1.15) * (.7 + .3 * Math.pow(nz, .4))); al.push(Math.min(1, (1 - Math.sqrt(r2)) * R) * 255);
-    }
-    const I = Int32Array.from(idx), LO = Float32Array.from(lon), RO = Int32Array.from(row), SH = Float32Array.from(sh), AL = Float32Array.from(al), n = I.length;
-    return { c, R, draw(rot) { for (let k = 0; k < n; k++) { const u = LO[k] + rot, tu = Math.floor((u - Math.floor(u)) * TW), ti = (RO[k] + tu) * 4, s = SH[k], i = I[k];
-      p[i] = tex[ti] * s; p[i + 1] = tex[ti + 1] * s; p[i + 2] = tex[ti + 2] * s; p[i + 3] = AL[k]; } cg.putImageData(img, 0, 0); } };
-  }
-  let ready = false;
-  function loadPlanets() {
-    if (loadPlanets.started) return; loadPlanets.started = true;
-    const TW = 1024, TH = 512;
-    Promise.all(PL.map(p => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'assets/tex/' + p.tex + '.webp'; }))).then(ims => {
-      ims.forEach((im, i) => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const cg = c.getContext('2d'); cg.drawImage(im, 0, 0, TW, TH);
-        PL[i].sp = sphere(cg.getImageData(0, 0, TW, TH).data, TW, TH, innerWidth < 700 ? 130 : 190); PL[i].rot = Math.random(); PL[i].sp.draw(PL[i].rot); });
-      ready = true;
-    }).catch(() => {});
-  }
-  // ---------- stars in a long tunnel
-  const STARS = 900, SX = new Float32Array(STARS), SY = new Float32Array(STARS), SZ = new Float32Array(STARS);
-  const DEPTH = 2400; for (let i = 0; i < STARS; i++) { SX[i] = (Math.random() - .5) * 1800; SY[i] = (Math.random() - .5) * 1200; SZ[i] = Math.random() * DEPTH; }
-  // ---------- camera: scroll progress -> distance travelled, with a pause at each planet
-  const ss = x => x * x * (3 - 2 * x);
+  const ss = x => x * x * (3 - 2 * x), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  // ---------- layout: the "screen" the universe is seen through; 3D things can come out past its edges
   let W = 0, H = 0, DPR = 1, F = 1, mobile = false, keys = [];
   function size() {
-    DPR = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    mobile = W < 860; F = Math.min(W, H * 1.3) * .9;
-    const dv = RW * F / ((mobile ? .27 : .36) * H);   // distance at which a planet fills about a third of the screen
-    keys = [[0, 0], [.08, 500]];
-    PL.forEach((p, i) => { const b = .08 + i * .26; keys.push([b + .08, p.z - dv], [b + .20, p.z - dv * .82], [b + .26, p.z + 60]); });
-    keys.push([1, PL[NP - 1].z + 900]);
+    W = stick.clientWidth; H = stick.clientHeight; mobile = W < 860; SFX.W = W; SFX.H = H; SFX.mobile = mobile;
+    const fr = mobile ? { x: 8, y: 66, w: W - 16, h: H - 74 } : { x: 34, y: 92, w: W - 68, h: H - 136 };
+    SFX.frame = fr; Object.assign(frameEl.style, { left: fr.x + 'px', top: fr.y + 'px', width: fr.w + 'px', height: fr.h + 'px' });
+    stick.style.setProperty('--fx', fr.x + 'px');
+    hud.style.left = (fr.x + 18) + 'px'; hud.style.top = (fr.y + 14) + 'px';
+    tools.style.left = (fr.x + 18) + 'px'; tools.style.top = (fr.y + (mobile ? 70 : 84)) + 'px';
+    tip.style.left = (fr.x + 18) + 'px'; tip.style.top = (fr.y + 122) + 'px';
+    DPR = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    F = Math.min(W, H * 1.3) * .9;
+    const dv = RW * F / ((mobile ? .27 : .36) * H);
+    keys = [[0, 0], [.06, 500]];
+    PL.forEach((p, i) => { const [s, e] = WIN[i]; keys.push([s + .04, p.z - dv], [e - .02, p.z - dv * .82], [e, p.z + 60]); });
+    keys.push([1, PL[PL.length - 1].z + 900]);
   }
-  function camAt(pr) { for (let i = 1; i < keys.length; i++) if (pr <= keys[i][0]) { const [a, za] = keys[i - 1], [b, zb] = keys[i]; return za + (zb - za) * ss((pr - a) / (b - a)); } return keys[keys.length - 1][1]; }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  // ---------- where your eyes are: mouse on a laptop, tilt on a phone, or your real head with the webcam (4D mode)
+  const eyeIn = { x: 0, y: 0 }, head = { on: false, x: 0, y: 0 };
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; eyeIn.x = (e.clientX / innerWidth - .5) * 2; eyeIn.y = -(e.clientY / innerHeight - .5) * 2; }, { passive: true });
+  function tilt(e) { if (e.gamma == null) return; eyeIn.x = clamp(e.gamma / 25, -1, 1); eyeIn.y = clamp((e.beta - 45) / -25, -1, 1); }
+  addEventListener('deviceorientation', tilt, { passive: true });
+
+  // ---------- sound: a deep space drone that roars with your speed (off until you switch it on)
+  const snd = { ctx: null, on: false };
+  function soundOn() {
+    if (!snd.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      const ac = snd.ctx = new C(), master = snd.master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+      const lp = snd.lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; lp.Q.value = 6;
+      const dr = ac.createGain(); dr.gain.value = .16; lp.connect(dr); dr.connect(master);
+      [55, 55.35, 82.4].forEach((f, i) => { const o = ac.createOscillator(); o.type = i === 2 ? 'triangle' : 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(); });
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = snd.bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8; bp.frequency.value = 500;
+      const ng = snd.ng = ac.createGain(); ng.gain.value = 0; ns.connect(bp); bp.connect(ng); ng.connect(master); ns.start();
+      const sub = ac.createOscillator(); sub.type = 'sine'; sub.frequency.value = 31; const sg = snd.sg = ac.createGain(); sg.gain.value = 0; sub.connect(sg); sg.connect(master); sub.start();
+    }
+    snd.ctx.resume(); snd.on = true; snd.master.gain.setTargetAtTime(.9, snd.ctx.currentTime, .4); return true;
+  }
+  function soundOff() { if (!snd.ctx) return; snd.on = false; snd.master.gain.setTargetAtTime(0, snd.ctx.currentTime, .2); }
+  function soundTick() {
+    if (!snd.on) return; const t = snd.ctx.currentTime, w = SFX.warp, bh = SFX.bh, live = SFX.visible ? 1 : 0;
+    snd.master.gain.setTargetAtTime(.9 * live, t, .3);
+    snd.lp.frequency.setTargetAtTime(260 + w * 1400 + bh * 300, t, .15);
+    snd.bp.frequency.setTargetAtTime(380 + w * 2600, t, .15); snd.ng.gain.setTargetAtTime(.02 + w * .32, t, .12);
+    snd.sg.gain.setTargetAtTime(bh * .7, t, .2);
+  }
+
+  // ---------- 4D: webcam head tracking, the scene follows your head like a window into space
+  const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const FACE = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+  let hs = null, hv = null, hdet = null, hraf = 0, hlast = -1;
+  async function headStart(btn) {
+    btn.disabled = true; btn.textContent = '4D: starting…';
+    try {
+      hs = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false });
+      hv = document.createElement('video'); hv.playsInline = true; hv.muted = true; hv.srcObject = hs; await hv.play();
+      if (!hdet) {
+        const vision = await import(MP + '/vision_bundle.mjs'), fs = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+        const o = d => ({ baseOptions: { modelAssetPath: FACE, delegate: d }, runningMode: 'VIDEO', minDetectionConfidence: .5 });
+        try { hdet = await vision.FaceDetector.createFromOptions(fs, o('GPU')); } catch (e) { hdet = await vision.FaceDetector.createFromOptions(fs, o('CPU')); }
+      }
+      if (!hs) return;
+      head.on = true; btn.classList.add('on'); btn.textContent = '4D: on · move your head'; btn.disabled = false;
+      tip.textContent = 'Move your head left, right, up and down. Things in front of the screen pop out. Camera stays on your device.';
+      (function loop() {
+        if (!head.on) return; hraf = requestAnimationFrame(loop);
+        if (hv.readyState < 2 || hv.currentTime === hlast) return; hlast = hv.currentTime;
+        let r; try { r = hdet.detectForVideo(hv, performance.now()); } catch (e) { return; }
+        const d = r && r.detections && r.detections[0]; if (!d) return; const b = d.boundingBox;
+        head.x = clamp((.5 - (b.originX + b.width / 2) / hv.videoWidth) * 3.2, -1.4, 1.4);
+        head.y = clamp((.5 - (b.originY + b.height / 2) / hv.videoHeight) * 3.2, -1.4, 1.4);
+      })();
+    } catch (e) {
+      headStop(btn); btn.textContent = e && e.name === 'NotAllowedError' ? '4D: camera blocked' : '4D: not available'; setTimeout(() => btn.textContent = '4D head tracking', 3500);
+    }
+  }
+  function headStop(btn) {
+    head.on = false; cancelAnimationFrame(hraf); if (hs) hs.getTracks().forEach(t => t.stop()); hs = null; if (hv) hv.srcObject = null;
+    btn.disabled = false; btn.classList.remove('on'); btn.textContent = '4D head tracking'; tip.textContent = '';
+  }
+  function buildTools() {
+    const sb = document.createElement('button'); sb.type = 'button'; sb.textContent = '\u{1F50A} Sound'; sb.setAttribute('aria-pressed', 'false');
+    sb.onclick = () => { if (snd.on) { soundOff(); sb.classList.remove('on'); sb.setAttribute('aria-pressed', 'false'); } else if (soundOn()) { sb.classList.add('on'); sb.setAttribute('aria-pressed', 'true'); } };
+    tools.appendChild(sb);
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && matchMedia('(pointer:fine)').matches) {
+      const hb = document.createElement('button'); hb.type = 'button'; hb.textContent = '4D head tracking';
+      hb.title = 'Uses your webcam to follow your head, so the 3D scene moves like a real window. Nothing is uploaded.';
+      hb.onclick = () => head.on ? headStop(hb) : headStart(hb); tools.appendChild(hb);
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const tb = document.createElement('button'); tb.type = 'button'; tb.textContent = 'Tilt to look';
+      tb.onclick = () => DeviceOrientationEvent.requestPermission().then(s => { if (s === 'granted') { tb.classList.add('on'); tb.textContent = 'Tilt: on'; } }).catch(() => {});
+      tools.appendChild(tb);
+    }
+  }
+  buildTools();
+  document.addEventListener('visibilitychange', () => { if (document.hidden && head.on) headStop(tools.querySelector('button:nth-child(2)')); });
+
+  // ---------- the project card
   let shown = -1;
   function fillCard(i) {
     const p = PL[i], d = (typeof PROJECTS !== 'undefined' && PROJECTS[p.key]) || {}; shown = i;
@@ -447,55 +545,420 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
       '<div class="bt"><button class="btn solid" type="button" data-open="' + p.key + '">Open project &rarr;</button>' + (live ? '<a class="btn ghost" href="' + esc(live) + '" target="_blank" rel="noopener">Live demo &#8599;</a>' : '') + '</div>';
   }
   card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b && typeof openPM === 'function') openPM(b.dataset.open); });
-  let visible = false, lastCam = 0, vel = 0, lastT = 0, prog = 0;
-  function frame(t) {
-    if (!visible) return;
-    const r = run.getBoundingClientRect(), span = r.height - innerHeight; prog = Math.max(0, Math.min(1, -r.top / span));
-    const cam = camAt(prog), dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t;
-    vel += ((cam - lastCam) / Math.max(dt, .001) - vel) * .15; lastCam = cam;
-    const warp = Math.min(1, Math.abs(vel) / 2600), cx = W / 2, cy = H / 2;
+
+  // ---------- simple 2D version, used only when the browser cannot do WebGL
+  const NP = PL.length, GAP = 1300, RW = 120;
+  PL.forEach((p, i) => { p.z = 1200 + i * GAP; });
+  function sphere(tex, TW, TH, R) {
+    const D = 2 * R, c = document.createElement('canvas'); c.width = c.height = D; const cg = c.getContext('2d'), img = cg.createImageData(D, D), p = img.data;
+    const L = [-.55, -.38, .74], idx = [], lon = [], row = [], sh = [], al = [];
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+      const nx = (x + .5 - R) / R, ny = (y + .5 - R) / R, r2 = nx * nx + ny * ny; if (r2 > 1) continue;
+      const nz = Math.sqrt(1 - r2), lat = Math.asin(ny), lo = Math.atan2(nx, nz), dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+      idx.push((y * D + x) * 4); lon.push(lo / 6.2832); row.push(Math.min(TH - 1, Math.floor((lat / Math.PI + .5) * TH)) * TW);
+      sh.push((.05 + Math.pow(dif, .85) * 1.15) * (.7 + .3 * Math.pow(nz, .4))); al.push(Math.min(1, (1 - Math.sqrt(r2)) * R) * 255);
+    }
+    const I = Int32Array.from(idx), LO = Float32Array.from(lon), RO = Int32Array.from(row), SH = Float32Array.from(sh), AL = Float32Array.from(al), n = I.length;
+    return { c, draw(rot) { for (let k = 0; k < n; k++) { const u = LO[k] + rot, tu = Math.floor((u - Math.floor(u)) * TW), ti = (RO[k] + tu) * 4, s = SH[k], i = I[k];
+      p[i] = tex[ti] * s; p[i + 1] = tex[ti + 1] * s; p[i + 2] = tex[ti + 2] * s; p[i + 3] = AL[k]; } cg.putImageData(img, 0, 0); } };
+  }
+  function loadPlanets() {
+    if (loadPlanets.started) return; loadPlanets.started = true; const TW = 1024, TH = 512;
+    Promise.all(PL.map(p => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'assets/tex/' + p.tex + '.webp'; }))).then(ims => {
+      ims.forEach((im, i) => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const cg = c.getContext('2d'); cg.drawImage(im, 0, 0, TW, TH);
+        PL[i].sp = sphere(cg.getImageData(0, 0, TW, TH).data, TW, TH, innerWidth < 700 ? 130 : 190); PL[i].rot = Math.random(); PL[i].sp.draw(PL[i].rot); });
+    }).catch(() => {});
+  }
+  const STARS = 900, SX = new Float32Array(STARS), SY = new Float32Array(STARS), SZ = new Float32Array(STARS), DEPTH = 2400;
+  for (let i = 0; i < STARS; i++) { SX[i] = (Math.random() - .5) * 1800; SY[i] = (Math.random() - .5) * 1200; SZ[i] = Math.random() * DEPTH; }
+  function camAt(pr) { for (let i = 1; i < keys.length; i++) if (pr <= keys[i][0]) { const [a, za] = keys[i - 1], [b, zb] = keys[i]; return za + (zb - za) * ss((pr - a) / (b - a)); } return keys[keys.length - 1][1]; }
+  let lastCam = 0, vel = 0;
+  function draw2D(t, dt, prog) {
+    const cam = camAt(prog); vel += ((cam - lastCam) / Math.max(dt, .001) - vel) * .15; lastCam = cam;
+    const warp = Math.min(1, Math.abs(vel) / 2600), cx = W / 2, cy = H / 2; SFX.warp = warp;
     g.fillStyle = '#040405'; g.fillRect(0, 0, W, H);
-    const neb = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .7); neb.addColorStop(0, 'rgba(60,30,18,' + (.25 + warp * .25) + ')'); neb.addColorStop(1, 'rgba(4,4,5,0)'); g.fillStyle = neb; g.fillRect(0, 0, W, H);
-    // stars: they stretch into streaks when you scroll fast
     for (let i = 0; i < STARS; i++) {
-      let dz = ((SZ[i] - cam) % DEPTH + DEPTH) % DEPTH; if (dz < 4) continue;
+      const dz = ((SZ[i] - cam) % DEPTH + DEPTH) % DEPTH; if (dz < 4) continue;
       const k = F / dz, x = cx + SX[i] * k, y = cy + SY[i] * k; if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
-      const near = 1 - dz / DEPTH, a = Math.min(1, near * 1.4), len = Math.min(140, warp * 900 * near * near + 0);
-      if (len > 1.5) { const k2 = F / (dz + len * 3), x2 = cx + SX[i] * k2, y2 = cy + SY[i] * k2; g.strokeStyle = 'rgba(255,' + (220 - warp * 60 | 0) + ',' + (200 - warp * 110 | 0) + ',' + a + ')'; g.lineWidth = .6 + near * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); }
+      const near = 1 - dz / DEPTH, a = Math.min(1, near * 1.4), len = Math.min(140, warp * 900 * near * near);
+      if (len > 1.5) { const k2 = F / (dz + len * 3); g.strokeStyle = 'rgba(255,220,200,' + a + ')'; g.lineWidth = .6 + near * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(cx + SX[i] * k2, cy + SY[i] * k2); g.stroke(); }
       else { g.fillStyle = 'rgba(255,240,225,' + a + ')'; const s = .5 + near * 1.8; g.fillRect(x - s / 2, y - s / 2, s, s); }
     }
-    // planets, far ones first
-    let focus = -1;
-    PL.map((p, i) => [p, i]).sort((A, B) => B[0].z - A[0].z).forEach(([p, i]) => {
+    PL.slice().sort((A, B) => B.z - A.z).forEach(p => {
       const dz = p.z - cam; if (dz < 25 || dz > 3200) return;
-      const k = F / dz, xw = p.side * (mobile ? 40 : 175), yw = mobile ? -70 : 0, sx = cx + xw * k, sy = cy + yw * k, R = RW * k;
-      if (sx + R * 2.2 < 0 || sx - R * 2.2 > W) return;
+      const k = F / dz, sx = cx + p.side * (mobile ? 40 : 175) * k, sy = cy + (mobile ? -70 : 0) * k, R = RW * k; if (sx + R * 2.2 < 0 || sx - R * 2.2 > W) return;
       const fade = Math.min(1, (3200 - dz) / 700) * Math.min(1, (dz - 25) / 120);
-      const halo = g.createRadialGradient(sx, sy, R * .9, sx, sy, R * 2.1); halo.addColorStop(0, 'rgba(' + p.glow + ',' + (.38 * fade) + ')'); halo.addColorStop(1, 'rgba(' + p.glow + ',0)');
-      g.fillStyle = halo; g.beginPath(); g.arc(sx, sy, R * 2.1, 0, 6.2832); g.fill();
       if (p.sp) { if (!p.lastDraw || t - p.lastDraw > 45) { p.rot += .0016; p.sp.draw(p.rot); p.lastDraw = t; } g.globalAlpha = fade; g.drawImage(p.sp.c, sx - R, sy - R, 2 * R, 2 * R); g.globalAlpha = 1; }
-      else { g.fillStyle = 'rgba(' + p.glow + ',' + (.5 * fade) + ')'; g.beginPath(); g.arc(sx, sy, R, 0, 6.2832); g.fill(); }
-      if (dz < 3000 && (focus < 0 || p.z < PL[focus].z)) focus = i;
     });
-    // the project card next to the planet you are visiting
+  }
+
+  // ---------- one loop for the words on screen (and the 2D version if 3D is not running)
+  let lastT = 0;
+  function frame(t) {
+    if (!SFX.visible) return;
+    const r = run.getBoundingClientRect(), span = r.height - innerHeight, prog = clamp(-r.top / span, 0, 1), dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t;
+    SFX.prog = prog;
+    const k = 1 - Math.exp(-dt * 5), tt = t / 1000;
+    const tx = head.on ? head.x : eyeIn.x + Math.sin(tt * .37) * .18, ty = head.on ? head.y : eyeIn.y + Math.sin(tt * .29) * .12;
+    SFX.eye.x += (tx - SFX.eye.x) * (head.on ? .25 : k); SFX.eye.y += (ty - SFX.eye.y) * (head.on ? .25 : k);
+    if (!SFX.gl) draw2D(t, dt, prog);
     let ci = -1, ca = 0;
-    PL.forEach((p, i) => { const b = .08 + i * .26, a1 = b + .06, a2 = b + .10, b1 = b + .20, b2 = b + .245;
+    WIN.forEach(([s, e], i) => { const a1 = s + .01, a2 = s + .04, b1 = e - .02, b2 = e - .005;
       const o = prog < a1 || prog > b2 ? 0 : prog < a2 ? ss((prog - a1) / (a2 - a1)) : prog > b1 ? 1 - ss((prog - b1) / (b2 - b1)) : 1; if (o > ca) { ca = o; ci = i; } });
     if (ci >= 0 && ci !== shown) fillCard(ci);
     card.style.opacity = ca.toFixed(3); card.style.transform = 'translateY(' + (mobile ? 0 : -50) + '%) translateY(' + ((1 - ca) * 24).toFixed(1) + 'px)'; card.style.pointerEvents = ca > .6 ? 'auto' : 'none';
-    intro.style.opacity = Math.max(0, 1 - prog / .06).toFixed(3); intro.style.transform = 'translateY(-50%) scale(' + (1 + prog * 3) + ')';
-    outro.style.opacity = Math.max(0, Math.min(1, (prog - .9) / .06)).toFixed(3);
-    fill.style.width = (prog * 100).toFixed(2) + '%'; marks.forEach((m, i) => m.classList.toggle('on', prog >= .08 + i * .26 + .08));
-    const next = PL.find(p => p.z - cam > 40), nd = (typeof PROJECTS !== 'undefined' && next && PROJECTS[next.key]) || null;
-    hud.innerHTML = 'Space Safar<br>Warp <b>' + (1 + warp * 8).toFixed(1) + '</b><br>' + (nd ? 'Next: <b>' + esc(nd.name) + '</b>' : 'Heading <b>home</b>');
+    let co = 0, ct = null;
+    CAPS.forEach(c => { const o = prog < c[0] || prog > c[1] ? 0 : Math.min(1, (prog - c[0]) / .012, (c[1] - prog) / .012); if (o > co) { co = o; ct = c; } });
+    if (ct && cap.dataset.k !== ct[3]) { cap.dataset.k = ct[3]; cap.innerHTML = '<small>' + esc(ct[2]) + '</small><span>' + esc(ct[3]) + '</span>'; }
+    cap.style.opacity = co.toFixed(3); cap.style.transform = 'scale(' + (1.08 - co * .08).toFixed(3) + ')';
+    intro.style.opacity = Math.max(0, 1 - prog / .035).toFixed(3); intro.style.transform = 'translateY(-50%) scale(' + (1 + prog * 6) + ')';
+    outro.style.opacity = clamp((prog - .93) / .04, 0, 1).toFixed(3);
+    fill.style.width = (prog * 100).toFixed(2) + '%'; marks.forEach((m, i) => m.classList.toggle('on', prog >= WIN[i][0]));
+    let here = WHERE[0][1]; WHERE.forEach(w => { if (prog >= w[0]) here = w[1]; });
+    const txt = 'Space Safar<br>Warp <b>' + (1 + SFX.warp * 8).toFixed(1) + '</b><br>Now: <b>' + here + '</b>' ;
+    if (hud.dataset.t !== txt) { hud.dataset.t = txt; hud.innerHTML = txt; }
+    soundTick();
     requestAnimationFrame(frame);
   }
   size(); addEventListener('resize', () => { size(); if (shown >= 0) fillCard(shown); });
   new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) loadPlanets(); }), { rootMargin: '1200px 0px' }).observe(run);
-  new IntersectionObserver(es => es.forEach(e => { const was = visible; visible = e.isIntersecting; if (visible && !was) { lastT = 0; requestAnimationFrame(frame); } })).observe(run);
+  new IntersectionObserver(es => es.forEach(e => { const was = SFX.visible; SFX.visible = e.isIntersecting; if (SFX.visible && !was) { lastT = 0; requestAnimationFrame(frame); if (SFX.wake) SFX.wake(); } })).observe(run);
+  SFX.go3D = () => { SFX.gl = true; stick.classList.add('sf-on'); cv.style.display = 'none'; };
   document.getElementById('sfSkip').onclick = () => { const nx = document.getElementById('work'); if (nx) scrollTo({ top: nx.getBoundingClientRect().top + scrollY, behavior: 'smooth' }); };
 })();
 </script>
+
+<script type="module">
+// ============ SPACE SAFAR 3D ENGINE (three.js, WebGL) ============
+// Asteroids, a spiral galaxy you fly through, a black hole that bends light, a wormhole, real planet maps.
+// The universe is seen through a "screen" frame; anything that comes closer than the screen pops out over its edges.
+const SFX = window.SFX;
+if (SFX) {
+  let started = false;
+  const kick = () => { if (started) return; started = true; boot().catch(e => { SFX.glFailed = true; console.warn('Space Safar 3D is off:', e && e.message || e); }); };
+  if (document.readyState === 'complete') setTimeout(kick, 400); else addEventListener('load', () => setTimeout(kick, 400));
+  addEventListener('scroll', kick, { passive: true, once: true });
+}
+
+async function boot() {
+  const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) throw new Error('no WebGL2');
+  const T = await import('./assets/vendor/three.module.min.js');
+  const cv = document.getElementById('sfGl'), mob = SFX.mobile, LOW = mob || (navigator.hardwareConcurrency || 8) <= 4;
+  const R = new T.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  R.setClearColor(0x000000, 0); R.autoClear = false; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1; R.outputColorSpace = T.SRGBColorSpace;
+  const PR = Math.min(devicePixelRatio || 1, LOW ? 1.25 : 1.5); R.setPixelRatio(PR);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .5, 40000); cam.matrixAutoUpdate = true;
+  const rnd = (a, b) => a + Math.random() * (b - a), V = (x, y, z) => new T.Vector3(x, y, z);
+  const ss = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+    float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+    float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}`;
+
+  // ---------- light: one far sun
+  const SUN = V(1, .32, .55).normalize();
+  const sun = new T.DirectionalLight(0xfff0dc, 2.5); sun.position.copy(SUN).multiplyScalar(1000); scene.add(sun, sun.target);
+  const amb = new T.AmbientLight(0x3a4560, .09); scene.add(amb); [sun, amb].forEach(l => l.layers.enable(1));
+
+  // ---------- textures
+  const TL = new T.TextureLoader(), tex = n => new Promise(ok => TL.load('assets/tex/' + n, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+  const [tJup, tNep, tMar, tSat, tRing] = await Promise.all(['jupiter.webp', 'neptune.webp', 'mars.webp', 'saturn.webp', 'saturn_ring.png'].map(tex));
+  function canvasTex(sz, draw) { const c = document.createElement('canvas'); c.width = c.height = sz; draw(c.getContext('2d'), sz); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
+  const glowTex = canvasTex(128, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.2, 'rgba(255,255,255,.55)'); r.addColorStop(.5, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, s, s); });
+  const cloudTex = canvasTex(256, (g, s) => { for (let i = 0; i < 90; i++) { const a = rnd(0, 6.28), d = Math.pow(Math.random(), 1.5) * s * .22, x = s / 2 + Math.cos(a) * d, y = s / 2 + Math.sin(a) * d * .7, rr = rnd(.06, .2) * s, r = g.createRadialGradient(x, y, 0, x, y, rr); r.addColorStop(0, 'rgba(255,255,255,' + rnd(.03, .09) + ')'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.beginPath(); g.arc(x, y, rr, 0, 6.29); g.fill(); } const m = g.createRadialGradient(s / 2, s / 2, s * .1, s / 2, s / 2, s / 2); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, s, s); });
+  const spiralTex = canvasTex(256, (g, s) => { g.translate(s / 2, s / 2); for (let i = 0; i < 2600; i++) { const arm = i % 2, r = Math.pow(Math.random(), 1.6) * s * .46, a = arm * Math.PI + r * .045 + rnd(-.35, .35) * (1 - r / s); g.fillStyle = 'rgba(255,' + (200 + (r / s) * 55 | 0) + ',' + (150 + (r / s) * 105 | 0) + ',' + rnd(.15, .6) + ')'; g.fillRect(Math.cos(a) * r, Math.sin(a) * r, 1.4, 1.4); } const c = g.createRadialGradient(0, 0, 0, 0, 0, s * .12); c.addColorStop(0, 'rgba(255,240,210,.9)'); c.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = c; g.fillRect(-s / 2, -s / 2, s, s); });
+
+  // ---------- the sky: stars, nebulae and far away galaxies, always at "infinity"
+  const sky = new T.Group(); scene.add(sky);
+  const pointsMat = (attn, scale) => new T.ShaderMaterial({
+    uniforms: { uScale: { value: scale }, uPR: { value: PR }, uFade: { value: 1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true,
+    vertexShader: `attribute float size; varying vec3 vC; varying float vF; uniform float uScale,uPR; void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv;
+      gl_PointSize=${attn ? 'clamp(size*uScale/-mv.z,0.,9.)' : 'size'}*uPR; vF=${attn ? 'smoothstep(8.,90.,-mv.z)' : '1.'}; }`,
+    fragmentShader: `varying vec3 vC; varying float vF; uniform float uFade; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); float a=smoothstep(.5,0.,r); a*=a; gl_FragColor=vec4(vC*a*uFade*vF,1.); }`
+  });
+  function pointCloud(n, fn, mat) {
+    const P = new Float32Array(n * 3), C = new Float32Array(n * 3), S = new Float32Array(n), c = new T.Color();
+    for (let i = 0; i < n; i++) fn(i, P, C, S, c);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('size', new T.BufferAttribute(S, 1));
+    const p = new T.Points(g, mat); p.frustumCulled = false; return p;
+  }
+  sky.add(pointCloud(LOW ? 7000 : 15000, (i, P, C, S, c) => {
+    const u = rnd(-1, 1), a = rnd(0, 6.2832), q = Math.sqrt(1 - u * u), r = 9000; P[i * 3] = q * Math.cos(a) * r; P[i * 3 + 1] = u * r * .8; P[i * 3 + 2] = q * Math.sin(a) * r;
+    c.setHSL(rnd(.05, .62), rnd(.2, .7), rnd(.7, .95)); const b = Math.pow(Math.random(), 3) * 2.2 + .35; C[i * 3] = c.r * b; C[i * 3 + 1] = c.g * b; C[i * 3 + 2] = c.b * b; S[i] = rnd(1.4, 3.6);
+  }, pointsMat(false, 1)));
+  [[0xff7a3c, 2600, -.2, .3, -1], [0x6a5cff, 3400, .6, -.1, -.7], [0x2fb6ff, 2400, -.7, .15, -.3], [0xff3c8a, 2200, .25, .45, .9], [0xffb35c, 3000, .9, .05, .2], [0x7a3cff, 2800, -.4, -.4, .6], [0x3cffd0, 1800, .1, -.25, -.95]].forEach(([col, sz, x, y, z]) => {
+    const s = new T.Sprite(new T.SpriteMaterial({ map: cloudTex, color: col, transparent: true, opacity: .11, blending: T.AdditiveBlending, depthWrite: false }));
+    s.position.copy(V(x, y, z).normalize().multiplyScalar(8000)); s.scale.setScalar(sz * 3.4); s.material.rotation = rnd(0, 6); sky.add(s);
+  });
+  for (let i = 0; i < 14; i++) {
+    const s = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: spiralTex, color: new T.Color().setHSL(rnd(.02, .65), .5, .7), transparent: true, opacity: rnd(.35, .8), blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+    s.position.copy(V(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize().multiplyScalar(7800)); s.lookAt(0, 0, 0); s.rotateX(rnd(-1.2, 1.2)); s.rotateZ(rnd(0, 6)); s.scale.setScalar(rnd(160, 520)); sky.add(s);
+  }
+  const sunS = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xfff1d6, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+  sunS.position.copy(SUN).multiplyScalar(8500); sunS.scale.setScalar(900); sky.add(sunS);
+  const sunH = sunS.clone(); sunH.material = sunS.material.clone(); sunH.material.opacity = .35; sunH.scale.setScalar(4200); sky.add(sunH);
+
+  // ---------- planets with real maps, a lit atmosphere and a soft rim
+  const POP = [];   // things that may come out of the screen
+  function atmo(col, R, k, p) {
+    return new T.Mesh(new T.SphereGeometry(R, 64, 48), new T.ShaderMaterial({
+      uniforms: { uC: { value: new T.Color(col) }, uSun: { value: SUN }, uK: { value: k }, uP: { value: p } }, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `varying vec3 vN,vW,vV; void main(){ vN=normalize(normalMatrix*normal); vW=normalize(mat3(modelMatrix)*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform vec3 uC,uSun; uniform float uK,uP; varying vec3 vN,vW,vV; void main(){ float i=pow(clamp(-dot(vN,vV),0.,1.),uP)*uK; float lit=.15+.85*smoothstep(-.35,.6,dot(vW,uSun)); gl_FragColor=vec4(uC*i*lit*2.2,1.); }`
+    }));
+  }
+  function rimMat(col) {
+    return new T.ShaderMaterial({
+      uniforms: { uC: { value: new T.Color(col) }, uSun: { value: SUN } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `varying vec3 vN,vW,vV; void main(){ vN=normalize(normalMatrix*normal); vW=normalize(mat3(modelMatrix)*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform vec3 uC,uSun; varying vec3 vN,vW,vV; void main(){ float f=pow(1.-clamp(dot(vN,vV),0.,1.),3.); float lit=.1+.9*smoothstep(-.3,.5,dot(vW,uSun)); gl_FragColor=vec4(uC*f*lit*1.4,1.); }`
+    });
+  }
+  function planet(t, R, col, pos, spin) {
+    const g = new T.Group(); g.position.copy(pos);
+    const body = new T.Mesh(new T.SphereGeometry(R, 128, 96), new T.MeshStandardMaterial({ map: t, color: t ? 0xffffff : col, roughness: 1, metalness: 0 }));
+    body.rotation.z = .12; g.add(body, new T.Mesh(new T.SphereGeometry(R * 1.004, 96, 64), rimMat(col)), atmo(col, R * 1.07, 1.1, 1.4));
+    g.userData = { R: R * 1.15, body, spin }; scene.add(g); POP.push(g); return g;
+  }
+  const jup = planet(tJup, 150, 0xffb27a, V(250, 25, -1700), .012);
+  const nep = planet(tNep, 125, 0x5fa8ff, V(-255, -10, -4720), .018);
+  const A2 = 100000, mar = planet(tMar, 110, 0xff7a55, V(A2 + 215, 5, -720), .02);
+  const sat = planet(tSat, 140, 0xffd9a0, V(A2 - 270, 55, -2350), .02);
+  {
+    const ri = 140 * 1.24, ro = 140 * 2.3, rg = new T.RingGeometry(ri, ro, 220, 1), uv = rg.attributes.uv, p = rg.attributes.position, v = new T.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); uv.setXY(i, (v.length() - ri) / (ro - ri), .5); }
+    const ring = new T.Mesh(rg, new T.MeshStandardMaterial({ map: tRing, color: 0xffffff, transparent: true, side: T.DoubleSide, roughness: 1, metalness: 0, depthWrite: false, emissive: 0x1a1510, emissiveMap: tRing }));
+    ring.rotation.x = -Math.PI / 2 + .42; ring.rotation.y = .18; sat.add(ring); sat.userData.R = ro;
+  }
+
+  // ---------- rocks
+  function rockGeo(seed, detail) {
+    const g = new T.IcosahedronGeometry(1, detail), p = g.attributes.position, v = new T.Vector3();
+    const f = (x, y, z) => Math.sin(x * 2.1 + seed) * Math.sin(y * 2.7 + seed * 1.3) * Math.sin(z * 1.9 + seed * .7);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .28 * f(v.x * 1.6, v.y * 1.6, v.z * 1.6) + .12 * f(v.x * 4, v.y * 4, v.z * 4); v.multiplyScalar(n); v.y *= .8; p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g;
+  }
+  const ROCKS = [0, 1, 2, 3].map(i => rockGeo(i * 3.1 + 1, 3)), rockMat = new T.MeshStandardMaterial({ color: 0x8c8175, roughness: .95, metalness: .05, flatShading: true });
+  const hotRock = new T.MeshStandardMaterial({ color: 0x7a6b5e, roughness: .9, flatShading: true, emissive: 0x3a1204 });
+  // a field of asteroids (one draw call) plus big ones that fly right past your face
+  const NB = LOW ? 700 : 1600, belt = new T.InstancedMesh(rockGeo(7, 1), rockMat, NB), bd = [], m4 = new T.Matrix4(), q = new T.Quaternion(), e3 = new T.Euler(), sc = new T.Vector3();
+  for (let i = 0; i < NB; i++) {
+    let x, y; do { x = rnd(-520, 520); y = rnd(-240, 240); } while (Math.abs(x) < 45 && Math.abs(y) < 35);
+    const s = Math.pow(Math.random(), 3) * 14 + 1.2; bd.push({ p: V(x, y, rnd(-1150, -120)), r: V(rnd(0, 6), rnd(0, 6), rnd(0, 6)), w: V(rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6)), s });
+  }
+  scene.add(belt); belt.frustumCulled = false;
+  const heroes = [];
+  [[-14, 6, -260, 6], [16, -8, -380, 4], [-6, -12, -470, 8], [22, 12, -560, 5], [-24, 2, -650, 7], [9, 14, -730, 4.5], [-12, -6, -820, 9], [18, -2, -930, 6], [-4, 10, -1040, 5]].forEach(([x, y, z, s], i) => {
+    const m = new T.Mesh(ROCKS[i % 4], i % 3 === 0 ? hotRock : rockMat); m.position.set(x, y, z); m.scale.setScalar(s); m.userData = { R: s * 1.3, w: V(rnd(-.9, .9), rnd(-.9, .9), rnd(-.9, .9)) };
+    scene.add(m); heroes.push(m); POP.push(m);
+  });
+  const moon = new T.Mesh(ROCKS[2], hotRock); moon.scale.setScalar(4.2); moon.userData = { R: 5.5 }; scene.add(moon); POP.push(moon);
+
+  // ---------- a spiral galaxy you fly straight through
+  const GC = V(-260, -40, -3300), GR = 1050;
+  const galaxy = pointCloud(LOW ? 45000 : 110000, (i, P, C, S, c) => {
+    const arms = 2, arm = i % arms, r = Math.pow(Math.random(), 1.15) * GR, core = r < GR * .1, sp = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    const a = arm / arms * 6.2832 + Math.log(1 + r / 60) * 1.9 + (core ? rnd(0, 6.3) : sp * (.55 - r / GR * .25));
+    const x = Math.cos(a) * r + rnd(-1, 1) * 18, z = Math.sin(a) * r + rnd(-1, 1) * 18, y = (Math.random() - .5) * (core ? 120 : 26) * (1 - r / GR * .7);
+    P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+    const t = r / GR; if (Math.random() < .025 && !core) c.setRGB(1, .35, .6); else if (core || t < .2) c.setRGB(1, .85 - t, .6 - t); else c.setRGB(.55 + t * .2, .7 + t * .2, 1);
+    const b = core ? rnd(.5, 1.1) : rnd(.35, 1); C[i * 3] = c.r * b; C[i * 3 + 1] = c.g * b; C[i * 3 + 2] = c.b * b; S[i] = core ? rnd(3, 7) : rnd(1.6, 4.6);
+  }, pointsMat(true, 420));
+  galaxy.position.copy(GC); galaxy.rotation.set(Math.PI / 2 - .32, 0, .4); scene.add(galaxy);
+  const gCore = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffcf96, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: .55 })); gCore.scale.setScalar(330); gCore.position.copy(GC); scene.add(gCore);
+  const gDust = pointCloud(LOW ? 500 : 1200, (i, P, C, S, c) => { const r = Math.pow(Math.random(), .8) * GR, a = rnd(0, 6.28); P[i * 3] = Math.cos(a) * r; P[i * 3 + 1] = rnd(-20, 20); P[i * 3 + 2] = Math.sin(a) * r; c.setHSL(rnd(.55, .95), .7, .55); C[i * 3] = c.r * .05; C[i * 3 + 1] = c.g * .05; C[i * 3 + 2] = c.b * .05; S[i] = rnd(14, 30); }, pointsMat(true, 420));
+  gDust.position.copy(GC); gDust.rotation.copy(galaxy.rotation); scene.add(gDust);
+
+  // ---------- a black hole: dark horizon, a hot spinning disk, and light bent around it
+  const BH = V(0, 0, -6620), BHR = 72;
+  const horizon = new T.Mesh(new T.SphereGeometry(BHR, 64, 48), new T.MeshBasicMaterial({ color: 0x000000 })); horizon.position.copy(BH); scene.add(horizon);
+  const diskU = { uT: { value: 0 } };
+  const disk = new T.Mesh(new T.RingGeometry(BHR * 1.55, BHR * 7.5, 256, 8), new T.ShaderMaterial({
+    uniforms: diskU, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: `varying vec2 vP; varying vec3 vW,vTg; void main(){ vP=position.xy; vTg=normalize(mat3(modelMatrix)*vec3(-position.y,position.x,0.)); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: NOISE + `uniform float uT; varying vec2 vP; varying vec3 vW,vTg;
+      void main(){ float r=length(vP), rn=clamp((r-${(BHR * 1.55).toFixed(1)})/${(BHR * 5.95).toFixed(1)},0.,1.); float a=atan(vP.y,vP.x);
+        float sp=uT*(1.6/(.25+rn*rn*3.)); float a2=a+sp; vec2 q=vec2(cos(a2),sin(a2))*(2.5+rn*9.);
+        float n=fbm(q+rn*6.)*.8+fbm(q*2.3-rn*4.)*.45; float bands=.6+.4*sin(rn*70.+n*6.);
+        vec3 hot=vec3(1.,.9,.78)*4.2, warm=vec3(1.,.48,.15)*2., cold=vec3(.55,.09,.03)*.9;
+        vec3 col=mix(hot,warm,smoothstep(0.,.35,rn)); col=mix(col,cold,smoothstep(.35,1.,rn));
+        vec3 toCam=normalize(cameraPosition-vW);
+        float beam=1.+.75*dot(normalize(vTg),toCam);
+        float I=n*bands*smoothstep(0.,.05,rn)*(1.-smoothstep(.6,1.,rn))*beam*mix(.35,1.,smoothstep(60.,420.,distance(cameraPosition,vW))); gl_FragColor=vec4(col*I,1.); }`
+  }));
+  disk.position.copy(BH); disk.rotation.set(-Math.PI / 2 + .2, 0, .25); scene.add(disk);
+  const bhGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xff8a40, transparent: true, opacity: .35, blending: T.AdditiveBlending, depthWrite: false })); bhGlow.position.copy(BH); bhGlow.scale.setScalar(BHR * 22); scene.add(bhGlow);
+  const XA = V(1, 0, 0), debris = []; for (let i = 0; i < 12; i++) { const m = new T.Mesh(ROCKS[i % 4], hotRock); m.scale.setScalar(rnd(2.5, 6)); m.userData = { R: 8, a: rnd(0, 6.28), r: rnd(160, 420), h: rnd(-30, 30), w: rnd(.15, .4) }; scene.add(m); debris.push(m); POP.push(m); }
+
+  // ---------- a wormhole tunnel, far away from everything
+  const A1 = 50000, wormU = { uT: { value: 0 } };
+  const worm = new T.Mesh(new T.CylinderGeometry(58, 58, 2400, 128, 90, true), new T.ShaderMaterial({
+    uniforms: wormU, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: `varying vec2 vU; void main(){ vU=uv; vec3 p=position; float k=uv.y*12.566; p.x+=sin(k)*5.; p.z+=cos(k*.7)*4.; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+    fragmentShader: NOISE + `uniform float uT; varying vec2 vU; void main(){ float an=vU.x*6.28318; vec2 q=vec2(cos(an),sin(an))*2.6+vec2(vU.y*46.+uT*9.,0.); float n=fbm(q)+.5*fbm(q*2.7+uT);
+      float s=pow(n,3.4)*1.9; vec3 c=mix(vec3(.35,.18,1.),vec3(1.,.45,.12),.5+.5*sin(vU.y*18.+uT)); c=mix(c,vec3(.2,.9,1.),(.5+.5*sin((vU.x*3.+vU.y*5.-uT*.2)*6.28318))*.3);
+      float edge=smoothstep(0.,.05,vU.y)*smoothstep(1.,.95,vU.y); gl_FragColor=vec4(c*s*edge,1.); }`
+  }));
+  worm.rotation.x = Math.PI / 2; worm.position.set(A1, 0, -800); scene.add(worm);
+
+  // ---------- warp streaks: tiny lines around you that stretch with your speed
+  const NS = LOW ? 700 : 1600, SB = V(700, 420, 1400), sr = new Float32Array(NS * 3), sGeo = new T.BufferGeometry(), sPos = new Float32Array(NS * 6), sCol = new Float32Array(NS * 6);
+  for (let i = 0; i < NS; i++) { sr[i * 3] = rnd(-.5, .5) * SB.x; sr[i * 3 + 1] = rnd(-.5, .5) * SB.y; sr[i * 3 + 2] = rnd(-.5, .5) * SB.z; }
+  sGeo.setAttribute('position', new T.BufferAttribute(sPos, 3)); sGeo.setAttribute('color', new T.BufferAttribute(sCol, 3));
+  const streaks = new T.LineSegments(sGeo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); streaks.frustumCulled = false; scene.add(streaks);
+
+  // ---------- the flight path: [share of flight, camera position, where it looks]
+  const P0 = [
+    [0, V(0, 0, 60), V(0, 0, -300)], [.04, V(0, 4, -160), V(0, 0, -500)], [.085, V(10, 8, -880), V(150, 10, -1700)],
+    [.14, V(40, 8, -1270), V(150, 12, -1720)], [.22, V(55, 4, -1380), V(165, 10, -1740)], [.245, V(30, -2, -1820), V(-120, 0, -2600)],
+    [.275, V(-120, 60, -2120), V(-250, -20, -3300)], [.31, V(-200, 30, -3050), V(-240, -30, -3700)], [.345, V(-250, -30, -3560), V(-200, -10, -4700)],
+    [.40, V(-110, 0, -4300), V(-170, -6, -4720)], [.48, V(-95, -4, -4430), V(-185, -8, -4740)], [.505, V(-40, 0, -4900), V(0, 0, -6620)],
+    [.545, V(0, 60, -5500), V(0, 0, -6620)], [.575, V(0, 30, -6160), V(0, 0, -6620)], [.592, V(0, 8, -6470), V(0, 0, -6620)], [.6, V(0, 0, -6550), V(0, 0, -6660)]
+  ];
+  const P1 = [[.6, V(A1, 0, 80), V(A1, 0, -300)], [.623, V(A1 + 8, 4, -700), V(A1, 0, -1100)], [.645, V(A1, 0, -1500), V(A1, 0, -1900)]];
+  const P2 = [
+    [.645, V(A2, 0, 120), V(A2 + 60, 0, -500)], [.70, V(A2 + 40, 5, -400), V(A2 + 150, 4, -720)], [.78, V(A2 + 50, 2, -470), V(A2 + 160, 4, -730)],
+    [.805, V(A2 + 30, 0, -880), V(A2 - 150, 40, -2350)], [.87, V(A2 - 60, 120, -1900), V(A2 - 270, 55, -2350)], [.93, V(A2 - 120, 70, -2520), V(A2 - 420, 30, -3700)],
+    [1, V(A2 - 260, 60, -3500), V(A2 - 500, 80, -6000)]
+  ];
+  const legs = [P0, P1, P2].map(K => ({ K, pos: new T.CatmullRomCurve3(K.map(k => k[1]), false, 'centripetal'), look: new T.CatmullRomCurve3(K.map(k => k[2]), false, 'centripetal') }));
+  const cP = V(0, 0, 0), cL = V(0, 0, 0);
+  function pathAt(p) {
+    const L = p < .6 ? legs[0] : p < .645 ? legs[1] : legs[2], K = L.K, n = K.length - 1; let i = 0; while (i < n - 1 && p > K[i + 1][0]) i++;
+    const f = clamp((p - K[i][0]) / (K[i + 1][0] - K[i][0]), 0, 1), u = (i + f) / n; L.pos.getPoint(u, cP); L.look.getPoint(u, cL);
+  }
+
+  // ---------- post: bends light around the black hole, glow on bright things, colour split at warp speed
+  const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, samples: LOW ? 0 : 4 });
+  const postU = { tS: { value: rt.texture }, uBH: { value: new T.Vector3(0, 0, 0) }, uA: { value: 1 }, uWarp: { value: 0 }, uFlash: { value: 0 }, uDark: { value: 0 }, uT: { value: 0 } };
+  const post = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    uniforms: postU, depthTest: false, depthWrite: false,
+    vertexShader: `varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+    fragmentShader: `uniform sampler2D tS; uniform vec3 uBH; uniform float uA,uWarp,uFlash,uDark,uT; varying vec2 vU;
+      vec3 RRT(vec3 v){ vec3 a=v*(v+.0245786)-.000090537; vec3 b=v*(.983729*v+.4329510)+.238081; return a/b; }
+      vec3 aces(vec3 c){ const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
+        const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602)); c*=1./.6; c=I*c; c=RRT(c); c=O*c; return clamp(c,0.,1.); }
+      vec3 srgb(vec3 c){ return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308)))); }
+      vec2 mir(vec2 u){ return 1.-abs(1.-abs(mod(u,2.))); }
+      void main(){ vec2 uv=vU; float ring=0., hole=0.;
+        if(uBH.z>0.){ vec2 d=(uv-uBH.xy)*vec2(uA,1.); float r=length(d), rs=uBH.z; vec2 n=d/max(r,1e-5);
+          float bend=min(rs*rs*1.6/max(r,rs*.6),.22); uv=mir(uv-n*bend/vec2(uA,1.)); hole=1.-smoothstep(rs*.96,rs*1.02,r);
+          ring=exp(-pow((r-rs*1.16)/(rs*.07),2.)); }
+        vec2 o=(uv-.5)*uWarp*.012; vec3 c=vec3(texture(tS,uv+o).r,texture(tS,uv).g,texture(tS,uv-o).b);
+        vec3 b=textureLod(tS,uv,3.).rgb*.45+textureLod(tS,uv,5.).rgb*.55+textureLod(tS,uv,7.).rgb*.6; c+=max(b-.32,0.)*.9;
+        c=mix(c,vec3(0.),hole); c+=vec3(1.,.78,.5)*ring*1.4*(1.-hole);
+        c=srgb(aces(c));
+        float v=length((vU-.5)*vec2(uA,1.)); c*=mix(1.,smoothstep(1.15,.25,v),.55);
+        c+=(fract(sin(dot(vU*(uT+1.),vec2(12.9898,78.233)))*43758.5453)-.5)*.018;
+        c=mix(c,vec3(1.),uFlash); c*=1.-uDark; gl_FragColor=vec4(c,1.); }`
+  }));
+  post.frustumCulled = false; const postScene = new T.Scene(); postScene.add(post); const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  // ---------- an off-axis "window" camera: the frame is a real window; your eye (mouse / tilt / head) moves behind it
+  const D = 40; let hh = 1, hw = 1, W = 1, H = 1, FR = SFX.frame;
+  function resize() {
+    W = SFX.W; H = SFX.H; FR = SFX.frame; R.setSize(W, H, false);
+    rt.setSize(Math.max(4, Math.round(FR.w * R.getPixelRatio())), Math.max(4, Math.round(FR.h * R.getPixelRatio())));
+    hh = D * Math.tan((SFX.mobile ? 36 : 30) * Math.PI / 180); hw = hh * FR.w / FR.h; postU.uA.value = FR.w / FR.h;
+  }
+  const EYE = V(0, 0, 0), right = V(0, 0, 0), up = V(0, 0, 0);
+  function frustum(rect) {
+    const s = 2 * hh / FR.h, cx = FR.x + FR.w / 2, cy = FR.y + FR.h / 2, k = cam.near / D, shift = SFX.mobile ? -hh * .32 : 0;
+    const l = (rect.x - cx) * s, r = (rect.x + rect.w - cx) * s, t = (cy - rect.y) * s + shift, b = (cy - rect.y - rect.h) * s + shift;
+    cam.projectionMatrix.makePerspective((l - EYE.x) * k, (r - EYE.x) * k, (t - EYE.y) * k, (b - EYE.y) * k, cam.near, cam.far);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  }
+  resize(); addEventListener('resize', () => setTimeout(resize, 60));
+
+  // ---------- the loop
+  let dp = SFX.prog, last = 0, ready = false, running = false, ft = .016, fn = 0, curPR = PR;
+  const prevCam = V(0, 0, 0), vel = V(0, 0, 0), tmp = V(0, 0, 0), dir = V(0, 0, -1), proj = V(0, 0, 0);
+  function tick(now) {
+    if (!SFX.visible) { last = 0; running = false; return; }
+    requestAnimationFrame(tick);
+    const dt = last ? Math.min(.05, Math.max(0, now - last) / 1000) : .016; last = now; const t = now / 1000;
+    ft = ft * .97 + dt * .03; if (++fn > 90 && ft > .03 && curPR > .76) { curPR = Math.max(.75, curPR - .25); R.setPixelRatio(curPR); fn = 0; ft = .02; resize(); }
+    if (FR !== SFX.frame || W !== SFX.W || H !== SFX.H) resize();
+    // follow the scroll with a little inertia, like a real ship
+    const gap = SFX.prog - dp; dp = Math.abs(gap) > .08 ? SFX.prog - Math.sign(gap) * .08 : dp + gap * (1 - Math.exp(-dt * 4.5));
+    if (SFX.snap) dp = SFX.prog; const p = clamp(dp, 0, 1);
+    pathAt(p); cam.position.copy(cP); cam.up.set(0, 1, 0); cam.lookAt(cL);
+    if (p > .52 && p < .6) cam.rotateZ(ss((p - .52) / .08) * 1.3);
+    if (p >= .6 && p < .645) cam.rotateZ(t * .6 + (p - .6) * 30);
+    cam.updateMatrixWorld();
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    EYE.set(SFX.eye.x * hw * .42, SFX.eye.y * hh * .42, 0);
+    cam.position.addScaledVector(right, EYE.x).addScaledVector(up, EYE.y); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+    // speed
+    tmp.subVectors(cP, prevCam); const jump = tmp.length() > 3000; prevCam.copy(cP);
+    if (!jump && dt > 0) vel.lerp(tmp.multiplyScalar(1 / dt), .2); else vel.set(0, 0, 0);
+    const speed = vel.length(), warp = clamp(speed / 2600, 0, 1) * (p >= .6 && p < .645 ? 1.6 : 1); SFX.warp = Math.min(1, warp);
+    // sky stays at infinity
+    sky.position.copy(cam.position);
+    // moving things
+    jup.userData.body.rotation.y += dt * .012 * 2; nep.userData.body.rotation.y += dt * .03; mar.userData.body.rotation.y += dt * .035; sat.userData.body.rotation.y += dt * .03;
+    if (p < .17) { for (let i = 0; i < NB; i++) { const b = bd[i]; e3.set(b.r.x + b.w.x * t, b.r.y + b.w.y * t, b.r.z + b.w.z * t); q.setFromEuler(e3); sc.setScalar(b.s); m4.compose(b.p, q, sc); belt.setMatrixAt(i, m4); } belt.instanceMatrix.needsUpdate = true; belt.visible = true; } else belt.visible = false;
+    heroes.forEach(h => { h.rotation.x += h.userData.w.x * dt; h.rotation.y += h.userData.w.y * dt; h.visible = p < .17; });
+    // before launch, a small burning rock circles in and out of the screen
+    moon.visible = p < .06;
+    if (moon.visible) { const a = t * .55; tmp.set(Math.cos(a) * 26, Math.sin(a * 1.3) * 9 + 3, -(62 + 46 * Math.sin(a + 1.1))); tmp.applyQuaternion(cam.quaternion).add(cam.position); moon.position.copy(tmp.addScaledVector(dir.set(0, 0, -1).applyQuaternion(cam.quaternion), p * 2400)); moon.rotation.x += dt * .7; moon.rotation.y += dt * .5; }
+    galaxy.rotation.y = .4 + t * .01; gDust.rotation.y = galaxy.rotation.y;
+    galaxy.visible = gDust.visible = gCore.visible = p > .2 && p < .44;
+    diskU.uT.value = t; wormU.uT.value = t;
+    const bhOn = p > .44 && p < .6; horizon.visible = disk.visible = bhGlow.visible = bhOn;
+    debris.forEach(d => { const u = d.userData; u.a += dt * u.w; d.position.set(Math.cos(u.a) * u.r, u.h + Math.sin(u.a * 2) * 8, Math.sin(u.a) * u.r).applyAxisAngle(XA, .2).add(BH); d.rotation.x += dt; d.visible = bhOn; });
+    worm.visible = p > .59 && p < .66;
+    // warp streaks
+    const sp = sStep(dt, warp);
+    // black hole on screen (for the light bending) and its pull on the sound
+    let bhU = 0; SFX.bh = 0;
+    frustum(FR);
+    if (bhOn) {
+      proj.copy(BH).applyMatrix4(cam.matrixWorldInverse); const depth = -proj.z;
+      if (depth > 1) { const r = (BHR / depth) * cam.projectionMatrix.elements[5] * .5 * 1.25; proj.copy(BH).project(cam); postU.uBH.value.set(proj.x * .5 + .5, proj.y * .5 + .5, Math.min(r, 3)); bhU = 1; SFX.bh = clamp(1 - (depth - 100) / 1600, 0, 1); }
+    }
+    if (!bhU) postU.uBH.value.z = 0;
+    postU.uWarp.value = warp; postU.uT.value = t % 100;
+    postU.uDark.value = p > .585 && p < .6 ? ss((p - .585) / .013) : 0;
+    postU.uFlash.value = Math.max(0, 1 - Math.abs(p - .6) / .004) * .9 + Math.max(0, 1 - Math.abs(p - .645) / .007) * .85;
+    // what comes out of the screen this frame
+    let anyPop = false;
+    for (const o of POP) {
+      let on = false;
+      if (o.visible !== false && (o.parent === scene)) { o.getWorldPosition(proj).applyMatrix4(cam.matrixWorldInverse); const depth = -proj.z, Rr = o.userData.R; on = depth - Rr * .5 < D && depth > -Rr * .3 && isVis(o); }
+      if (on !== !!o.userData.pop) { o.userData.pop = on; o.traverse(c => on ? c.layers.enable(1) : c.layers.disable(1)); }
+      anyPop = anyPop || on;
+    }
+    // draw: 1) the universe inside the window, 2) the window, 3) things in front of the window, over everything
+    cam.layers.set(0); R.setRenderTarget(rt); R.setClearColor(0x000000, 1); R.clear(); R.render(scene, cam);
+    R.setRenderTarget(null); R.setClearColor(0x000000, 0); R.setScissorTest(false); R.setViewport(0, 0, W, H); R.clear();
+    R.setViewport(FR.x, H - FR.y - FR.h, FR.w, FR.h); R.render(postScene, postCam);
+    if (anyPop) { R.setViewport(0, 0, W, H); R.clearDepth(); frustum({ x: 0, y: 0, w: W, h: H }); cam.layers.set(1); sky.visible = false; streaks.visible = false; R.render(scene, cam); sky.visible = true; streaks.visible = true; cam.layers.set(0); }
+    SFX.popped = anyPop;
+    if (!ready) { ready = true; SFX.go3D(); fadeIn(); }
+  }
+  function isVis(o) { let x = o; while (x) { if (!x.visible) return false; x = x.parent; } return true; }
+  function sStep(dt, warp) {
+    const d = tmp.copy(vel).multiplyScalar(dt), cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
+    const L = Math.min(260, 6 + warp * 340), n = vel.lengthSq() > 1 ? dir.copy(vel).normalize() : dir.set(0, 0, -1), bright = .12 + warp * 1.4;
+    for (let i = 0; i < NS; i++) {
+      let x = sr[i * 3] - d.x, y = sr[i * 3 + 1] - d.y, z = sr[i * 3 + 2] - d.z;
+      x = ((x + SB.x / 2) % SB.x + SB.x) % SB.x - SB.x / 2; y = ((y + SB.y / 2) % SB.y + SB.y) % SB.y - SB.y / 2; z = ((z + SB.z / 2) % SB.z + SB.z) % SB.z - SB.z / 2;
+      sr[i * 3] = x; sr[i * 3 + 1] = y; sr[i * 3 + 2] = z;
+      const j = i * 6, f = Math.max(0, 1 - Math.sqrt(x * x + y * y + z * z) / (SB.z * .5)) * bright;
+      sPos[j] = cx + x; sPos[j + 1] = cy + y; sPos[j + 2] = cz + z; sPos[j + 3] = cx + x - n.x * L; sPos[j + 4] = cy + y - n.y * L; sPos[j + 5] = cz + z - n.z * L;
+      sCol[j] = f; sCol[j + 1] = f * .92; sCol[j + 2] = f * .85; sCol[j + 3] = 0; sCol[j + 4] = 0; sCol[j + 5] = 0;
+    }
+    sGeo.attributes.position.needsUpdate = true; sGeo.attributes.color.needsUpdate = true;
+  }
+  function fadeIn() { const t0 = performance.now(); (function f(n) { const k = Math.min(1, Math.max(0, n - t0) / 900); cv.style.opacity = k.toFixed(3); if (k < 1) requestAnimationFrame(f); })(t0); }
+  SFX.wake = () => { if (running) return; running = true; last = 0; requestAnimationFrame(tick); };
+  // compile shaders before the visitor arrives, so the first frame does not stutter
+  frustum(FR); R.compile(scene, cam); R.compile(postScene, postCam);
+  if (SFX.visible) SFX.wake(); else { SFX.go3D(); cv.style.opacity = 0; ready = true; fadeIn(); }
+  SFX.three = { R, scene, cam };
+}
+</script>
+
 
 <!-- ============ PROJECT 1 ============ -->
 <style>
