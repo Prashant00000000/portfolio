@@ -1504,13 +1504,27 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 .jlab.on{color:#fff}
 #journey .jcard{max-width:820px;margin:0 auto;text-align:center;min-height:0;padding:30px 34px;background:linear-gradient(180deg,rgba(18,16,14,.85),rgba(6,6,6,.9))}
 #journey .jcard .yy{font-size:clamp(56px,8vw,96px)}
+/* the orange travels from 2022 to Stayora */
+.jp3{stroke:#ff9a5c;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 8px #ff8a3d);opacity:.95}
+.jorb,.jghost{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:3;will-change:transform}
+.jorb{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle at 40% 30%,#ffe0c4,#ff9a5c 45%,#d4561c 75%,#7a2c06);box-shadow:0 0 0 6px rgba(255,154,92,.14),0 0 50px 10px rgba(255,138,69,.6),0 0 120px 30px rgba(255,110,40,.25);opacity:0;transition:opacity .35s}
+.jorb.go{opacity:1}
+.jghost{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle,rgba(255,180,120,.75),rgba(255,120,50,.28) 50%,transparent 72%);opacity:0;filter:blur(3px)}
+.jnode.pass{border-color:#ffb27a;color:#fff;box-shadow:0 0 0 4px rgba(255,154,92,.18),0 0 34px rgba(255,138,69,.55),0 18px 40px rgba(0,0,0,.9);transition:box-shadow 1.2s,border-color 1.2s,color 1.2s}
+.jnode.land{animation:jland .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes jland{0%{transform:scale(.8)}55%{transform:scale(1.28)}100%{transform:scale(1.12)}}
+.jwave{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid #ffb27a;pointer-events:none;z-index:2;animation:jwave 1.3s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes jwave{from{transform:scale(1);opacity:.9}to{transform:scale(4.2);opacity:0;border-width:1px}}
+.jtrack.flying .jnode.on{background:radial-gradient(circle at 50% 30%,#141210,#030303 75%);color:#d8d2ca;border-color:#3a3530;box-shadow:0 18px 40px rgba(0,0,0,.9);transform:none}
+.jtrack.flying .jnode.on::before{opacity:0}
+@media(max-width:700px){.jorb,.jghost,.jwave{width:44px;height:44px;margin:-22px 0 0 -22px}}
 @media(max-width:700px){.jtrack{height:280px}.jnode{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:8.5px;letter-spacing:0}.jlab{width:62px;margin-left:-31px;font-size:8px;letter-spacing:.04em;line-height:1.35}.jlab:nth-of-type(even){bottom:34px}#journey .jcard{padding:22px 18px}}
 </style>
 <section id="journey">
   <div class="glow"></div>
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">// 03 Journey</div><h2 class="big">My Journey</h2></div><p>Education &amp; milestones</p></div>
-    <div class="jtrack" id="jtrack"><svg class="jsvg" aria-hidden="true"><path class="jp0"/><path class="jp1"/><path class="jp2"/></svg></div>
+    <div class="jtrack" id="jtrack"><svg class="jsvg" aria-hidden="true"><path class="jp0"/><path class="jp1"/><path class="jp2"/><path class="jp3"/></svg></div>
   </div>
 </section>
 
@@ -2570,17 +2584,24 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
 
 /* journey */
 (function(){
-  const tr = $('#jtrack'), card = $('#jcard') || document.createElement('div'), [p0, p1, p2] = $$('path', tr); let cur = 0, len = 0;
+  const tr = $('#jtrack'), card = $('#jcard') || document.createElement('div'), [p0, p1, p2, p3] = $$('path', tr); let cur = 0, len = 0;
   const SHORT = ["2022", "2024", "2024", "2025", "<small>JAN</small>2026", "<small>DEC</small>2026", "2028"];
   const nodes = JOURNEY.map((j, i) => { const b = document.createElement('button'); b.className = 'jnode'; b.innerHTML = '<span>' + (SHORT[i] || j.y) + '</span>'; b.setAttribute('aria-label', j.t + ', ' + j.m);
     b.style.transitionDelay = (i * .12) + 's'; b.onclick = () => { cur = i; show(); }; tr.appendChild(b); return b; });
   const labs = JOURNEY.map(j => { const l = document.createElement('div'); l.className = 'jlab'; l.textContent = j.t; tr.appendChild(l); return l; });
-  let P = [];
+  let P = [], flown = false;
+  const TARGET = JOURNEY.findIndex(j => /stayora/i.test(j.t));
+  // the wavy road is cubic curves between nodes: points and lengths with plain maths
+  const seg = i => { const [a, b] = P[i], [c, e] = P[i + 1], k = (c - a) * .5; return [[a, b], [a + k, b], [c - k, e], [c, e]]; };
+  const bz = (q, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * q[0][k] + 3 * u * u * t * q[1][k] + 3 * u * t * t * q[2][k] + t * t * t * q[3][k]); };
+  const segLen = i => { const q = seg(i); let l = 0, p = q[0]; for (let k = 1; k <= 24; k++) { const r = bz(q, k / 24); l += Math.hypot(r[0] - p[0], r[1] - p[1]); p = r; } return l; };
+  const upTo = n => { let a = 0, t = 0; for (let i = 0; i < P.length - 1; i++) { const l = segLen(i); t += l; if (i < n) a += l; } return t ? a / t : 0; };
   function layout(){ const W = tr.clientWidth, Hh = tr.clientHeight, m = innerWidth < 700, pad = m ? 26 : 80, top = m ? 50 : 60, low = m ? 150 : 170;
     P = JOURNEY.map((_, i) => [pad + i * (W - 2 * pad) / (JOURNEY.length - 1), i % 2 ? low : top]);
     let d = 'M' + P[0][0] + ' ' + P[0][1];
     for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, e] = P[i], k = (c - a) * .5; d += ` C${a + k} ${b} ${c - k} ${e} ${c} ${e}`; }
-    [p0, p1, p2].forEach(p => p.setAttribute('d', d)); len = p1.getTotalLength();
+    [p0, p1, p2, p3].forEach(p => p.setAttribute('d', d)); len = p1.getTotalLength();
+    p3.style.strokeDasharray = len; p3.style.strokeDashoffset = len * (1 - (flown ? upTo(TARGET) : 0));
     p1.style.strokeDasharray = len; if (!tr.classList.contains('in')) p1.style.strokeDashoffset = len;
     p2.style.strokeDasharray = '40 ' + len;
     nodes.forEach((b, i) => { b.style.left = P[i][0] + 'px'; b.style.top = P[i][1] + 'px'; });
@@ -2595,6 +2616,41 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
     card.innerHTML = `<div class="yy">${j.y}</div><div class="mm">${j.m}</div><h3>${j.t}</h3><div class="s">${j.s}</div><p>${j.d}</p><i class="gl"></i>`;
   }
   show();
+
+  // when the visitor reaches the journey, the orange glides from 2022 to "Stayora Goes Live"
+  if (TARGET > 0) {
+    const orb = document.createElement('i'); orb.className = 'jorb'; tr.appendChild(orb);
+    const ghosts = Array.from({ length: 16 }, () => { const g = document.createElement('i'); g.className = 'jghost'; tr.appendChild(g); return g; });
+    let raf = 0, stop = false;
+    const land = () => { cur = TARGET; tr.classList.remove('flying'); show(); flown = true;
+      const n = nodes[TARGET]; n.classList.remove('land'); void n.offsetWidth; n.classList.add('land');
+      [0, 260].forEach(dl => setTimeout(() => { const w = document.createElement('i'); w.className = 'jwave'; w.style.transform = ''; w.style.left = P[TARGET][0] + 'px'; w.style.top = P[TARGET][1] + 'px'; tr.appendChild(w); setTimeout(() => w.remove(), 1400); }, dl));
+      p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - upTo(TARGET)); };
+    const fly = () => {
+      if (still) { land(); return; }
+      const lens = []; for (let i = 0; i < TARGET; i++) lens.push(segLen(i)); const total = lens.reduce((a, b) => a + b, 0);
+      const D = 1100 + TARGET * 720, t0 = performance.now(), hist = [];
+      tr.classList.add('flying'); orb.classList.add('go'); nodes.forEach(n => n.classList.remove('pass'));
+      const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      (function step(now) {
+        if (stop) return;
+        const k = Math.min(1, (now - t0) / D), dist = ease(k) * total;
+        let i = 0, acc = 0; while (i < TARGET - 1 && acc + lens[i] < dist) { acc += lens[i]; i++; }
+        const [x, y] = bz(seg(i), Math.min(1, (dist - acc) / lens[i]));
+        orb.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (1 + .12 * Math.sin(k * Math.PI)) + ')';
+        hist.unshift([x, y, now]); while (hist.length > 2 && now - hist[hist.length - 1][2] > 520) hist.pop();
+        ghosts.forEach((g, j) => { const want = now - (j + 1) * 28; let h = hist[0]; for (const q of hist) { if (now - q[2] > 520) break; h = q; if (q[2] <= want) break; } const f = 1 - j / ghosts.length;
+          g.style.transform = 'translate(' + h[0] + 'px,' + h[1] + 'px) scale(' + (.35 + .6 * f) + ')'; g.style.opacity = (.85 * f * Math.min(1, k * 8) * (k < 1 ? 1 : 0)).toFixed(3); });
+        for (let n = 1; n < TARGET; n++) if (Math.hypot(P[n][0] - x, P[n][1] - y) < 30) nodes[n].classList.add('pass');
+        p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - upTo(TARGET) * (dist / total));
+        if (k < 1) raf = requestAnimationFrame(step);
+        else { orb.classList.remove('go'); ghosts.forEach(g => g.style.opacity = 0); setTimeout(() => nodes.forEach(n => n.classList.remove('pass')), 1600); land(); }
+      })(t0);
+    };
+    // a click on any year during the flight stops it there
+    nodes.forEach(b => b.addEventListener('click', () => { if (!flown) { stop = true; cancelAnimationFrame(raf); orb.classList.remove('go'); ghosts.forEach(g => g.style.opacity = 0); tr.classList.remove('flying'); flown = true; } }));
+    new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!flown) fly(); }, still ? 0 : 1500); }), { threshold: .45 }).observe(tr);
+  }
 })();
 
 /* certificates book */
