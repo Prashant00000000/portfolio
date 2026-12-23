@@ -818,150 +818,6 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 })();
 </script>
 
-<!-- ============ TIME MACHINE: STAYORA'S BUILD LOG ============ -->
-<style>
-#timeline .tm-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 24px}
-#timeline .tm-lead b{color:var(--text);font-weight:600}
-.tm-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:stretch}
-.tm-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0d0d0f;box-shadow:0 30px 80px rgba(0,0,0,.45);display:flex;flex-direction:column}
-.tm-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);background:#121214}
-.tm-bar i{width:10px;height:10px;border-radius:50%;background:#3a3a3e}
-.tm-bar i:nth-child(1){background:#ff5f57}.tm-bar i:nth-child(2){background:#febc2e}.tm-bar i:nth-child(3){background:#28c840}
-.tm-url{margin-left:10px;flex:1;font-family:var(--mono);font-size:11px;color:#8f8a82;background:#0a0a0b;border:1px solid #232327;border-radius:7px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm-url b{color:var(--a2);font-weight:400}
-.tm-shot{position:relative;aspect-ratio:16/10;background:#0a0a0b;overflow:hidden}
-.tm-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .45s ease,transform .6s ease}
-.tm-shot img.out{opacity:0;transform:scale(1.015)}
-.tm-stamp{position:absolute;left:12px;bottom:12px;z-index:2;font-family:var(--mono);font-size:11px;letter-spacing:.1em;background:rgba(0,0,0,.72);color:#f3efe8;border:1px solid #ffffff22;border-radius:8px;padding:5px 10px}
-.tm-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#131315,#0e0e10);padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.tm-date{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--a);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
-.tm-date span{color:var(--mut)}
-.tm-card h3{font-family:var(--disp);font-weight:900;font-size:clamp(30px,3.4vw,42px);line-height:.95;text-transform:uppercase}
-.tm-card p{color:var(--mut);font-size:15px;line-height:1.6}
-.tm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tm-st{border:1px solid #232327;border-radius:10px;padding:10px 8px;background:#0b0b0c;text-align:center}
-.tm-st b{display:block;font-family:var(--disp);font-weight:900;font-size:26px;line-height:1;color:var(--text)}
-.tm-st b em{font-style:normal;color:var(--a);font-size:13px;margin-left:2px;font-family:var(--mono);font-weight:700}
-.tm-st span{display:block;margin-top:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.tm-commits{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:2px}
-.tm-commits li{font-family:var(--mono);font-size:11.5px;line-height:1.5;color:#cfc9bf;display:flex;gap:9px;min-width:0}
-.tm-commits li a{color:var(--a2);flex:none}
-.tm-commits li a:hover{text-decoration:underline}
-.tm-commits li span{min-width:0}
-.tm-rail{margin-top:26px;display:flex;align-items:center;gap:16px}
-.tm-play{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--a);color:var(--a2);display:grid;place-items:center;font-size:15px;transition:.2s}
-.tm-play:hover{background:var(--a);color:#160a00}
-.tm-track{position:relative;flex:1;padding:18px 0 30px}
-.tm-track input{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:24px;position:relative;z-index:2}
-.tm-track input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a) var(--p,0%),#2a2a2e var(--p,0%))}
-.tm-track input::-moz-range-track{height:4px;border-radius:4px;background:#2a2a2e}
-.tm-track input::-moz-range-progress{height:4px;border-radius:4px;background:var(--a)}
-.tm-track input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff3e6;border:4px solid var(--a);box-shadow:0 0 18px var(--glow)}
-.tm-track input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff3e6;border:4px solid var(--a)}
-.tm-ticks{position:absolute;left:11px;right:11px;top:44px;height:22px;pointer-events:none}
-.tm-ticks button{pointer-events:auto;position:absolute;top:0;transform:translateX(-50%);padding:2px 4px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#6f6a62;white-space:nowrap;transition:color .2s}
-.tm-ticks button::before{content:"";position:absolute;top:-21px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#3a3a3e}
-.tm-ticks button.on{color:var(--a2)}
-.tm-ticks button.on::before,.tm-ticks button.past::before{background:var(--a)}
-.tm-note{margin-top:4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#6b675f}
-@media(max-width:900px){.tm-grid{grid-template-columns:1fr}.tm-ticks button span{display:none}.tm-ticks button::after{content:attr(data-s)}}
-@media(max-width:520px){.tm-stats{grid-template-columns:repeat(2,1fr)}.tm-card{padding:18px}}
-</style>
-<section id="timeline">
-  <div class="glow"></div>
-  <div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">// Build Log</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">Time Machine</h2></div><p>Stayora, from the first push to today. Real commits, real screenshots.</p></div>
-    <p class="tm-lead">Drag the slider to travel through <b>Stayora's git history</b>. Each stop is the app as it really looked that day, with the commits that shaped it.</p>
-    <div class="tm-grid">
-      <div class="tm-frame">
-        <div class="tm-bar"><i></i><i></i><i></i><div class="tm-url">stayora-two.vercel.app<span id="tmPath">/listings</span> &nbsp;·&nbsp; <b id="tmHash">a7743d6</b></div></div>
-        <div class="tm-shot" id="tmShot"><img id="tmImg" alt="Stayora on its first day" src="assets/tm/1.jpg"><span class="tm-stamp" id="tmStamp">DEC 09, 2026</span></div>
-      </div>
-      <div class="tm-card" aria-live="polite">
-        <div class="tm-date"><b id="tmDate">Dec 09</b><span id="tmStep">Stop 1 / 7</span></div>
-        <h3 id="tmTitle">First push</h3>
-        <p id="tmText"></p>
-        <div class="tm-stats">
-          <div class="tm-st"><b id="tmC">1</b><span>Commits</span></div>
-          <div class="tm-st"><b id="tmF">83</b><span>Files</span></div>
-          <div class="tm-st"><b id="tmL">9.3<em>k</em></b><span>Lines</span></div>
-          <div class="tm-st"><b id="tmT">39</b><span>Tests</span></div>
-        </div>
-        <ul class="tm-commits" id="tmCommits"></ul>
-      </div>
-    </div>
-    <div class="tm-rail">
-      <button class="tm-play" id="tmPlay" type="button" aria-label="Play the timeline">&#9654;</button>
-      <div class="tm-track">
-        <input type="range" id="tmRange" min="0" max="6" step="1" value="0" aria-label="Point in Stayora's history">
-        <div class="tm-ticks" id="tmTicks"></div>
-      </div>
-    </div>
-    <p class="tm-note">Stats are counted from the repository at each commit: files and lines exclude images and the lock file; tests are the test cases written in the repo.</p>
-  </div>
-</section>
-<script>
-(() => {
-  const R = 'https://github.com/Prashant00000000/Stayora/commit/';
-  const STOPS = [
-    {h:'a7743d6', u:'/listings', d:'Dec 09', D:'DEC 09, 2026', t:'First push', x:'The core app goes up: listings with search, sign-up and login, wishlists, host and admin pages, and the booking engine with its first tests.', c:1, f:83, l:9330, n:39,
-      k:[['a7743d6','Initial commit: Stayora']]},
-    {h:'c071b04', u:'/listings?view=map', d:'Dec 10', D:'DEC 10, 2026', t:'Live on Vercel', x:'Deployed to Vercel, payment-confirmation races fixed, then a big feature drop: chat, coupons, invoices, map view, dark mode, Hindi, PWA and 2FA.', c:15, f:113, l:13186, n:105,
-      k:[['ed49110','Add Vercel adapter and fix read-only upload folder'],['ee9a60b','Fix payment-confirmation races that could lose bookings or refunds'],['c071b04','Add chat, reminders, coupons, invoices, map, dark mode, Hindi, PWA, 2FA']]},
-    {h:'beef682', u:'/login', d:'Dec 11', D:'DEC 11, 2026', t:'Race tests & security', x:'Concurrency tests prove one winner per night. Passwords move to Argon2id, Google and GitHub sign-in arrive, then passkeys, recovery codes and a hardened login.', c:39, f:149, l:17594, n:168,
-      k:[['64b57d0','Add reserve race tests: one winner per night under concurrent bookings'],['29596ce','Hash passwords with Argon2id, add password rules and Google/GitHub sign-in'],['4032dab','Add passkeys and recovery codes as ways back in']]},
-    {h:'cac2435', u:'/listings/(a stay)', d:'Dec 12', D:'DEC 12, 2026', t:'Payments that add up', x:'Razorpay test-mode payments completed end to end: history, webhooks and duplicate handling. Then reconciliation, monitoring, admin roles and backups for production.', c:65, f:193, l:24125, n:242,
-      k:[['264bc8e','Complete Razorpay test-mode payments: history, admin view, webhooks, duplicates'],['bacf026','New listings wait for admin approval'],['dfa4331','Production reliability: reconciliation, monitoring, admin roles, backups, CI']]},
-    {h:'1f55883', u:'/', d:'Dec 14', D:'DEC 14, 2026', t:'Fast & redesigned', x:'Browser tests with Playwright, a startup that runs once per deployment, long caching, then a full redesign with a real dark theme and one icon system.', c:79, f:221, l:26582, n:277,
-      k:[['1dca7e1','Browser tests, full type check, production smoke load test'],['06b9690','Speed: startup once per deployment, own-origin CSS, long caching'],['b342805','Premium UI redesign: header, categories, search, cards, footer']]},
-    {h:'d7fcceb', u:'/listings', d:'Dec 21', D:'DEC 21, 2026', t:'A world of stays', x:'Colourful categories and filters, more than a hundred sample stays with full photo galleries, from Rajasthan palaces to northern-lights cabins, all bookable with the test checkout.', c:99, f:222, l:28240, n:279,
-      k:[['72762dc','Colourful category chips and filters, plus 50 new sample listings'],['9068add','Make the new sample listings bookable with the test checkout'],['f531c43','Full photo galleries for every sample listing, plus palaces']]},
-    {h:'fe43b52', u:'/listings/(a stay)', d:'Dec 22', D:'DEC 22, 2026', t:'Today', x:'Polish: listing photos become a slider, one photo at a time with arrows and swipe. The site you can open right now.', c:103, f:222, l:28258, n:279,
-      k:[['72bf86e','Listing photos: one photo at a time with slide arrows and swipe'],['ad496fd','Remove the demo note from the listing page booking box']]}
-  ];
-  const $i = id => document.getElementById(id);
-  const range = $i('tmRange'), img = $i('tmImg'), ticks = $i('tmTicks'), play = $i('tmPlay');
-  if (!range) return;
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  STOPS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.s = String(i + 1); b.innerHTML = '<span>' + s.d + '</span>'; b.setAttribute('aria-label', 'Go to ' + s.d + ': ' + s.t); b.style.left = (i / (STOPS.length - 1) * 100) + '%'; b.onclick = () => { stop(); show(i); }; ticks.appendChild(b); });
-  // preload all screenshots so dragging feels instant
-  STOPS.forEach((s, i) => { const im = new Image(); im.src = 'assets/tm/' + (i + 1) + '.jpg'; });
-  const cur = {c:1, f:83, l:9330, n:39};
-  const fmtL = v => v >= 1000 ? (v / 1000).toFixed(1) + '<em>k</em>' : String(v);
-  function count(to) {
-    const from = Object.assign({}, cur), t0 = performance.now(), dur = RM ? 1 : 650;
-    (function f(now) { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      ['c', 'f', 'l', 'n'].forEach(key => { cur[key] = Math.round(from[key] + (to[key] - from[key]) * e); });
-      $i('tmC').textContent = cur.c; $i('tmF').textContent = cur.f; $i('tmL').innerHTML = fmtL(cur.l); $i('tmT').textContent = cur.n;
-      if (k < 1) requestAnimationFrame(f); })(t0);
-  }
-  let at = -1;
-  function show(i) {
-    i = Math.max(0, Math.min(STOPS.length - 1, i)); if (i === at) return; at = i; const s = STOPS[i];
-    range.value = i; range.style.setProperty('--p', (i / (STOPS.length - 1) * 100) + '%');
-    [...ticks.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('past', j < i); });
-    img.classList.add('out');
-    setTimeout(() => { img.src = 'assets/tm/' + (i + 1) + '.jpg'; img.alt = 'Stayora ' + s.u + ' on ' + s.D.toLowerCase(); img.classList.remove('out'); }, RM ? 0 : 180);
-    $i('tmHash').textContent = s.h; $i('tmPath').textContent = s.u; $i('tmStamp').textContent = s.D; $i('tmDate').textContent = s.d;
-    $i('tmStep').textContent = 'Stop ' + (i + 1) + ' / ' + STOPS.length; $i('tmTitle').textContent = s.t; $i('tmText').textContent = s.x;
-    const ul = $i('tmCommits'); ul.innerHTML = '';
-    s.k.forEach(([h, m]) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = R + h; a.target = '_blank'; a.rel = 'noopener'; a.textContent = h;
-      const sp = document.createElement('span'); sp.textContent = m; li.append(a, sp); ul.appendChild(li); });
-    count(s);
-  }
-  range.addEventListener('input', () => { stop(); show(+range.value); });
-  let timer = null;
-  function stop() { if (timer) { clearInterval(timer); timer = null; play.innerHTML = '&#9654;'; play.setAttribute('aria-label', 'Play the timeline'); } }
-  play.addEventListener('click', () => {
-    if (timer) return stop();
-    if (at >= STOPS.length - 1) show(0);
-    play.innerHTML = '&#10074;&#10074;'; play.setAttribute('aria-label', 'Pause the timeline');
-    timer = setInterval(() => { if (at >= STOPS.length - 1) return stop(); show(at + 1); }, 2600);
-  });
-  show(0);
-})();
-</script>
-
 <!-- ============ FIX MY SERVER: INCIDENT PUZZLE ============ -->
 <style>
 #puzzle .fx-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 24px}
@@ -2098,10 +1954,10 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 })();
 
 /* dots + nav highlight */
-const SECS = ['hero','work','work2','lab','timeline','puzzle','skills','journey','recognition','certs','api','contact','closing'];
+const SECS = ['hero','work','work2','lab','puzzle','skills','journey','recognition','certs','api','contact','closing'];
 const dots = $('#dots');
 SECS.forEach(id => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Go to ' + id + ' section'); b.onclick = () => goTo(id); dots.appendChild(b); });
-const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', timeline:'#lab', puzzle:'#lab', api:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
+const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', puzzle:'#lab', api:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
 function spyUpdate(){
   const mid = window.innerHeight * 0.45; let cur = SECS[0];
   SECS.forEach(id => { const r = document.getElementById(id).getBoundingClientRect(); if (r.top <= mid) cur = id; });
