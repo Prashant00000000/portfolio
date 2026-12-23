@@ -1089,6 +1089,326 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 })();
 </script>
 
+<!-- ============ RIDE A REQUEST: SCROLL THROUGH ONE BOOKING ============ -->
+<style>
+#trip{display:block;min-height:0;padding-bottom:0}
+#trip .trip-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 0}
+#trip .trip-lead b{color:var(--text);font-weight:600}
+.trip-run{position:relative;z-index:2;margin:0 -48px}
+.trip-stick>div{min-width:0}
+.trip-stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:40px;align-items:center;max-width:1276px;margin:0 auto;padding:84px 48px 40px;overflow:hidden}
+.trip-map{position:relative;height:min(78vh,700px)}
+.trip-map svg{width:100%;height:100%;overflow:visible}
+.trip-map .rail{fill:none;stroke:#2a2724;stroke-width:2;stroke-dasharray:4 7}
+.trip-map .done{fill:none;stroke:url(#tripGrad);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,154,92,.55))}
+.trip-map .st circle{fill:#0f0f11;stroke:#3a3631;stroke-width:1.5;transition:fill .3s,stroke .3s}
+.trip-map .st text{font:600 15px var(--mono);letter-spacing:.08em;text-transform:uppercase;fill:#6d6860;transition:fill .3s}
+.trip-map .st.past circle{fill:#3a2414;stroke:var(--a)}
+.trip-map .st.past text{fill:#b9a48f}
+.trip-map .st.now circle{fill:var(--a);stroke:#ffd2ad}
+.trip-map .st.now text{fill:var(--text)}
+.trip-map .pk{fill:#fff3e6;filter:drop-shadow(0 0 6px #ffb066) drop-shadow(0 0 16px #ff8a3d)}
+.trip-map .pk-ring{fill:none;stroke:#ffb066;stroke-width:1.5;opacity:.7;transform-box:fill-box;transform-origin:center;animation:tripring 1.6s ease-out infinite}
+@keyframes tripring{from{transform:scale(.6);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.trip-card{position:relative;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#131215,#0c0c0e);padding:28px 30px;box-shadow:0 30px 80px rgba(0,0,0,.45);min-height:360px}
+.trip-card::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(140deg,rgba(255,154,92,.55),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.tc-top{display:flex;align-items:baseline;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.tc-n{font-family:var(--disp);font-weight:900;font-size:46px;line-height:1;letter-spacing:0;color:var(--a)}
+.tc-where{margin-left:auto;border:1px solid #33302c;border-radius:99px;padding:4px 10px;color:#d6c4b0}
+.tc-t{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(30px,3.4vw,46px);line-height:.95;margin:14px 0 12px;letter-spacing:.01em}
+.tc-p{color:#bdb7ad;font-size:15.5px;line-height:1.65;max-width:640px}
+.tc-p b{color:var(--text);font-weight:600}
+.tc-code{margin-top:18px;border:1px solid #232227;border-radius:12px;background:#08080a;padding:14px 16px 14px;font:12px/1.7 var(--mono);color:#c9c3b9;overflow:auto;white-space:pre;max-height:230px;max-width:100%}
+.tc-file{display:block;margin:-4px 0 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6d6860}
+.tc-code .k{color:#ff9a5c}.tc-code .s{color:#9fe0b4}.tc-code .c{color:#6d6860;font-style:italic}.tc-code .n{color:#ffcf8a}
+.tc-body{transition:opacity .28s,transform .28s}
+.tc-body.out{opacity:0;transform:translateY(10px)}
+.tc-end{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tc-end span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;border:1px solid #2f5a3f;color:#9fe0b4;border-radius:99px;padding:5px 11px;background:rgba(126,226,168,.06)}
+.trip-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#6d6860;transition:opacity .4s}
+.trip-skip{position:absolute;right:48px;bottom:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a847b;background:none;border:0;cursor:pointer}
+.trip-skip:hover{color:var(--a2)}
+.trip-mbar{display:none}
+@media(max-width:900px){
+  .trip-run{margin:0 -20px}
+  .trip-stick{grid-template-columns:1fr;padding:74px 20px 24px;gap:14px;align-content:center}
+  .trip-map{display:none}
+  .trip-mbar{display:flex;gap:4px}
+  .trip-mbar i{flex:1;height:4px;border-radius:9px;background:#2a2724;transition:background .3s,box-shadow .3s}
+  .trip-mbar i.past{background:#7a4a2a}.trip-mbar i.now{background:var(--a);box-shadow:0 0 10px var(--a)}
+  .trip-card{padding:20px 18px;min-height:0}
+  .tc-n{font-size:36px}.tc-p{font-size:14.5px}.tc-code{font-size:10.5px;max-height:190px}
+  .trip-skip{right:20px}
+}
+@media(prefers-reduced-motion:reduce){.tc-body{transition:none}.trip-map .pk-ring{animation:none}}
+</style>
+<section id="trip">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// Ride a Request</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">One Click, 11 Stops</h2></div><p>Scroll down. You are a booking request travelling through Stayora.</p></div>
+    <p class="trip-lead">When a guest presses <b>Reserve</b>, the request passes through 11 stops before the nights are theirs. Every code block below is copied from the <b>real Stayora code</b>, so you can see exactly what guards each step.</p>
+  </div>
+  <div class="trip-run" id="tripRun">
+    <div class="trip-stick">
+      <div class="trip-map" aria-hidden="true"><svg id="tripSvg" viewBox="0 0 400 1000" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div>
+        <div class="trip-mbar" id="tripMbar" aria-hidden="true"></div>
+        <div class="trip-card" aria-live="polite">
+          <div class="tc-body" id="tripBody"></div>
+        </div>
+      </div>
+      <div class="trip-hint" id="tripHint">&darr; keep scrolling</div>
+      <button class="trip-skip" id="tripSkip" type="button">Skip the ride &rarr;</button>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const run = document.getElementById('tripRun'); if (!run) return;
+  const STOPS = [
+    { w: 'Your browser', t: 'You press Reserve', p: 'Your dates leave as a <b>POST</b> request. The browser adds where it came from (<b>Origin</b>, <b>Sec-Fetch-Site</b>) and your login cookie. Those headers matter at stop 4.',
+      f: 'what goes out', c: 'POST /listings/:id/book\nOrigin: https://stayora-two.vercel.app\nSec-Fetch-Site: same-origin\nCookie: sid=… (HttpOnly, SameSite=Lax)\n\ncheckIn=…&checkOut=…&guests=2' },
+    { w: 'Vercel edge', t: 'Into the cloud', p: 'The nearest <b>Vercel edge</b> ends the HTTPS connection and sends the request to the app, which runs as a serverless function in <b>Mumbai (bom1)</b>, close to Indian guests.',
+      f: 'vercel.json', c: '"regions": ["bom1"],\n"rewrites": [\n  { "source": "/(.*)", "destination": "/api" }\n]' },
+    { w: 'Helmet', t: 'Security headers', p: '<b>Helmet</b> adds a strict Content Security Policy and other headers to every response, so injected scripts and click-jacking frames are blocked by the browser itself.',
+      f: 'utils/csp.js', c: 'app.use(helmet({\n  contentSecurityPolicy: { useDefaults: false, directives: cspDirectives(CSP_MODE === "enforce") },\n  crossOriginEmbedderPolicy: false,\n  referrerPolicy: { policy: "strict-origin-when-cross-origin" }\n}));' },
+    { w: 'CSRF guard', t: 'The CSRF wall', p: 'A POST that comes from <b>another website</b> is stopped here. The browser\'s own <b>Sec-Fetch-Site</b> header and the Origin must match Stayora, or the request gets a 403.',
+      f: 'app.js', c: 'const fetchSite = req.get("sec-fetch-site");\nif (fetchSite === "cross-site" || fetchSite === "same-site") {\n  return next(new Expresserror("Cross-site request blocked", 403));\n}\nif (new URL(source).host !== ourHost) throw new Error("cross-site");' },
+    { w: 'Session', t: 'Who are you?', p: 'The <b>session cookie</b> is read. It can\'t be read by JavaScript, isn\'t sent on cross-site POSTs, only travels over HTTPS, and lasts 14 days. Sessions live in MongoDB, so every server instance knows you.',
+      f: 'app.js', c: 'cookie: {\n  httpOnly: true,     // JS cookie nahi padh sakti\n  sameSite: "lax",    // cross-site POST par cookie nahi jati\n  secure: isProd,     // sirf HTTPS\n  maxAge: 1000 * 60 * 60 * 24 * 14\n}' },
+    { w: 'Router', t: 'Three guards', p: 'Before any booking code runs, the route checks that you are <b>logged in</b>, that your <b>email is verified</b>, and that you are not <b>sending too many</b> booking requests.',
+      f: 'routes/bookings.js', c: 'router.post("/listings/:id/book",\n  isLoggedIn, requireVerified, bookLimiter,\n  wrapAsync(async (req, res) => { … }));' },
+    { w: 'Rate limiter', t: 'Slow down, bots', p: 'Each limiter counts requests per IP in a <b>shared MongoDB store</b>, so the limit holds even when Vercel runs many copies of the app at once. Too many requests and you get a 429.',
+      f: 'app.js', c: 'rateLimit({\n  windowMs, max,\n  standardHeaders: true,\n  ...(SHARED_LIMITS ? { store: new MongoRateLimitStore(`rl${++limiterNo}-${max}-${windowMs}`) } : {}),\n  handler: (req, res, next) => next(new Expresserror("Too many requests…", 429))\n})' },
+    { w: 'MongoDB', t: 'Lock the nights', p: 'Every night of the stay becomes <b>its own document</b>. A <b>unique index</b> on (listing, night) means two guests can never hold the same night, even if they click at the same millisecond. The hold <b>expires in 15 minutes</b> if nobody pays.',
+      f: 'Models/bookingNight.js + services/bookingService.js', c: 'bookingNightSchema.index({ listing: 1, night: 1 }, { unique: true });\nbookingNightSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });\n\nawait BookingNight.insertMany(docs, { ordered: true });\n// duplicate key → { conflict: true }, nights already taken' },
+    { w: 'Razorpay', t: 'Pay, and prove it', p: 'You pay on Razorpay. When the browser reports success, the server <b>does not trust it</b>: it recomputes an <b>HMAC-SHA256</b> signature with a secret only the server knows and compares it in constant time.',
+      f: 'services/payments.js', c: 'const expected = crypto\n  .createHmac("sha256", KEY_SECRET)\n  .update(`${orderId}|${paymentId}`)\n  .digest("hex");\nreturn safeEqual(expected, String(signature));' },
+    { w: 'Webhook', t: 'Exactly once', p: 'Razorpay also tells the server directly, and may <b>send the same event twice</b>. Each event id is saved under a unique index, so a repeat is answered at once and <b>changes nothing</b>. Nobody is charged or booked twice.',
+      f: 'routes/bookings.js', c: 'rec = await WebhookEvent.create({ eventId, … });\n// same eventId again → duplicate key (11000)\nif (rec && rec.status === "processed")\n  return res.json({ ok: true, duplicate: true });' },
+    { w: 'Back to you', t: 'The nights are yours', p: 'The hold becomes permanent, the booking is confirmed, and the response travels all the way back to your screen. Every stop on the way had one job: <b>make this booking impossible to get wrong</b>.', end: ['CSP headers', 'CSRF blocked', 'HttpOnly session', 'Verified email', 'Rate limited', 'Unique night index', '15-min hold', 'HMAC verified', 'Idempotent webhook'] }
+  ];
+  const N = STOPS.length, svg = document.getElementById('tripSvg'), body = document.getElementById('tripBody');
+  const mbar = document.getElementById('tripMbar'), hint = document.getElementById('tripHint');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  function hl(code) {
+    const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|`[^`]*`|'(?:[^'\\\n]|\\.)*')|\b(const|let|await|async|return|if|new|throw|true|false)\b|\b(\d+)\b/g;
+    let out = '', i = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(i, m.index));
+      const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n';
+      out += '<span class="' + cls + '">' + esc(m[0]) + '</span>'; i = re.lastIndex;
+    }
+    return out + esc(code.slice(i));
+  }
+  // winding road through the stops
+  const NS = 'http://www.w3.org/2000/svg', pts = [];
+  for (let i = 0; i < N; i++) pts.push([i % 2 ? 300 : 100, 40 + i * (920 / (N - 1))]);
+  let d = 'M' + pts[0][0] + ' ' + pts[0][1];
+  for (let i = 1; i < N; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
+  svg.innerHTML = '<defs><linearGradient id="tripGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbf85"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient></defs>' +
+    '<path class="rail" d="' + d + '"/><path class="done" id="tripDone" d="' + d + '"/>' +
+    pts.map((p, i) => '<g class="st" data-i="' + i + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="11"/><text x="' + (i % 2 ? p[0] - 22 : p[0] + 22) + '" y="' + (p[1] + 5) + '" text-anchor="' + (i % 2 ? 'end' : 'start') + '">' + String(i + 1).padStart(2, '0') + ' ' + esc(STOPS[i].w) + '</text></g>').join('') +
+    '<circle class="pk-ring" id="tripRing" r="10"/><circle class="pk" id="tripPk" r="6"/>';
+  const done = document.getElementById('tripDone'), pk = document.getElementById('tripPk'), ring = document.getElementById('tripRing');
+  const L = done.getTotalLength(); done.style.strokeDasharray = L; done.style.strokeDashoffset = L;
+  const sts = [...svg.querySelectorAll('.st')];
+  mbar.innerHTML = STOPS.map(() => '<i></i>').join(''); const bars = [...mbar.children];
+  // where each stop sits along the road (0..1), measured on the real path
+  const at = pts.map(([x, y]) => { let best = 0, bd = 1e9; for (let s = 0; s <= 400; s++) { const q = done.getPointAtLength(L * s / 400), dd = (q.x - x) ** 2 + (q.y - y) ** 2; if (dd < bd) { bd = dd; best = s / 400; } } return best; });
+  run.style.height = (N * 62 + 100) + 'vh';
+  function render(i) {
+    const s = STOPS[i];
+    body.innerHTML = '<div class="tc-top"><span class="tc-n">' + String(i + 1).padStart(2, '0') + '</span><span>/ ' + N + '</span><span class="tc-where">' + esc(s.w) + '</span></div>' +
+      '<h3 class="tc-t">' + esc(s.t) + '</h3><p class="tc-p">' + s.p + '</p>' +
+      (s.c ? '<pre class="tc-code"><span class="tc-file">' + esc(s.f) + '</span>' + hl(s.c) + '</pre>' : '') +
+      (s.end ? '<div class="tc-end">' + s.end.map(x => '<span>&#10003; ' + esc(x) + '</span>').join('') + '</div>' : '');
+  }
+  let cur = -1, swapT = null;
+  function show(i) {
+    if (i === cur) return; const first = cur < 0; cur = i;
+    sts.forEach((g, j) => { g.classList.toggle('past', j < i); g.classList.toggle('now', j === i); });
+    bars.forEach((b, j) => { b.classList.toggle('past', j < i); b.classList.toggle('now', j === i); });
+    if (first || RM) { render(i); return; }
+    body.classList.add('out'); clearTimeout(swapT);
+    swapT = setTimeout(() => { render(cur); body.classList.remove('out'); }, 230);
+  }
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const r = run.getBoundingClientRect(), span = r.height - innerHeight;
+    const p = Math.max(0, Math.min(1, -r.top / span));
+    const i = Math.min(N - 1, Math.floor(p * N));
+    // packet moves smoothly, but rests on each stop for a moment
+    const local = p * N - i, ease = local < .6 ? 0 : (local - .6) / .4;
+    const a = i < N - 1 ? at[i] + (at[i + 1] - at[i]) * (RM ? 0 : ease * ease * (3 - 2 * ease)) : at[N - 1];
+    const q = done.getPointAtLength(L * a);
+    pk.setAttribute('cx', q.x); pk.setAttribute('cy', q.y); ring.setAttribute('cx', q.x); ring.setAttribute('cy', q.y);
+    done.style.strokeDashoffset = L * (1 - a);
+    hint.style.opacity = p > .04 ? 0 : 1;
+    show(i);
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update); update();
+  document.getElementById('tripSkip').onclick = () => { const nx = document.getElementById('dna') || document.getElementById('skills'); if (nx) nx.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); };
+})();
+</script>
+
+<!-- ============ CODE DNA: EVERY STAYORA COMMIT AS A HELIX ============ -->
+<style>
+#dna .dna-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 22px}
+#dna .dna-lead b{color:var(--text);font-weight:600}
+.dna-box{position:relative;border:1px solid var(--line);border-radius:20px;background:radial-gradient(900px 300px at 50% 50%,rgba(255,154,92,.06),transparent 70%),linear-gradient(180deg,#111113,#0b0b0d);overflow:hidden}
+.dna-cv{display:block;width:100%;height:440px;cursor:grab;touch-action:pan-y}
+.dna-cv:active{cursor:grabbing}
+.dna-tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;max-width:300px;border:1px solid #3a2a1c;border-radius:12px;background:rgba(13,12,11,.96);padding:10px 12px;box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+.dna-tip.on{opacity:1;transform:none}
+.dna-tip b{display:block;color:var(--text);font-size:13.5px;line-height:1.4;font-weight:600;margin-bottom:6px}
+.dna-tip span{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--mut)}
+.dna-tip i{font-style:normal;display:inline-block;border-radius:99px;padding:1px 8px;margin-right:6px;color:#120800;font-weight:700}
+.dna-tip .ad{color:#7ee2a8}.dna-tip .rm{color:#ff8a8a}
+.dna-legend{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-top:1px solid var(--line)}
+.dna-legend button{display:inline-flex;align-items:center;gap:8px;border:1px solid #2c2b2e;border-radius:99px;background:#0f0f11;color:#cfc9bf;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;cursor:pointer;transition:border-color .2s,opacity .2s}
+.dna-legend button i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.dna-legend button em{font-style:normal;color:var(--mut)}
+.dna-legend button[aria-pressed="true"]{border-color:var(--c)}
+.dna-legend.filtering button[aria-pressed="false"]{opacity:.45}
+.dna-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.dna-stats div{border:1px solid var(--line);border-radius:14px;background:#0f0f11;padding:14px 16px}
+.dna-stats b{display:block;font-family:var(--disp);font-weight:900;font-size:32px;line-height:1;color:var(--a2);margin-bottom:5px}
+.dna-stats span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.dna-help{position:absolute;right:14px;top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6d6860;pointer-events:none}
+@media(max-width:700px){.dna-cv{height:auto}.dna-stats{grid-template-columns:1fr 1fr}.dna-stats b{font-size:26px}}
+</style>
+<section id="dna">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// Code DNA</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">Stayora's DNA</h2></div><p id="dnaSub">Every glowing point is one real commit</p></div>
+    <p class="dna-lead">This helix is built from <b>every commit</b> in the Stayora repository, in order. Bigger points changed more lines. Colours show what the change was about. <b>Hover or tap</b> a point to read it, <b>drag</b> to spin it.</p>
+    <div class="dna-box">
+      <canvas class="dna-cv" id="dnaCv" role="img" aria-label="A rotating double helix built from Stayora's commits"></canvas>
+      <div class="dna-help" id="dnaHelp">drag sideways to spin</div>
+      <div class="dna-tip" id="dnaTip"></div>
+      <div class="dna-legend" id="dnaLegend"></div>
+    </div>
+    <div class="dna-stats" id="dnaStats"></div>
+  </div>
+</section>
+<script>
+(() => {
+  const cv = document.getElementById('dnaCv'); if (!cv) return;
+  const g = cv.getContext('2d'), tip = document.getElementById('dnaTip'), legend = document.getElementById('dnaLegend');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CATS = [
+    { k: 'fix', n: 'Fixes', c: '#ff7b7b', re: /\b(fix|fixes|fixed|bug|correct|repair|broken|crash)/i },
+    { k: 'sec', n: 'Security', c: '#7ee2a8', re: /(secur|csrf|csp|passkey|password|2fa|otp|rate.?limit|hmac|auth|login|session|abuse|spam)/i },
+    { k: 'pay', n: 'Payments', c: '#ffd36b', re: /(pay|razorpay|refund|checkout|webhook|invoice|coupon|price|money)/i },
+    { k: 'book', n: 'Bookings', c: '#ff9a5c', re: /(book|night|calendar|hold|reserv|stay|listing|host)/i },
+    { k: 'test', n: 'Tests & ops', c: '#c59bff', re: /(test|e2e|ci\b|deploy|vercel|docker|monitor|cron|backup|log)/i },
+    { k: 'ui', n: 'Design & UI', c: '#7cc4ff', re: /(ui|page|hero|header|footer|design|photo|card|style|theme|colou?r|mobile|layout|slider|menu|chip|search|alert|font|icon|hindi|gallery)/i },
+    { k: 'feat', n: 'Other', c: '#d6d0c6', re: /./ }
+  ];
+  let list = [], W = 0, H = 0, D = 1, vertical = false, rot = 0, vel = RM ? 0 : .004, drag = null, hover = -1, pinned = -1, only = null, born = 0, visible = false, proj = [];
+  const fmt = n => n.toLocaleString('en-IN');
+  function size() {
+    D = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; vertical = W < 700;
+    if (vertical) cv.style.height = Math.max(420, list.length * 9 + 80) + 'px';
+    H = cv.clientHeight; cv.width = W * D; cv.height = H * D; g.setTransform(D, 0, 0, D, 0, 0);
+  }
+  function draw(t) {
+    if (visible) {
+      if (!drag) rot += vel;
+      g.clearRect(0, 0, W, H);
+      const n = list.length; if (!n) { requestAnimationFrame(draw); return; }
+      const along = vertical ? H - 80 : W - 90, R = vertical ? Math.min(W * .3, 120) : Math.min(H * .32, 130);
+      const shown = RM ? n : Math.min(n, (t - born) / 22);
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        if (i > shown) break;
+        const c = list[i], u = n > 1 ? i / (n - 1) : .5, th = i * .38 + rot, pop = Math.min(1, shown - i);
+        const a = Math.sin(th) * R, z = Math.cos(th), b = -a, z2 = -z;
+        const base = vertical ? 40 + u * along : 45 + u * along, mid = vertical ? W / 2 : H / 2;
+        const p1 = vertical ? [mid + a, base] : [base, mid + a], p2 = vertical ? [mid + b, base] : [base, mid + b];
+        pts.push({ i, c, p1, p2, z, z2, pop });
+      }
+      // rungs first, then points from back to front
+      pts.forEach(o => {
+        const dim = only && o.c.cat.k !== only ? .12 : 1;
+        g.strokeStyle = o.c.cat.c; g.globalAlpha = (.12 + .18 * (1 + Math.min(o.z, o.z2)) / 2) * dim * o.pop; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(o.p1[0], o.p1[1]); g.lineTo(o.p2[0], o.p2[1]); g.stroke();
+      });
+      const dots = [];
+      pts.forEach(o => { dots.push({ o, p: o.p1, z: o.z, main: true }); dots.push({ o, p: o.p2, z: o.z2, main: false }); });
+      dots.sort((x, y) => x.z - y.z); proj = [];
+      dots.forEach(d => {
+        const c = d.o.c, depth = (d.z + 1) / 2, dim = only && c.cat.k !== only ? .12 : 1;
+        const r = (d.main ? c.r : 1.6 + c.r * .25) * (.55 + .6 * depth) * d.o.pop;
+        const on = d.o.i === hover || d.o.i === pinned;
+        g.globalAlpha = (.25 + .75 * depth) * dim;
+        if (d.main) { g.shadowColor = c.cat.c; g.shadowBlur = on ? 22 : 10 * depth; }
+        g.fillStyle = d.main ? c.cat.c : '#4a4540';
+        g.beginPath(); g.arc(d.p[0], d.p[1], on ? r + 3 : r, 0, 6.283); g.fill(); g.shadowBlur = 0;
+        if (on && d.main) { g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(d.p[0], d.p[1], r + 6, 0, 6.283); g.stroke(); }
+        if (d.main) proj.push({ i: d.o.i, x: d.p[0], y: d.p[1], r: Math.max(r, 6), z: d.z });
+      });
+      g.globalAlpha = 1;
+      if (pinned >= 0 || hover >= 0) placeTip(pinned >= 0 ? pinned : hover);
+    }
+    requestAnimationFrame(draw);
+  }
+  function pick(x, y) {
+    let best = -1, bd = 1e9;
+    proj.forEach(p => { const d = (p.x - x) ** 2 + (p.y - y) ** 2 - p.z * 4; if (d < (p.r + 8) ** 2 && d < bd) { bd = d; best = p.i; } });
+    return best;
+  }
+  const escH = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function placeTip(i) {
+    const p = proj.find(q => q.i === i); if (!p) { tip.classList.remove('on'); return; }
+    const c = list[i];
+    if (tip.dataset.i != i) {
+      tip.dataset.i = i;
+      tip.innerHTML = '<b>' + escH(c.m) + '</b><span><i style="background:' + c.cat.c + '">' + c.cat.n + '</i>#' + (i + 1) + ' of ' + list.length + ' &middot; <em class="ad">+' + fmt(c.a) + '</em> <em class="rm">&minus;' + fmt(c.d) + '</em> &middot; ' + c.f + (c.f === 1 ? ' file' : ' files') + '</span>';
+    }
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = p.x + 14, y = p.y - th - 12;
+    if (x + tw > W - 8) x = p.x - tw - 14; if (x < 8) x = 8; if (y < 8) y = p.y + 16;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, r: rot, moved: false }; if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (drag) { const dd = e.clientX - drag.x; if (Math.abs(dd) > 6) drag.moved = true; if (drag.moved) { rot = drag.r + dd * .012; vel = 0; } }
+    if (e.pointerType === 'mouse') { const [x, y] = pos(e); hover = pick(x, y); if (hover < 0 && pinned < 0) { tip.classList.remove('on'); tip.dataset.i = ''; } cv.style.cursor = hover >= 0 ? 'pointer' : ''; }
+  });
+  cv.addEventListener('pointerup', e => {
+    const wasDrag = drag && drag.moved; drag = null;
+    if (wasDrag) { setTimeout(() => { if (!drag && !RM) vel = .004; }, 1600); return; }
+    const [x, y] = pos(e), i = pick(x, y); pinned = i === pinned ? -1 : i;
+    if (pinned < 0 && hover < 0) { tip.classList.remove('on'); tip.dataset.i = ''; }
+  });
+  cv.addEventListener('pointerleave', () => { hover = -1; if (pinned < 0) { tip.classList.remove('on'); tip.dataset.i = ''; } });
+  function setup(data) {
+    list = data.commits.map(c => { const cat = CATS.find(k => k.re.test(c.m)); const lines = c.a + c.d; return { ...c, cat, r: Math.max(2.6, Math.min(11, 2 + Math.log10(lines + 1) * 2.6)) }; });
+    const counts = {}; list.forEach(c => counts[c.cat.k] = (counts[c.cat.k] || 0) + 1);
+    legend.innerHTML = CATS.filter(k => counts[k.k]).map(k => '<button type="button" aria-pressed="false" data-k="' + k.k + '" style="--c:' + k.c + '"><i></i>' + k.n + ' <em>' + counts[k.k] + '</em></button>').join('');
+    legend.onclick = e => { const b = e.target.closest('button'); if (!b) return; only = only === b.dataset.k ? null : b.dataset.k;
+      [...legend.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.k === only)); legend.classList.toggle('filtering', !!only); };
+    const add = list.reduce((s, c) => s + c.a, 0), del = list.reduce((s, c) => s + c.d, 0);
+    const big = list.slice(1).reduce((m, c) => c.a + c.d > m.a + m.d ? c : m, list[1] || list[0]);
+    document.getElementById('dnaStats').innerHTML =
+      '<div><b>' + list.length + '</b><span>commits</span></div><div><b>+' + fmt(add) + '</b><span>lines added</span></div><div><b>&minus;' + fmt(del) + '</b><span>lines removed</span></div>' +
+      '<div><b>' + (counts.fix || 0) + '</b><span>fix commits</span></div>';
+    document.getElementById('dnaSub').textContent = list.length + ' commits, one helix';
+    size();
+  }
+  addEventListener('resize', size);
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !visible && !born) born = performance.now(); visible = e.isIntersecting; }), { threshold: .15 }).observe(cv);
+  fetch('/data/commits.json').then(r => r.json()).then(d => { setup(d); requestAnimationFrame(draw); })
+    .catch(() => { document.getElementById('dnaHelp').textContent = 'commit data could not load'; });
+})();
+</script>
+
 <!-- ============ SKILLS ============ -->
 <style>
 .flow{display:flex;align-items:stretch;gap:0;margin-bottom:26px;border:1px solid var(--line);border-radius:16px;background:#0f0f11;overflow:hidden}
@@ -1370,6 +1690,136 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btn) btn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('apimode')));
   try { if (sessionStorage.getItem('apimode')) setMode(true); } catch (e) {}
 });
+</script>
+
+<!-- ============ X-RAY: THIS VISIT, MEASURED IN THE VISITOR'S OWN BROWSER ============ -->
+<style>
+#xray .xr-lead{color:var(--mut);font-size:16px;line-height:1.65;max-width:760px;margin:-10px 0 22px}
+#xray .xr-lead b{color:var(--text);font-weight:600}
+.xr{position:relative;border:1px solid #1d3a3a;border-radius:20px;background:radial-gradient(800px 320px at 30% 0%,rgba(90,230,230,.07),transparent 70%),linear-gradient(180deg,#0b1012,#08090b);padding:22px;overflow:hidden;--x:#6ff0e8}
+.xr::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(111,240,232,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+.xr-scan{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(111,240,232,.16),transparent);pointer-events:none;opacity:0}
+.xr.scanning .xr-scan{animation:xrscan 1.4s cubic-bezier(.4,0,.2,1)}
+@keyframes xrscan{0%{top:-30%;opacity:1}100%{top:100%;opacity:.2}}
+.xr-tiles{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.xr-tiles div{border:1px solid #1f3a3b;border-radius:12px;background:rgba(8,16,17,.8);padding:12px 12px 11px;min-width:0}
+.xr-tiles b{display:block;font-family:var(--disp);font-weight:900;font-size:28px;line-height:1;color:var(--x);text-shadow:0 0 14px rgba(111,240,232,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xr-tiles b small{font-size:15px;margin-left:2px}
+.xr-tiles span{display:block;margin-top:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#7c9a99}
+.xr-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.xr-h{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--x);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.xr-h em{font-style:normal;color:#5f7d7c}
+.xr-row{display:grid;grid-template-columns:128px 1fr 64px;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;color:#a9c4c3;margin-bottom:7px}
+.xr-row .xr-lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xr-row .xr-tr{position:relative;height:12px;border-radius:4px;background:rgba(111,240,232,.05)}
+.xr-row .xr-br{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--bc,var(--x));box-shadow:0 0 10px var(--bc,var(--x));transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.xr.shown .xr-row .xr-br{transform:scaleX(1)}
+.xr-row .xr-ms{text-align:right;color:#dff;white-space:nowrap}
+.xr-row.zero .xr-ms{color:#5f7d7c}
+.xr-res .xr-row{grid-template-columns:minmax(0,1fr) 92px 60px}
+.xr-res .xr-row .xr-lb i{font-style:normal;display:inline-block;width:42px;color:var(--bc)}
+.xr-foot{position:relative;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid #1a2f30;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#5f7d7c}
+.xr-foot button{border:1px solid #2a5a5a;background:rgba(111,240,232,.06);color:var(--x);border-radius:9px;padding:9px 14px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.xr-foot button:hover{background:rgba(111,240,232,.14)}
+@media(max-width:1000px){.xr-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.xr-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.xr{padding:14px}.xr-tiles b{font-size:22px}.xr-row{grid-template-columns:96px 1fr 54px;font-size:10px}.xr-res .xr-row{grid-template-columns:minmax(0,1fr) 64px 50px}}
+@media(prefers-reduced-motion:reduce){.xr.scanning .xr-scan{animation:none}.xr-row .xr-br{transition:none}}
+</style>
+<section id="xray">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// Your visit, X-rayed</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">X-Ray This Page</h2></div><p>Real numbers from your own browser, measured on this visit</p></div>
+    <p class="xr-lead">I care about how fast things load, so here is <b>this exact visit</b> taken apart: how long each step took on your connection, which files came down, and which Vercel server answered you. Nothing here is made up; it is read from your browser's <b>Performance API</b>.</p>
+    <div class="xr" id="xr">
+      <div class="xr-scan"></div>
+      <div class="xr-tiles" id="xrTiles"></div>
+      <div class="xr-grid">
+        <div><div class="xr-h">How this page reached you <em id="xrTotal"></em></div><div id="xrPhases"></div></div>
+        <div class="xr-res"><div class="xr-h">Slowest files on your visit <em id="xrResN"></em></div><div id="xrRes"></div></div>
+      </div>
+      <div class="xr-foot"><span id="xrNote">Measured in your browser. Nothing is sent anywhere.</span><button type="button" id="xrAgain">&#8635; Scan again</button></div>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('xr'); if (!box) return;
+  const $x = id => document.getElementById(id);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const REG = { arn1: 'Stockholm', bom1: 'Mumbai', cdg1: 'Paris', cle1: 'Cleveland', cpt1: 'Cape Town', dub1: 'Dublin', dxb1: 'Dubai', fra1: 'Frankfurt', gru1: 'São Paulo', hkg1: 'Hong Kong', hnd1: 'Tokyo', iad1: 'Washington', icn1: 'Seoul', kix1: 'Osaka', lhr1: 'London', pdx1: 'Portland', sfo1: 'San Francisco', sin1: 'Singapore', syd1: 'Sydney', yul1: 'Montréal' };
+  const TYPE = { img: ['IMG', '#ffbf85'], image: ['IMG', '#ffbf85'], css: ['CSS', '#7cc4ff'], link: ['CSS', '#7cc4ff'], script: ['JS', '#ffd36b'], fetch: ['API', '#7ee2a8'], xmlhttprequest: ['API', '#7ee2a8'], font: ['FONT', '#c59bff'], video: ['VIDEO', '#ff9a9a'], other: ['FILE', '#9fb'] };
+  let lcp = 0, edge = null, cache = null, scanned = false;
+  try { new PerformanceObserver(l => { const e = l.getEntries(); if (e.length) lcp = e[e.length - 1].startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
+  const ms = v => v >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms';
+  const kb = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function scan() {
+    const nav = performance.getEntriesByType('navigation')[0];
+    const res = performance.getEntriesByType('resource');
+    const tiles = [];
+    const ready = nav ? (nav.loadEventEnd || nav.domComplete || nav.domContentLoadedEventEnd) : performance.now();
+    const ttfb = nav ? nav.responseStart - nav.requestStart : 0;
+    let bytes = nav ? (nav.transferSize || 0) : 0, cached = 0;
+    res.forEach(r => { bytes += r.transferSize || 0; if (r.transferSize === 0 && r.decodedBodySize > 0) cached++; });
+    const proto = (nav && nav.nextHopProtocol) || '';
+    tiles.push(['Page ready', ready ? ms(ready) : '–']);
+    tiles.push(['Largest paint', lcp ? ms(lcp) : '–']);
+    tiles.push(['Server answered', ttfb > 0 ? ms(ttfb) : '–']);
+    tiles.push(['Files loaded', String(res.length + 1)]);
+    tiles.push(['Downloaded', bytes ? kb(bytes) : (cached ? 'cache' : '–')]);
+    tiles.push(['Served from', edge ? (REG[edge] || edge.toUpperCase()) : (location.hostname.endsWith('vercel.app') ? 'Vercel' : 'your computer')]);
+    $x('xrTiles').innerHTML = tiles.map(t => '<div><b title="' + esc(t[1]) + '">' + esc(t[1]) + '</b><span>' + t[0] + '</span></div>').join('');
+    // the page's own journey, step by step
+    const P = [];
+    if (nav) {
+      const ph = (n, a, b, c) => P.push({ n, s: Math.max(0, a), d: Math.max(0, b - a), c });
+      ph('Redirects', nav.redirectStart, nav.redirectEnd);
+      ph('Find server (DNS)', nav.domainLookupStart, nav.domainLookupEnd, '#ffbf85');
+      ph('Connect', nav.connectStart, nav.secureConnectionStart > 0 ? nav.secureConnectionStart : nav.connectEnd, '#ffd36b');
+      ph('Secure (TLS)', nav.secureConnectionStart > 0 ? nav.secureConnectionStart : nav.connectEnd, nav.connectEnd, '#c59bff');
+      ph('Server thinking', nav.requestStart, nav.responseStart, '#ff9a5c');
+      ph('Download HTML', nav.responseStart, nav.responseEnd, '#7cc4ff');
+      ph('Build the page', nav.responseEnd, nav.domContentLoadedEventEnd, '#7ee2a8');
+      ph('Images & extras', nav.domContentLoadedEventEnd, nav.loadEventEnd || nav.domComplete, '#6ff0e8');
+    }
+    const total = Math.max(1, ...P.map(p => p.s + p.d));
+    $x('xrTotal').textContent = nav ? ms(total) + ' total' : 'not available in this browser';
+    $x('xrPhases').innerHTML = P.filter(p => p.n !== 'Redirects' || p.d > 0).map(p =>
+      '<div class="xr-row' + (p.d < 1 ? ' zero' : '') + '"><span class="xr-lb">' + p.n + '</span><span class="xr-tr"><i class="xr-br" style="left:' + (p.s / total * 100).toFixed(2) + '%;width:' + Math.max(.6, p.d / total * 100).toFixed(2) + '%;--bc:' + (p.c || '#6ff0e8') + '"></i></span><span class="xr-ms">' + (p.d < 1 ? (p.n === 'Find server (DNS)' || p.n === 'Connect' || p.n === 'Secure (TLS)' ? 'reused' : '0 ms') : ms(p.d)) + '</span></div>').join('');
+    // slowest files
+    const top = res.filter(r => !/\/_vercel\/|\/visits|\/presence/.test(r.name)).sort((a, b) => b.duration - a.duration).slice(0, 8);
+    const mx = Math.max(1, ...top.map(r => r.duration));
+    $x('xrResN').textContent = res.length + ' files';
+    $x('xrRes').innerHTML = top.map(r => {
+      let nm; try { const u = new URL(r.name); nm = (u.host === location.host ? '' : u.host.replace(/^www\./, '') + ' ') + (u.pathname.split('/').pop() || '/'); } catch (e) { nm = r.name; }
+      const ext = (r.name.split('?')[0].match(/\.(\w+)$/) || [])[1] || '';
+      const ty = /^(png|jpe?g|webp|gif|svg|avif|ico)$/i.test(ext) ? TYPE.img : /^css$/i.test(ext) ? TYPE.css : /^m?js$/i.test(ext) ? TYPE.script : /^(woff2?|ttf|otf)$/i.test(ext) ? TYPE.font : (TYPE[r.initiatorType] || TYPE.other);
+      const size = r.transferSize ? kb(r.transferSize) : (r.decodedBodySize ? 'cache' : '');
+      return '<div class="xr-row" title="' + esc(r.name) + '"><span class="xr-lb" style="--bc:' + ty[1] + '"><i>' + ty[0] + '</i>' + esc(nm.length > 34 ? nm.slice(0, 32) + '…' : nm) + '</span><span class="xr-tr"><i class="xr-br" style="left:0;width:' + Math.max(2, r.duration / mx * 100).toFixed(1) + '%;--bc:' + ty[1] + '"></i></span><span class="xr-ms">' + ms(r.duration) + '</span></div>';
+    }).join('') || '<div class="xr-row zero"><span class="xr-lb">No file timings in this browser</span></div>';
+    const notes = [];
+    if (proto) notes.push('Protocol: ' + (proto === 'h2' ? 'HTTP/2' : proto === 'h3' ? 'HTTP/3' : proto.toUpperCase()));
+    if (cache) notes.push('Vercel cache: ' + cache);
+    if (cached) notes.push(cached + ' files came from your browser cache');
+    notes.push('Nothing is sent anywhere.');
+    $x('xrNote').textContent = notes.join('  ·  ');
+    box.classList.remove('shown', 'scanning'); void box.offsetWidth;
+    box.classList.add('scanning'); requestAnimationFrame(() => box.classList.add('shown'));
+  }
+  // which Vercel server answered: read from the response headers of this same page
+  function whoAnswered() {
+    if (!location.hostname.endsWith('vercel.app')) return Promise.resolve();
+    return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
+      const id = r.headers.get('x-vercel-id') || ''; edge = (id.split('::')[0] || '').toLowerCase() || null; cache = r.headers.get('x-vercel-cache');
+    }).catch(() => {});
+  }
+  $x('xrAgain').onclick = () => whoAnswered().then(scan);
+  new IntersectionObserver((es, o) => es.forEach(e => {
+    if (!e.isIntersecting || scanned) return; scanned = true; o.disconnect();
+    const go = () => whoAnswered().then(scan);
+    document.readyState === 'complete' ? setTimeout(go, RM ? 0 : 200) : addEventListener('load', () => setTimeout(go, 200), { once: true });
+  }), { threshold: .2 }).observe(box);
+})();
 </script>
 
 <!-- ============ CONTACT ============ -->
@@ -2019,10 +2469,10 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 })();
 
 /* dots + nav highlight */
-const SECS = ['hero','work','work2','lab','puzzle','skills','journey','recognition','certs','api','contact','closing'];
+const SECS = ['hero','work','work2','lab','puzzle','trip','dna','skills','journey','recognition','certs','api','xray','contact','closing'];
 const dots = $('#dots');
 SECS.forEach(id => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Go to ' + id + ' section'); b.onclick = () => goTo(id); dots.appendChild(b); });
-const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', puzzle:'#lab', api:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
+const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', puzzle:'#lab', trip:'#lab', dna:'#lab', api:'#contact', xray:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
 function spyUpdate(){
   const mid = window.innerHeight * 0.45; let cur = SECS[0];
   SECS.forEach(id => { const r = document.getElementById(id).getBoundingClientRect(); if (r.top <= mid) cur = id; });
@@ -2684,6 +3134,110 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
     b.textContent = ok ? 'Link copied' : 'Copy failed'; setTimeout(() => b.textContent = 'Copy link', 1600); };
   addEventListener('keydown', ev => { if (ev.key === 'Escape' && root.classList.contains('rec-open')) close(); });
   if (location.hash === '#recruiter' || /[?&]view=recruiter\b/.test(location.search)) open(false);
+})();
+</script>
+
+<!-- ============ LIVE VISITORS: WHO ELSE IS HERE RIGHT NOW ============ -->
+<style>
+.pz{position:fixed;right:14px;top:96px;z-index:61;font-family:var(--mono);opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1),top .3s}
+.pz.on{opacity:1;transform:none;pointer-events:auto}
+.pz-chip{display:flex;align-items:center;gap:9px;border:1px solid #2b3550;border-radius:99px;background:linear-gradient(135deg,#0f1422,#0b0c10);padding:8px 14px 8px 10px;color:#dfe7ff;font:600 11px var(--mono);letter-spacing:.08em;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(124,196,255,.14)}
+.pz-chip:hover{border-color:#7cc4ff}
+.pz-star{position:relative;width:14px;height:14px;flex:none}
+.pz-star::before,.pz-star::after{content:"";position:absolute;inset:0;background:#bfe1ff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #7cc4ff)}
+.pz-star::after{animation:pztw 2.4s ease-in-out infinite;opacity:.6;transform:scale(1.6)}
+@keyframes pztw{50%{opacity:0;transform:scale(.6)}}
+.pz-chip b{color:#fff;font-size:13px}
+.pz-list{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;border:1px solid #2b3550;border-radius:14px;background:rgba(11,12,16,.97);padding:10px 12px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:none}
+.pz.open .pz-list{display:block}
+.pz-list h4{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7c8db0;margin:0 0 8px}
+.pz-list div{display:flex;align-items:center;gap:9px;font-size:12px;color:#cfd8ee;padding:5px 0;border-top:1px solid #1a2030}
+.pz-list div:first-of-type{border-top:0}
+.pz-list div .pz-star{width:11px;height:11px}
+.pz-list div em{font-style:normal;color:#7cc4ff;margin-left:auto;padding-left:10px;white-space:nowrap}
+.pz-list p{font-size:10.5px;color:#6f7b95;margin:8px 0 0;line-height:1.5}
+.pz-sky{position:fixed;inset:0;pointer-events:none;z-index:39}
+.pz-dot{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;pointer-events:auto;cursor:default;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.pz-dot::before{content:"";position:absolute;inset:0;background:#d6ecff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 5px #7cc4ff) drop-shadow(0 0 10px #4aa3ff);animation:pztw 2.8s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.pz-dot span{position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 10px var(--mono);letter-spacing:.06em;color:#cfe6ff;background:rgba(11,14,22,.95);border:1px solid #2b3550;border-radius:8px;padding:4px 8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.pz-dot:hover span{opacity:1}
+@media(max-width:860px){.pz{top:78px;right:10px}.pz-chip .pz-txt{display:none}.pz-chip{padding:8px 11px 8px 9px}}
+@media(prefers-reduced-motion:reduce){.pz-star::after,.pz-dot::before{animation:none}.pz-dot{transition:none}}
+@media print{.pz,.pz-sky{display:none!important}}
+</style>
+<script>
+(() => {
+  const local = /^(localhost|127\.)/.test(location.hostname);
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse|vercel|screenshot|prerender|facebookexternalhit|embedly/i.test(navigator.userAgent);
+  if (local || bot || !('fetch' in window)) return;
+  const NAMES = { hero: 'Home', work: 'Projects', work2: 'Projects', lab: 'Live Lab', puzzle: 'Fix My Server', trip: 'Ride a Request', dna: 'Code DNA', skills: 'Skills', journey: 'Process', recognition: 'Recognition', certs: 'Certificates', api: 'API', xray: 'X-Ray', contact: 'Contact', closing: 'Contact' };
+  let id; try { id = sessionStorage.getItem('pz_id'); if (!id) { id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); sessionStorage.setItem('pz_id', id); } } catch (e) { id = Math.random().toString(36).slice(2, 14); }
+  let DN = null; try { DN = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+  const where = c => { if (!c || c.length !== 2) return ''; try { return DN ? DN.of(c) : c; } catch (e) { return c; } };
+  const who = c => 'A visitor' + (where(c) ? ' from ' + where(c) : '');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let ui = null, sky = null, others = [], lastSent = 0, lastSec = '', timer = null, alive = true;
+  function section() {
+    const S = typeof SECS !== 'undefined' ? SECS : [], mid = innerHeight * .45; let cur = 'hero';
+    S.forEach(s => { const el = document.getElementById(s); if (el && el.getBoundingClientRect().top <= mid) cur = s; });
+    return cur;
+  }
+  function build() {
+    ui = document.createElement('div'); ui.className = 'pz'; ui.setAttribute('aria-live', 'polite');
+    ui.innerHTML = '<button class="pz-chip" type="button" aria-expanded="false"><i class="pz-star"></i><b>0</b><span class="pz-txt">others here now</span></button><div class="pz-list"></div>';
+    document.body.appendChild(ui);
+    const chip = ui.querySelector('.pz-chip');
+    chip.onclick = () => { const o = ui.classList.toggle('open'); chip.setAttribute('aria-expanded', o); };
+    document.addEventListener('click', e => { if (!ui.contains(e.target)) { ui.classList.remove('open'); chip.setAttribute('aria-expanded', 'false'); } });
+    sky = document.createElement('div'); sky.className = 'pz-sky'; sky.setAttribute('aria-hidden', 'true'); document.body.appendChild(sky);
+  }
+  function render() {
+    if (!ui) build();
+    const n = others.length;
+    // sit below the owner's private card when it is there
+    const vc = document.querySelector('.vc'); ui.style.top = vc ? (vc.getBoundingClientRect().bottom + 10) + 'px' : '';
+    ui.classList.toggle('on', n > 0);
+    ui.querySelector('b').textContent = n;
+    ui.querySelector('.pz-txt').textContent = n === 1 ? 'other person here now' : 'others here now';
+    ui.querySelector('.pz-chip').setAttribute('aria-label', n + (n === 1 ? ' other person is' : ' other people are') + ' on this page right now');
+    ui.querySelector('.pz-list').innerHTML = '<h4>Exploring right now</h4>' + others.map(o => '<div><i class="pz-star"></i>' + esc(who(o.c)) + '<em>' + esc(NAMES[o.s] || 'Home') + '</em></div>').join('') + '<p>Live, anonymous. Only the section someone is reading is shared, no names.</p>';
+    placeStars();
+  }
+  // each visitor is a star next to the section dot they are reading
+  function placeStars() {
+    if (!sky) return;
+    const dots = document.querySelectorAll('#dots button'), S = typeof SECS !== 'undefined' ? SECS : [];
+    const show = dots.length && getComputedStyle(document.getElementById('dots')).display !== 'none';
+    const seen = new Set(), stack = {};
+    others.forEach((o, i) => {
+      const key = 'pz' + o.k; seen.add(key);
+      let el = sky.querySelector('[data-k="' + key + '"]');
+      if (!el) { el = document.createElement('i'); el.className = 'pz-dot'; el.dataset.k = key; el.style.setProperty('--dl', (i * .37 % 2.8).toFixed(2) + 's'); el.innerHTML = '<span></span>'; el.style.opacity = 0; sky.appendChild(el); requestAnimationFrame(() => el.style.opacity = 1); }
+      el.querySelector('span').textContent = who(o.c) + ' is reading ' + (NAMES[o.s] || 'Home');
+      const di = Math.max(0, S.indexOf(o.s)), dot = dots[di];
+      if (!show || !dot) { el.style.display = 'none'; return; }
+      el.style.display = ''; const r = dot.getBoundingClientRect(), k = stack[di] = (stack[di] || 0) + 1;
+      el.style.transform = 'translate(' + (r.left - 6 - k * 14) + 'px,' + (r.top + r.height / 2) + 'px)';
+    });
+    [...sky.children].forEach(el => { if (!seen.has(el.dataset.k)) { el.style.opacity = 0; setTimeout(() => el.remove(), 500); } });
+  }
+  function beat(force) {
+    if (!alive || document.hidden) return;
+    const s = section(), now = Date.now();
+    if (!force && s === lastSec && now - lastSent < 14000) return;
+    if (now - lastSent < 4000) { clearTimeout(timer); timer = setTimeout(() => beat(true), 4000 - (now - lastSent)); return; }
+    lastSent = now; lastSec = s;
+    fetch('/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, s }) })
+      .then(r => r.status === 200 ? r.json() : null).then(d => { if (!d || !Array.isArray(d.others)) return; others = d.others; render(); })
+      .catch(() => {});
+  }
+  setTimeout(() => beat(true), 1500);
+  setInterval(() => beat(true), 15000);
+  let st = null; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => beat(false), 1200); }, { passive: true });
+  addEventListener('resize', placeStars);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(true); });
+  addEventListener('pagehide', () => { alive = false; try { fetch('/presence', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, leave: 1 }) }); } catch (e) {} });
+  addEventListener('pageshow', e => { if (e.persisted) { alive = true; beat(true); } });
 })();
 </script>
 
