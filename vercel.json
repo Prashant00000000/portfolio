@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/visits", "destination": "/api/visits" },
     { "source": "/api", "destination": "/data/index.json" },
     { "source": "/api/:name", "destination": "/data/:name.json" }
   ],

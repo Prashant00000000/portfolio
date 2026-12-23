@@ -158,6 +158,65 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--a2);outline-offset:
 .pl-tags{display:flex;gap:.8cqw;margin-top:1.2cqw;flex-wrap:wrap}
 .pl-tags span{background:#dff3ed;color:#0f7d68;border-radius:99px;padding:.3cqw 1.2cqw;font-size:1.4cqw}
 </style>
+<style>
+.vc{position:fixed;left:18px;bottom:18px;z-index:62;display:flex;align-items:center;gap:14px;padding:14px 36px 14px 14px;border-radius:18px;
+  background:linear-gradient(135deg,#17120d,#0d0c0b);border:1px solid #3a2a1c;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 30px rgba(255,154,92,.14);
+  color:var(--text,#f3efe8);font-family:var(--body,system-ui,sans-serif);opacity:0;transform:translateY(24px) scale(.96);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.vc.on{opacity:1;transform:none}
+.vc-eye{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffbf85,#ff7a2e 55%,#7a2c06);box-shadow:0 0 22px rgba(255,140,60,.45)}
+.vc-eye svg{width:24px;height:24px}
+.vc-k{font:600 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.16em;text-transform:uppercase;color:#c9a27e}
+.vc-n{font:800 40px/1 var(--disp,Impact,sans-serif);letter-spacing:.02em;background:linear-gradient(90deg,#ffe1c2,#ff9a5c);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;margin-top:3px}
+.vc-s{font-size:11px;color:#8d857b;margin-top:4px}
+.vc-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#7d746b;font-size:16px;line-height:1;cursor:pointer;padding:2px}
+.vc-x:hover{color:#ffbf85}
+@media (max-width:520px){.vc{left:10px;bottom:10px;padding:10px 32px 10px 10px;gap:10px}.vc-eye{width:38px;height:38px}.vc-n{font-size:32px}}
+@media print{.vc{display:none!important}}
+</style>
+<script>
+/* Visits. Every visitor's browser adds 1 to the counter (once per session) and loads Vercel Web Analytics.
+   The owner opens the site once with ?me=1 on each device: from then on that browser is not counted
+   and shows a private card with the total. ?me=0 undoes it. */
+(function(){
+  var K="pu_owner",q=new URLSearchParams(location.search),m=q.get("me"),msg="",owner=false;
+  var local=/^(localhost|127\.)/.test(location.hostname);
+  try{
+    if(m==="1"){localStorage.setItem(K,"1");msg="Your visits on this device will not be counted"}
+    if(m==="0"){localStorage.removeItem(K);msg="Your visits on this device will be counted again"}
+    if(m!==null){q.delete("me");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash)}
+    owner=localStorage.getItem(K)==="1";
+  }catch(e){}
+  function ready(fn){document.readyState==="loading"?addEventListener("DOMContentLoaded",fn):fn()}
+  if(msg)ready(function(){var d=document.createElement("div");d.textContent=msg;
+    d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#1d1710;color:#ffb26b;border:1px solid #ff8a3d;padding:10px 16px;border-radius:10px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 30px #0008";
+    document.body.appendChild(d);setTimeout(function(){d.remove()},3500)});
+  if(!owner&&!local){
+    window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+    var sc=document.createElement("script");sc.defer=true;sc.src="/_vercel/insights/script.js";document.head.appendChild(sc);
+    try{if(!sessionStorage.getItem("pu_seen")){sessionStorage.setItem("pu_seen","1");
+      fetch("/visits",{method:"POST",keepalive:true}).catch(function(){})}}catch(e){}
+  }
+  if(!owner)return;
+  ready(function(){
+    fetch("/visits",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      if(typeof d.total!=="number")return;
+      var el=document.createElement("div");el.className="vc";el.setAttribute("role","status");
+      el.innerHTML='<button class="vc-x" aria-label="Hide">&times;</button>'+
+        '<div class="vc-eye"><svg viewBox="0 0 24 24" fill="none" stroke="#1a0c03" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>'+
+        '<div><div class="vc-k">Portfolio visitors</div><div class="vc-n">0</div><div class="vc-s">Only you can see this</div></div>';
+      document.body.appendChild(el);
+      el.querySelector(".vc-x").onclick=function(){el.classList.remove("on");setTimeout(function(){el.remove()},500)};
+      var n=el.querySelector(".vc-n"),total=d.total,fmt=function(v){return v.toLocaleString("en-IN")};
+      var pre=document.getElementById("pre"),wait=pre&&getComputedStyle(pre).display!=="none"?4300:300;
+      setTimeout(function(){el.classList.add("on");
+        if(matchMedia("(prefers-reduced-motion: reduce)").matches){n.textContent=fmt(total);return}
+        var t0=performance.now(),dur=Math.min(2600,900+total*4);
+        (function step(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);n.textContent=fmt(Math.round(total*e));if(p<1)requestAnimationFrame(step)})(t0);
+      },wait);
+    }).catch(function(){});
+  });
+})();
+</script>
 </head>
 <body>
 <div id="pre" aria-hidden="true"><div class="pre-in"><div class="pre-n"><b id="preN">0</b><em>%</em></div><div class="pre-t">PRASHANT UPADHYAY</div><div class="pre-s">FULL-STACK DEVELOPER &middot; NOIDA</div></div><i class="pre-bar" id="preBar"></i></div>
