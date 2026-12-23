@@ -2621,19 +2621,24 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
   if (TARGET > 0) {
     const orb = document.createElement('i'); orb.className = 'jorb'; tr.appendChild(orb);
     const ghosts = Array.from({ length: 16 }, () => { const g = document.createElement('i'); g.className = 'jghost'; tr.appendChild(g); return g; });
-    let raf = 0, stop = false;
-    const land = () => { cur = TARGET; tr.classList.remove('flying'); show(); flown = true;
+    let raf = 0, run = 0, state = 'idle', waitT = null;
+    const hideOrb = () => { orb.classList.remove('go'); ghosts.forEach(g => g.style.opacity = 0); tr.classList.remove('flying'); };
+    // back to the start (2022), ready to fly again next time the visitor arrives
+    const reset = () => { run++; cancelAnimationFrame(raf); clearTimeout(waitT); hideOrb(); nodes.forEach(n => n.classList.remove('pass', 'land'));
+      cur = 0; show(); flown = false; p3.style.transition = 'none'; p3.style.strokeDashoffset = len; state = 'idle'; };
+    const land = () => { cur = TARGET; tr.classList.remove('flying'); show(); flown = true; state = 'done';
       const n = nodes[TARGET]; n.classList.remove('land'); void n.offsetWidth; n.classList.add('land');
       [0, 260].forEach(dl => setTimeout(() => { const w = document.createElement('i'); w.className = 'jwave'; w.style.transform = ''; w.style.left = P[TARGET][0] + 'px'; w.style.top = P[TARGET][1] + 'px'; tr.appendChild(w); setTimeout(() => w.remove(), 1400); }, dl));
       p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - upTo(TARGET)); };
     const fly = () => {
       if (still) { land(); return; }
       const lens = []; for (let i = 0; i < TARGET; i++) lens.push(segLen(i)); const total = lens.reduce((a, b) => a + b, 0);
-      const D = 1100 + TARGET * 720, t0 = performance.now(), hist = [];
+      const me = ++run; state = 'flying';
+      const D = 1600 + TARGET * 900, t0 = performance.now(), hist = [];
       tr.classList.add('flying'); orb.classList.add('go'); nodes.forEach(n => n.classList.remove('pass'));
       const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       (function step(now) {
-        if (stop) return;
+        if (me !== run) return;
         const k = Math.min(1, (now - t0) / D), dist = ease(k) * total;
         let i = 0, acc = 0; while (i < TARGET - 1 && acc + lens[i] < dist) { acc += lens[i]; i++; }
         const [x, y] = bz(seg(i), Math.min(1, (dist - acc) / lens[i]));
@@ -2648,8 +2653,12 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
       })(t0);
     };
     // a click on any year during the flight stops it there
-    nodes.forEach(b => b.addEventListener('click', () => { if (!flown) { stop = true; cancelAnimationFrame(raf); orb.classList.remove('go'); ghosts.forEach(g => g.style.opacity = 0); tr.classList.remove('flying'); flown = true; } }));
-    new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!flown) fly(); }, still ? 0 : 1500); }), { threshold: .45 }).observe(tr);
+    nodes.forEach(b => b.addEventListener('click', () => { clearTimeout(waitT); if (state === 'flying') { run++; cancelAnimationFrame(raf); hideOrb(); flown = true; } state = 'done'; }));
+    // start only when the whole road is on screen; leave and come back to see it again
+    new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) { if (state !== 'idle') reset(); clearTimeout(waitT); return; }
+      if (e.intersectionRatio >= .8 && state === 'idle') { clearTimeout(waitT); state = 'waiting'; waitT = setTimeout(fly, still ? 0 : 700); }
+    }), { threshold: [0, .8] }).observe(tr);
   }
 })();
 
