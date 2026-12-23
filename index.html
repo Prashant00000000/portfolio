@@ -1507,9 +1507,9 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 /* the orange travels from 2022 to Stayora */
 .jp3{stroke:#ff9a5c;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 8px #ff8a3d);opacity:.95}
 .jorb,.jghost{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:3;will-change:transform}
-.jorb{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle at 40% 30%,#ffe0c4,#ff9a5c 45%,#d4561c 75%,#7a2c06);box-shadow:0 0 0 6px rgba(255,154,92,.14),0 0 50px 10px rgba(255,138,69,.6),0 0 120px 30px rgba(255,110,40,.25);opacity:0;transition:opacity .35s}
+.jorb{z-index:4;width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle at 40% 30%,#ffe0c4,#ff9a5c 45%,#d4561c 75%,#7a2c06);box-shadow:0 0 0 6px rgba(255,154,92,.14),0 0 50px 10px rgba(255,138,69,.55),0 26px 60px 10px rgba(0,0,0,.95),0 0 140px 40px rgba(0,0,0,.6);opacity:0;transition:opacity .35s}
 .jorb.go{opacity:1}
-.jghost{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle,rgba(255,180,120,.75),rgba(255,120,50,.28) 50%,transparent 72%);opacity:0;filter:blur(3px)}
+.jghost{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle,rgba(0,0,0,.95) 0,rgba(4,2,1,.85) 34%,rgba(255,120,50,.32) 50%,rgba(255,90,20,.08) 60%,transparent 70%);opacity:0;filter:blur(2.5px)}
 .jnode.pass{border-color:#ffb27a;color:#fff;box-shadow:0 0 0 4px rgba(255,154,92,.18),0 0 34px rgba(255,138,69,.55),0 18px 40px rgba(0,0,0,.9);transition:box-shadow 1.2s,border-color 1.2s,color 1.2s}
 .jnode.land{animation:jland .9s cubic-bezier(.2,1.6,.4,1)}
 @keyframes jland{0%{transform:scale(.8)}55%{transform:scale(1.28)}100%{transform:scale(1.12)}}
@@ -2620,7 +2620,7 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
   // when the visitor reaches the journey, the orange glides from 2022 to "Stayora Goes Live"
   if (TARGET > 0) {
     const orb = document.createElement('i'); orb.className = 'jorb'; tr.appendChild(orb);
-    const ghosts = Array.from({ length: 16 }, () => { const g = document.createElement('i'); g.className = 'jghost'; tr.appendChild(g); return g; });
+    const ghosts = Array.from({ length: 22 }, () => { const g = document.createElement('i'); g.className = 'jghost'; tr.appendChild(g); return g; });
     let raf = 0, run = 0, state = 'idle', waitT = null;
     const hideOrb = () => { orb.classList.remove('go'); ghosts.forEach(g => g.style.opacity = 0); tr.classList.remove('flying'); };
     // back to the start (2022), ready to fly again next time the visitor arrives
@@ -2632,23 +2632,23 @@ const BRAND = {"cplusplus":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><pat
       p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - upTo(TARGET)); };
     const fly = () => {
       if (still) { land(); return; }
-      const lens = []; for (let i = 0; i < TARGET; i++) lens.push(segLen(i)); const total = lens.reduce((a, b) => a + b, 0);
+      // slow, hop by hop: glide to the next year, rest there for a moment, then go on
       const me = ++run; state = 'flying';
-      const D = 1600 + TARGET * 900, t0 = performance.now(), hist = [];
+      const HOP = 1700, REST = 550, t0 = performance.now(), hist = [], TRAIL = 900;
+      const at = []; for (let n = 0; n <= TARGET; n++) at.push(upTo(n));
       tr.classList.add('flying'); orb.classList.add('go'); nodes.forEach(n => n.classList.remove('pass'));
-      const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const ease = x => -(Math.cos(Math.PI * x) - 1) / 2;
       (function step(now) {
         if (me !== run) return;
-        const k = Math.min(1, (now - t0) / D), dist = ease(k) * total;
-        let i = 0, acc = 0; while (i < TARGET - 1 && acc + lens[i] < dist) { acc += lens[i]; i++; }
-        const [x, y] = bz(seg(i), Math.min(1, (dist - acc) / lens[i]));
-        orb.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (1 + .12 * Math.sin(k * Math.PI)) + ')';
-        hist.unshift([x, y, now]); while (hist.length > 2 && now - hist[hist.length - 1][2] > 520) hist.pop();
-        ghosts.forEach((g, j) => { const want = now - (j + 1) * 28; let h = hist[0]; for (const q of hist) { if (now - q[2] > 520) break; h = q; if (q[2] <= want) break; } const f = 1 - j / ghosts.length;
-          g.style.transform = 'translate(' + h[0] + 'px,' + h[1] + 'px) scale(' + (.35 + .6 * f) + ')'; g.style.opacity = (.85 * f * Math.min(1, k * 8) * (k < 1 ? 1 : 0)).toFixed(3); });
-        for (let n = 1; n < TARGET; n++) if (Math.hypot(P[n][0] - x, P[n][1] - y) < 30) nodes[n].classList.add('pass');
-        p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - upTo(TARGET) * (dist / total));
-        if (k < 1) raf = requestAnimationFrame(step);
+        const el = now - t0, h = Math.min(TARGET - 1, Math.floor(el / (HOP + REST))), t = Math.min(1, (el - h * (HOP + REST)) / HOP), e = ease(t);
+        const [x, y] = bz(seg(h), e), moving = t < 1 ? Math.sin(t * Math.PI) : 0;
+        orb.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (1 + .1 * moving) + ')';
+        hist.unshift([x, y, now]); while (hist.length > 2 && now - hist[hist.length - 1][2] > TRAIL) hist.pop();
+        ghosts.forEach((g, j) => { const want = now - (j + 1) * (TRAIL / ghosts.length); let q0 = hist[0]; for (const q of hist) { if (now - q[2] > TRAIL) break; q0 = q; if (q[2] <= want) break; } const f = 1 - j / ghosts.length;
+          g.style.transform = 'translate(' + q0[0] + 'px,' + q0[1] + 'px) scale(' + (.45 + .65 * f) + ')'; g.style.opacity = (.9 * f).toFixed(3); });
+        if (t >= 1 && h + 1 < TARGET) nodes[h + 1].classList.add('pass');
+        p3.style.transition = 'none'; p3.style.strokeDashoffset = len * (1 - (at[h] + (at[h + 1] - at[h]) * e));
+        if (el < TARGET * (HOP + REST) - REST) raf = requestAnimationFrame(step);
         else { orb.classList.remove('go'); ghosts.forEach(g => g.style.opacity = 0); setTimeout(() => nodes.forEach(n => n.classList.remove('pass')), 1600); land(); }
       })(t0);
     };
