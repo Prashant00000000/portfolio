@@ -23,6 +23,8 @@ module.exports = async (req, res) => {
       const origin = req.headers.origin || "";
       const host = req.headers["x-forwarded-host"] || req.headers.host || "";
       if (!origin || new URL(origin).host !== host) return res.status(403).json({ error: "forbidden" });
+      // robots and automated browsers (link previews, deployment screenshots) are not visitors
+      if (/bot|crawl|spider|slurp|headless|preview|lighthouse|vercel|screenshot|prerender/i.test(req.headers["user-agent"] || "")) return res.status(204).end();
       return res.status(200).json({ total: Number(await redis(["INCR", KEY])) });
     }
     if (req.method === "GET") return res.status(200).json({ total: Number((await redis(["GET", KEY])) || 0) });
