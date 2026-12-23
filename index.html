@@ -326,6 +326,177 @@ nav.main a:hover,nav.main a.on{color:#fff;border-color:var(--a)}
 
 <div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
 
+<!-- ============ SPACE SAFAR: SCROLL TO FLY THROUGH THE PROJECTS ============ -->
+<style>
+#safar{display:block;min-height:0;padding:0!important}
+.sf-run{position:relative;z-index:2}
+.sf-stick{position:sticky;top:0;height:100vh;overflow:hidden}
+.sf-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sf-intro,.sf-outro{position:absolute;left:0;right:0;text-align:center;pointer-events:none;padding:0 20px}
+.sf-intro{top:50%;transform:translateY(-50%)}
+.sf-intro small,.sf-outro small{display:block;font:600 12px var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--a)}
+.sf-intro h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(56px,11vw,150px);line-height:.88;margin:14px 0 18px;background:linear-gradient(180deg,#fff,#ffcfa6 60%,#ff8a45);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,140,60,.35))}
+.sf-intro p{font:13px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#cfc6ba}
+.sf-intro p b{color:var(--a2)}
+.sf-outro{bottom:16vh}
+.sf-outro h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(34px,6vw,72px);margin-top:10px;color:#fff}
+.sf-card{position:absolute;top:50%;width:min(430px,40vw);border:1px solid rgba(255,190,140,.28);border-radius:22px;background:linear-gradient(180deg,rgba(18,15,13,.82),rgba(8,8,9,.88));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:26px 26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02) inset;opacity:0;pointer-events:none}
+.sf-card.l{left:7vw}.sf-card.r{right:7vw}
+.sf-card .no{font:600 11px var(--mono);letter-spacing:.24em;color:var(--c,var(--a))}
+.sf-card h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(44px,5vw,70px);line-height:.9;margin:8px 0 6px;color:#fff}
+.sf-card .sub{color:#d9cfc3;font-size:15px;margin-bottom:14px}
+.sf-card .mt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.sf-card .mt span{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid #35302b;border-radius:99px;padding:4px 9px;color:#bdb3a7}
+.sf-card .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.sf-card .st div{border:1px solid #2a2622;border-radius:12px;padding:9px 10px;background:rgba(255,255,255,.02)}
+.sf-card .st b{display:block;font-family:var(--disp);font-weight:900;font-size:21px;line-height:1;color:var(--c,var(--a2));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-card .st small{font:9px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8d857b}
+.sf-card .bt{display:flex;flex-wrap:wrap;gap:10px}
+.sf-card .bt .btn{padding:11px 16px}
+.sf-hud{position:absolute;left:28px;top:88px;font:600 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#a89c8e;line-height:1.9;pointer-events:none}
+.sf-hud b{color:var(--a2)}
+.sf-bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,70vw);height:3px;border-radius:9px;background:rgba(255,255,255,.08)}
+.sf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--a2));box-shadow:0 0 10px var(--a)}
+.sf-bar em{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#1a1612;border:1.5px solid #6d655c}
+.sf-bar em.on{background:var(--a);border-color:#ffd2ad;box-shadow:0 0 10px var(--a)}
+.sf-skip{position:absolute;left:22px;bottom:14px;font:600 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9a9086;background:none;border:0;cursor:pointer;padding:6px}
+.sf-skip:hover{color:var(--a2)}
+@media(max-width:860px){
+  .sf-card{width:auto;left:16px!important;right:16px!important;top:auto;bottom:62px;padding:18px 18px 16px;border-radius:18px}
+  .sf-card h3{font-size:44px}.sf-card .sub{font-size:13.5px;margin-bottom:10px}.sf-card .mt{display:none}
+  .sf-card .st b{font-size:17px}.sf-hud{left:16px;top:76px;font-size:9px}.sf-skip{left:auto;right:10px;top:72px;bottom:auto}
+}
+</style>
+<section id="safar" aria-label="Space Safar: fly through my projects">
+  <div class="sf-run" id="sfRun">
+    <div class="sf-stick">
+      <canvas class="sf-cv" id="sfCv" aria-hidden="true"></canvas>
+      <div class="sf-hud" id="sfHud" aria-hidden="true"></div>
+      <div class="sf-intro" id="sfIntro"><small>// Space Safar</small><h2>Fly Through<br>My Work</h2><p>Scroll to launch &nbsp;<b>&darr;</b></p></div>
+      <div class="sf-card" id="sfCard" aria-live="polite"></div>
+      <div class="sf-outro" id="sfOutro"><small>// End of the safar</small><h3>Now, the details &darr;</h3></div>
+      <div class="sf-bar" id="sfBar" aria-hidden="true"><i></i></div>
+      <button class="sf-skip" id="sfSkip" type="button">Skip the safar &darr;</button>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const run = document.getElementById('sfRun'); if (!run) return;
+  const cv = document.getElementById('sfCv'), g = cv.getContext('2d'), card = document.getElementById('sfCard');
+  const intro = document.getElementById('sfIntro'), outro = document.getElementById('sfOutro'), hud = document.getElementById('sfHud'), bar = document.getElementById('sfBar');
+  const PL = [
+    { key: 'stayora', tex: 'jupiter', side: 1, c: '#ff9a5c', glow: '255,140,60' },
+    { key: 'nexaai', tex: 'neptune', side: -1, c: '#7cc4ff', glow: '90,160,255' },
+    { key: 'prolink', tex: 'mars', side: 1, c: '#ff8a6b', glow: '255,110,80' }
+  ];
+  const NP = PL.length, GAP = 1300, RW = 120;
+  PL.forEach((p, i) => { p.z = 1200 + i * GAP; });
+  run.style.height = (130 + NP * 150 + 60) + 'vh';
+  bar.insertAdjacentHTML('beforeend', PL.map((p, i) => '<em style="left:' + ((.08 + i * .26 + .13) * 100).toFixed(1) + '%"></em>').join(''));
+  const marks = [...bar.querySelectorAll('em')], fill = bar.querySelector('i');
+  // ---------- planets drawn from real texture maps, lit from one side
+  function sphere(tex, TW, TH, R) {
+    const D = 2 * R, c = document.createElement('canvas'); c.width = c.height = D; const cg = c.getContext('2d'), img = cg.createImageData(D, D), p = img.data;
+    const L = [-.55, -.38, .74], idx = [], lon = [], row = [], sh = [], al = [];
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+      const nx = (x + .5 - R) / R, ny = (y + .5 - R) / R, r2 = nx * nx + ny * ny; if (r2 > 1) continue;
+      const nz = Math.sqrt(1 - r2), lat = Math.asin(ny), lo = Math.atan2(nx, nz);
+      const dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+      idx.push((y * D + x) * 4); lon.push(lo / 6.2832); row.push(Math.min(TH - 1, Math.floor((lat / Math.PI + .5) * TH)) * TW);
+      sh.push((.05 + Math.pow(dif, .85) * 1.15) * (.7 + .3 * Math.pow(nz, .4))); al.push(Math.min(1, (1 - Math.sqrt(r2)) * R) * 255);
+    }
+    const I = Int32Array.from(idx), LO = Float32Array.from(lon), RO = Int32Array.from(row), SH = Float32Array.from(sh), AL = Float32Array.from(al), n = I.length;
+    return { c, R, draw(rot) { for (let k = 0; k < n; k++) { const u = LO[k] + rot, tu = Math.floor((u - Math.floor(u)) * TW), ti = (RO[k] + tu) * 4, s = SH[k], i = I[k];
+      p[i] = tex[ti] * s; p[i + 1] = tex[ti + 1] * s; p[i + 2] = tex[ti + 2] * s; p[i + 3] = AL[k]; } cg.putImageData(img, 0, 0); } };
+  }
+  let ready = false;
+  function loadPlanets() {
+    if (loadPlanets.started) return; loadPlanets.started = true;
+    const TW = 1024, TH = 512;
+    Promise.all(PL.map(p => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'assets/tex/' + p.tex + '.webp'; }))).then(ims => {
+      ims.forEach((im, i) => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const cg = c.getContext('2d'); cg.drawImage(im, 0, 0, TW, TH);
+        PL[i].sp = sphere(cg.getImageData(0, 0, TW, TH).data, TW, TH, innerWidth < 700 ? 130 : 190); PL[i].rot = Math.random(); PL[i].sp.draw(PL[i].rot); });
+      ready = true;
+    }).catch(() => {});
+  }
+  // ---------- stars in a long tunnel
+  const STARS = 900, SX = new Float32Array(STARS), SY = new Float32Array(STARS), SZ = new Float32Array(STARS);
+  const DEPTH = 2400; for (let i = 0; i < STARS; i++) { SX[i] = (Math.random() - .5) * 1800; SY[i] = (Math.random() - .5) * 1200; SZ[i] = Math.random() * DEPTH; }
+  // ---------- camera: scroll progress -> distance travelled, with a pause at each planet
+  const ss = x => x * x * (3 - 2 * x);
+  let W = 0, H = 0, DPR = 1, F = 1, mobile = false, keys = [];
+  function size() {
+    DPR = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    mobile = W < 860; F = Math.min(W, H * 1.3) * .9;
+    const dv = RW * F / ((mobile ? .27 : .36) * H);   // distance at which a planet fills about a third of the screen
+    keys = [[0, 0], [.08, 500]];
+    PL.forEach((p, i) => { const b = .08 + i * .26; keys.push([b + .08, p.z - dv], [b + .20, p.z - dv * .82], [b + .26, p.z + 60]); });
+    keys.push([1, PL[NP - 1].z + 900]);
+  }
+  function camAt(pr) { for (let i = 1; i < keys.length; i++) if (pr <= keys[i][0]) { const [a, za] = keys[i - 1], [b, zb] = keys[i]; return za + (zb - za) * ss((pr - a) / (b - a)); } return keys[keys.length - 1][1]; }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let shown = -1;
+  function fillCard(i) {
+    const p = PL[i], d = (typeof PROJECTS !== 'undefined' && PROJECTS[p.key]) || {}; shown = i;
+    const live = p.key === 'stayora' && typeof CONFIG !== 'undefined' && CONFIG.links.stayoraLive;
+    card.className = 'sf-card ' + (mobile ? '' : (p.side > 0 ? 'l' : 'r')); card.style.setProperty('--c', p.c);
+    card.innerHTML = '<div class="no">PLANET ' + (d.n || '0' + (i + 1)) + ' &middot; PROJECT</div><h3>' + esc(d.name || p.key) + '</h3><div class="sub">' + esc(d.sub || '') + '</div>' +
+      '<div class="mt">' + (d.meta || []).map(m => '<span>' + esc(m) + '</span>').join('') + '</div>' +
+      '<div class="st">' + (d.stats || []).slice(0, 3).map(s => '<div><b title="' + esc(s[0]) + '">' + esc(s[0]) + '</b><small>' + esc(s[1]) + '</small></div>').join('') + '</div>' +
+      '<div class="bt"><button class="btn solid" type="button" data-open="' + p.key + '">Open project &rarr;</button>' + (live ? '<a class="btn ghost" href="' + esc(live) + '" target="_blank" rel="noopener">Live demo &#8599;</a>' : '') + '</div>';
+  }
+  card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b && typeof openPM === 'function') openPM(b.dataset.open); });
+  let visible = false, lastCam = 0, vel = 0, lastT = 0, prog = 0;
+  function frame(t) {
+    if (!visible) return;
+    const r = run.getBoundingClientRect(), span = r.height - innerHeight; prog = Math.max(0, Math.min(1, -r.top / span));
+    const cam = camAt(prog), dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t;
+    vel += ((cam - lastCam) / Math.max(dt, .001) - vel) * .15; lastCam = cam;
+    const warp = Math.min(1, Math.abs(vel) / 2600), cx = W / 2, cy = H / 2;
+    g.fillStyle = '#040405'; g.fillRect(0, 0, W, H);
+    const neb = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .7); neb.addColorStop(0, 'rgba(60,30,18,' + (.25 + warp * .25) + ')'); neb.addColorStop(1, 'rgba(4,4,5,0)'); g.fillStyle = neb; g.fillRect(0, 0, W, H);
+    // stars: they stretch into streaks when you scroll fast
+    for (let i = 0; i < STARS; i++) {
+      let dz = ((SZ[i] - cam) % DEPTH + DEPTH) % DEPTH; if (dz < 4) continue;
+      const k = F / dz, x = cx + SX[i] * k, y = cy + SY[i] * k; if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+      const near = 1 - dz / DEPTH, a = Math.min(1, near * 1.4), len = Math.min(140, warp * 900 * near * near + 0);
+      if (len > 1.5) { const k2 = F / (dz + len * 3), x2 = cx + SX[i] * k2, y2 = cy + SY[i] * k2; g.strokeStyle = 'rgba(255,' + (220 - warp * 60 | 0) + ',' + (200 - warp * 110 | 0) + ',' + a + ')'; g.lineWidth = .6 + near * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); }
+      else { g.fillStyle = 'rgba(255,240,225,' + a + ')'; const s = .5 + near * 1.8; g.fillRect(x - s / 2, y - s / 2, s, s); }
+    }
+    // planets, far ones first
+    let focus = -1;
+    PL.map((p, i) => [p, i]).sort((A, B) => B[0].z - A[0].z).forEach(([p, i]) => {
+      const dz = p.z - cam; if (dz < 25 || dz > 3200) return;
+      const k = F / dz, xw = p.side * (mobile ? 40 : 175), yw = mobile ? -70 : 0, sx = cx + xw * k, sy = cy + yw * k, R = RW * k;
+      if (sx + R * 2.2 < 0 || sx - R * 2.2 > W) return;
+      const fade = Math.min(1, (3200 - dz) / 700) * Math.min(1, (dz - 25) / 120);
+      const halo = g.createRadialGradient(sx, sy, R * .9, sx, sy, R * 2.1); halo.addColorStop(0, 'rgba(' + p.glow + ',' + (.38 * fade) + ')'); halo.addColorStop(1, 'rgba(' + p.glow + ',0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(sx, sy, R * 2.1, 0, 6.2832); g.fill();
+      if (p.sp) { if (!p.lastDraw || t - p.lastDraw > 45) { p.rot += .0016; p.sp.draw(p.rot); p.lastDraw = t; } g.globalAlpha = fade; g.drawImage(p.sp.c, sx - R, sy - R, 2 * R, 2 * R); g.globalAlpha = 1; }
+      else { g.fillStyle = 'rgba(' + p.glow + ',' + (.5 * fade) + ')'; g.beginPath(); g.arc(sx, sy, R, 0, 6.2832); g.fill(); }
+      if (dz < 3000 && (focus < 0 || p.z < PL[focus].z)) focus = i;
+    });
+    // the project card next to the planet you are visiting
+    let ci = -1, ca = 0;
+    PL.forEach((p, i) => { const b = .08 + i * .26, a1 = b + .06, a2 = b + .10, b1 = b + .20, b2 = b + .245;
+      const o = prog < a1 || prog > b2 ? 0 : prog < a2 ? ss((prog - a1) / (a2 - a1)) : prog > b1 ? 1 - ss((prog - b1) / (b2 - b1)) : 1; if (o > ca) { ca = o; ci = i; } });
+    if (ci >= 0 && ci !== shown) fillCard(ci);
+    card.style.opacity = ca.toFixed(3); card.style.transform = 'translateY(' + (mobile ? 0 : -50) + '%) translateY(' + ((1 - ca) * 24).toFixed(1) + 'px)'; card.style.pointerEvents = ca > .6 ? 'auto' : 'none';
+    intro.style.opacity = Math.max(0, 1 - prog / .06).toFixed(3); intro.style.transform = 'translateY(-50%) scale(' + (1 + prog * 3) + ')';
+    outro.style.opacity = Math.max(0, Math.min(1, (prog - .9) / .06)).toFixed(3);
+    fill.style.width = (prog * 100).toFixed(2) + '%'; marks.forEach((m, i) => m.classList.toggle('on', prog >= .08 + i * .26 + .08));
+    const next = PL.find(p => p.z - cam > 40), nd = (typeof PROJECTS !== 'undefined' && next && PROJECTS[next.key]) || null;
+    hud.innerHTML = 'Space Safar<br>Warp <b>' + (1 + warp * 8).toFixed(1) + '</b><br>' + (nd ? 'Next: <b>' + esc(nd.name) + '</b>' : 'Heading <b>home</b>');
+    requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', () => { size(); if (shown >= 0) fillCard(shown); });
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) loadPlanets(); }), { rootMargin: '1200px 0px' }).observe(run);
+  new IntersectionObserver(es => es.forEach(e => { const was = visible; visible = e.isIntersecting; if (visible && !was) { lastT = 0; requestAnimationFrame(frame); } })).observe(run);
+  document.getElementById('sfSkip').onclick = () => { const nx = document.getElementById('work'); if (nx) scrollTo({ top: nx.getBoundingClientRect().top + scrollY, behavior: 'smooth' }); };
+})();
+</script>
+
 <!-- ============ PROJECT 1 ============ -->
 <style>
 .pcard{border:1px solid #28272a;border-radius:20px;background:linear-gradient(180deg,#121214,#0e0e10);padding:26px 28px 30px;position:relative}
@@ -1836,6 +2007,159 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- ============ BREAK PRODUCTION: A SIMULATED OUTAGE AND RECOVERY ============ -->
+<style>
+#crash .ck-box{position:relative;border:1px solid #3a1a1a;border-radius:26px;background:radial-gradient(120% 140% at 50% 0%,rgba(255,60,60,.10),rgba(10,9,10,.92) 60%);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;overflow:hidden}
+#crash .ck-box h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(40px,5.4vw,78px);line-height:.9;color:#fff;margin:6px 0 14px}
+#crash .ck-box h3 em{font-style:normal;color:#ff4d4d;text-shadow:0 0 24px rgba(255,60,60,.5)}
+#crash .ck-box p{color:#cfc4b8;font-size:15.5px;line-height:1.65;max-width:520px}
+#crash .ck-box small{font:600 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#ff6b6b}
+#crash .ck-note{margin-top:14px;font:11px var(--mono);letter-spacing:.06em;color:#8d847a}
+.ck-btnwrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ck-btn{position:relative;width:clamp(170px,19vw,230px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 38% 30%,#ff8a8a,#e01e1e 45%,#7a0606 100%);box-shadow:0 18px 0 #4a0303,0 26px 50px rgba(255,30,30,.35),inset 0 -10px 24px rgba(0,0,0,.35),inset 0 8px 18px rgba(255,255,255,.25);color:#fff;font-family:var(--disp);font-weight:900;font-size:clamp(26px,2.6vw,34px);letter-spacing:.04em;line-height:.95;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ck-btn small{display:block;font:600 10px var(--mono)!important;letter-spacing:.2em!important;color:#ffd6d6!important;margin-top:8px}
+.ck-btn:disabled{cursor:wait;filter:saturate(.6) brightness(.8)}
+.ck-ring{position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(255,80,80,.35);pointer-events:none}
+.ck-cage{position:relative;padding:14px;border-radius:50%;background:repeating-linear-gradient(45deg,#1a1410 0 12px,#f2b705 12px 24px);box-shadow:0 0 0 6px #120e0c}
+@media(max-width:860px){#crash .ck-box{grid-template-columns:1fr;text-align:center}#crash .ck-box p{margin:0 auto}}
+/* the outage overlay */
+.ck-ov{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+.ck-ov canvas{position:absolute;inset:0;width:100%;height:100%}
+.ck-term{position:absolute;left:50%;top:50%;width:min(620px,calc(100vw - 28px));transform:translate(-50%,-50%);background:rgba(8,6,7,.94);border:1px solid #5a1d1d;border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 60px rgba(255,40,40,.18);font:12.5px/1.75 var(--mono);color:#d9d2ca;overflow:hidden;pointer-events:auto}
+.ck-term header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #2a1515;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#a58f86}
+.ck-term header i{width:10px;height:10px;border-radius:50%;background:#ff4d4d;display:inline-block}
+.ck-term header i+i{background:#f2b705}.ck-term header i+i+i{background:#3ddc84}
+.ck-term header b{margin-left:auto;color:#ff6b6b;font-weight:700}
+.ck-term header b.ok{color:#3ddc84}
+.ck-log{padding:12px 16px 14px;min-height:250px;max-height:52vh;overflow:auto}
+.ck-log div{white-space:pre-wrap;word-break:break-word}
+.ck-log .t{color:#6d645c}.ck-log .e{color:#ff6b6b}.ck-log .w{color:#f2b705}.ck-log .o{color:#3ddc84}.ck-log .i{color:#7cc4ff}
+.ck-sim{position:absolute;left:50%;top:18px;transform:translateX(-50%);font:700 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#fff;background:#b31212;border-radius:99px;padding:7px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
+.ck-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483001;background:#0d1410;border:1px solid #1f5a37;color:#c9f5da;border-radius:14px;padding:13px 18px;font:600 12px var(--mono);letter-spacing:.06em;box-shadow:0 20px 50px rgba(0,0,0,.6);max-width:calc(100vw - 28px);text-align:center}
+.ck-toast b{color:#3ddc84}
+</style>
+<section id="crash">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">// Chaos Test</div><h2 class="big" style="font-size:clamp(44px,7vw,84px)">Break My Site</h2></div><p>One big red button. Ten seconds of panic. A full recovery.</p></div>
+    <div class="ck-box">
+      <div>
+        <small>Simulation &middot; nothing real breaks</small>
+        <h3>Go on. Press it.<br><em>Crash production.</em></h3>
+        <p>Every developer fears this button. Press it and this page goes down in front of you. Then watch what a good on-call playbook does: detect it, stop the damage, roll back, replay the payments safely and bring everything back.</p>
+        <div class="ck-note">Runs only in your browser. No server is touched.</div>
+      </div>
+      <div class="ck-btnwrap">
+        <div class="ck-cage"><span class="ck-ring" aria-hidden="true"></span><button class="ck-btn" id="ckBtn" type="button" aria-describedby="ckHint">Crash<br>Prod<small>Simulation</small></button></div>
+        <div id="ckHint" class="ck-note">Takes about 10 seconds. The page comes back on its own.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const btn = document.getElementById('ckBtn'); if (!btn) return;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // pick the things on screen that will fall: sample a grid of points and climb to a sensible block
+  function pieces() {
+    const W = innerWidth, H = innerHeight, got = new Set();
+    for (let gy = 0; gy < 9; gy++) for (let gx = 0; gx < 11; gx++) {
+      let el = document.elementFromPoint((gx + .5) / 11 * W, (gy + .5) / 9 * H);
+      while (el && el !== document.body && el !== document.documentElement) {
+        const r = el.getBoundingClientRect(), a = r.width * r.height;
+        if (a < W * H * .22 && r.width < W * .8 && a > 600) break;
+        el = el.parentElement;
+      }
+      if (el && el !== document.body && el !== document.documentElement && !el.closest('.ck-ov,.ck-toast,canvas.sf-cv')) got.add(el);
+    }
+    let list = [...got]; list = list.filter(a => !list.some(b => b !== a && b.contains(a)));
+    // fixed space background canvases are not part of the page content
+    return list.filter(el => { const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.display !== 'contents'; }).slice(0, 90);
+  }
+  function glitch(cv) {
+    const g = cv.getContext('2d'); let on = true, t0 = performance.now(), level = 1;
+    const size = () => { cv.width = innerWidth; cv.height = innerHeight; }; size();
+    (function f(now) {
+      if (!on) return; const t = Math.max(0, now - t0), W = cv.width, H = cv.height;
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = 'rgba(120,0,0,' + (.16 * level + .06 * Math.sin(t / 60)) + ')'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 14 * level; i++) {
+        const y = Math.random() * H, h = 2 + Math.random() * 26;
+        g.fillStyle = Math.random() < .5 ? 'rgba(255,40,60,' + (.18 * level) + ')' : 'rgba(40,220,255,' + (.12 * level) + ')';
+        g.fillRect((Math.random() - .5) * 60, y, W, h);
+      }
+      g.fillStyle = 'rgba(255,255,255,' + (.035 * level) + ')'; for (let y = (t / 8) % 4; y < H; y += 4) g.fillRect(0, y, W, 1);
+      if (Math.random() < .05 * level) { g.fillStyle = 'rgba(255,0,0,.2)'; g.fillRect(0, 0, W, H); }
+      requestAnimationFrame(f);
+    })(t0);
+    addEventListener('resize', size);
+    return { set: v => level = v, stop: () => { on = false; removeEventListener('resize', size); } };
+  }
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return; btn.disabled = true;
+    const T0 = performance.now(), stamp = () => { const s = (performance.now() - T0) / 1000; return '[' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + (s % 60).toFixed(1).padStart(4, '0') + ']'; };
+    const html = document.documentElement, oldOv = html.style.overflow;
+    const P = pieces().map(el => ({ el, style: el.getAttribute('style'), x: 0, y: 0, r: 0, vx: (Math.random() - .5) * 5, vy: -Math.random() * 5, vr: (Math.random() - .5) * 7, delay: Math.random() * 900 }));
+    // 1. the hit: the page shakes, then falls apart
+    html.style.overflow = 'hidden';
+    const ov = document.createElement('div'); ov.className = 'ck-ov'; ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
+    const gl = glitch(ov.querySelector('canvas'));
+    P.forEach(p => { p.el.style.willChange = 'transform'; });
+    let falling = true, tf = performance.now();
+    (function fall(now) {
+      if (!falling) return; const dt = Math.min(2.2, Math.max(0, now - tf) / 16.7); tf = now; const age = now - T0;
+      P.forEach(p => {
+        if (age < 500) { p.x = (Math.random() - .5) * 10; p.y = (Math.random() - .5) * 8; }
+        else if (age - 500 > p.delay) { p.vy += .55 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
+        if (p.y < innerHeight * 1.6) p.el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + p.r.toFixed(1) + 'deg)';
+      });
+      requestAnimationFrame(fall);
+    })(tf);
+    await sleep(1300);
+    // 2. the on-call playbook, line by line
+    const term = document.createElement('div'); term.className = 'ck-term'; term.setAttribute('role', 'log'); term.setAttribute('aria-live', 'polite');
+    term.innerHTML = '<header><i></i><i></i><i></i>&nbsp; incident-01 &middot; on-call terminal<b>SEV-1 &middot; DOWN</b></header><div class="ck-log"></div>';
+    const sim = document.createElement('div'); sim.className = 'ck-sim'; sim.textContent = 'Simulation · your page is fine';
+    ov.append(sim, term);
+    const log = term.querySelector('.ck-log'), state = term.querySelector('header b');
+    const line = (c, txt) => { const d = document.createElement('div'); d.innerHTML = '<span class="t">' + stamp() + '</span> <span class="' + c + '">' + txt + '</span>'; log.appendChild(d); log.scrollTop = log.scrollHeight; };
+    const steps = [
+      ['e', 'GET / &rarr; 503 Service Unavailable', 450],
+      ['e', 'health check /health failed (3 of 3 tries)', 550],
+      ['w', 'alert sent to on-call engineer (that is me)', 600],
+      ['w', 'circuit breaker OPEN: new payments paused, no half bookings', 700],
+      ['i', 'rolling back to the last good deploy&hellip;', 900],
+      ['i', 'rollback done. warming up servers&hellip;', 650],
+      ['i', 'replaying payment webhooks: idempotent, 0 duplicates', 750],
+      ['o', 'circuit breaker CLOSED: payments flowing again', 500],
+      ['o', 'health check OK', 400]
+    ];
+    for (const [c, t, w] of steps) { line(c, t); await sleep(w); if (c === 'i') gl.set(.45); if (c === 'o') gl.set(.15); }
+    const down = ((performance.now() - T0) / 1000).toFixed(1);
+    state.textContent = 'RESOLVED'; state.classList.add('ok');
+    line('o', 'all systems normal &middot; downtime ' + down + ' s');
+    await sleep(900);
+    // 3. everything flies back into place on a spring
+    falling = false;
+    const sx = P.map(p => [p.x, p.y, p.r]), D = 1500, t1 = performance.now();
+    const back = k => 1 - Math.pow(2, -9 * k) * Math.cos(k * 9.5);   // springy settle
+    await new Promise(done => (function ret(now) {
+      const k = Math.min(1, Math.max(0, now - t1) / D), e = back(k);
+      P.forEach((p, i) => { const [x, y, r] = sx[i]; p.el.style.transform = 'translate(' + (x * (1 - e)).toFixed(1) + 'px,' + (y * (1 - e)).toFixed(1) + 'px) rotate(' + (r * (1 - e)).toFixed(1) + 'deg)'; });
+      ov.style.opacity = (1 - k).toFixed(3);
+      if (k < 1) requestAnimationFrame(ret); else done();
+    })(t1));
+    // 4. put every element back exactly as it was
+    P.forEach(p => { if (p.style === null) p.el.removeAttribute('style'); else p.el.setAttribute('style', p.style); });
+    gl.stop(); ov.remove(); html.style.overflow = oldOv;
+    const toast = document.createElement('div'); toast.className = 'ck-toast'; toast.setAttribute('role', 'status');
+    toast.innerHTML = '<b>&#10003; Back online.</b> Down for ' + down + ' s. That was a simulation, nothing really broke.';
+    document.body.appendChild(toast); setTimeout(() => toast.remove(), 5200);
+    btn.disabled = false;
+  });
+})();
+</script>
+
 <!-- ============ CONTACT ============ -->
 <style>
 .cgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:start}
@@ -2483,10 +2807,10 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 })();
 
 /* dots + nav highlight */
-const SECS = ['hero','work','work2','lab','puzzle','trip','dna','skills','journey','recognition','certs','api','xray','contact','closing'];
+const SECS = ['hero','safar','work','work2','lab','puzzle','trip','dna','skills','journey','recognition','certs','api','xray','crash','contact','closing'];
 const dots = $('#dots');
 SECS.forEach(id => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Go to ' + id + ' section'); b.onclick = () => goTo(id); dots.appendChild(b); });
-const navMap = {hero:null, work:'#work', work2:'#work', lab:'#lab', puzzle:'#lab', trip:'#lab', dna:'#lab', api:'#contact', xray:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
+const navMap = {hero:null, safar:'#work', crash:'#contact', work:'#work', work2:'#work', lab:'#lab', puzzle:'#lab', trip:'#lab', dna:'#lab', api:'#contact', xray:'#contact', skills:'#skills', journey:'#journey', recognition:'#recognition', certs:'#recognition', contact:'#contact', closing:'#contact'};
 function spyUpdate(){
   const mid = window.innerHeight * 0.45; let cur = SECS[0];
   SECS.forEach(id => { const r = document.getElementById(id).getBoundingClientRect(); if (r.top <= mid) cur = id; });
@@ -3252,20 +3576,77 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
 .pz-dot:hover span{opacity:1}
 @media(max-width:860px){.pz{top:78px;right:10px}.pz-chip .pz-txt{display:none}.pz-chip{padding:8px 11px 8px 9px}}
 @media(prefers-reduced-motion:reduce){.pz-star::after,.pz-dot::before{animation:none}.pz-dot{transition:none}}
-@media print{.pz,.pz-sky{display:none!important}}
+.pz-ships{position:fixed;inset:0;pointer-events:none;z-index:38;overflow:hidden}
+.pz-ship{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;opacity:0}
+.pz-ship svg{width:30px;height:30px;display:block;overflow:visible;filter:drop-shadow(0 0 6px rgba(124,196,255,.7))}
+.pz-ship span{position:absolute;left:34px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 10px var(--mono);letter-spacing:.06em;color:#cfe6ff;background:rgba(11,14,22,.95);border:1px solid #2b3550;border-radius:8px;padding:4px 8px;opacity:0;pointer-events:none}
+.pz-ship:hover span{opacity:1}
+@media print{.pz,.pz-sky,.pz-ships{display:none!important}}
 </style>
 <script>
 (() => {
   const local = /^(localhost|127\.)/.test(location.hostname);
   const bot = navigator.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse|vercel|screenshot|prerender|facebookexternalhit|embedly/i.test(navigator.userAgent);
   if (local || bot || !('fetch' in window)) return;
-  const NAMES = { hero: 'Home', work: 'Projects', work2: 'Projects', lab: 'Live Lab', puzzle: 'Fix My Server', trip: 'Ride a Request', dna: 'Code DNA', skills: 'Skills', journey: 'Process', recognition: 'Recognition', certs: 'Certificates', api: 'API', xray: 'X-Ray', contact: 'Contact', closing: 'Contact' };
+  const NAMES = { hero: 'Home', work: 'Projects', work2: 'Projects', lab: 'Live Lab', puzzle: 'Fix My Server', trip: 'Ride a Request', dna: 'Code DNA', skills: 'Skills', journey: 'Process', safar: 'Space Safar', crash: 'Break My Site', recognition: 'Recognition', certs: 'Certificates', api: 'API', xray: 'X-Ray', contact: 'Contact', closing: 'Contact' };
   let id; try { id = sessionStorage.getItem('pz_id'); if (!id) { id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); sessionStorage.setItem('pz_id', id); } } catch (e) { id = Math.random().toString(36).slice(2, 14); }
   let DN = null; try { DN = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
   const where = c => { if (!c || c.length !== 2) return ''; try { return DN ? DN.of(c) : c; } catch (e) { return c; } };
   const who = c => 'A visitor' + (where(c) ? ' from ' + where(c) : '');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let ui = null, sky = null, others = [], lastSent = 0, lastSec = '', timer = null, alive = true;
+  // ---- your mouse path, shared so others see you as a spaceship (desktop mouse only)
+  const fine = matchMedia('(pointer:fine)').matches;
+  let path = [], seq = 0, mx = -1, my = -1, moved = false;
+  if (fine) {
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; moved = true; } }, { passive: true });
+    setInterval(() => {
+      if (!moved || document.hidden) return; moved = false;
+      const S = typeof SECS !== 'undefined' ? SECS : [];
+      for (let i = 0; i < S.length; i++) {
+        const el = document.getElementById(S[i]); if (!el) continue; const r = el.getBoundingClientRect();
+        if (my >= r.top && my < r.bottom && r.height > 0) { path.push([i, +(mx / innerWidth).toFixed(3), +((my - r.top) / r.height).toFixed(3)]); break; }
+      }
+      if (path.length > 40) path = path.slice(-40);
+    }, 120);
+  }
+  const fast = () => fine && others.length > 0;
+  // ---- other visitors' paths, replayed a few seconds late as little rockets
+  let fleet = null; const ships = {}, STEP = 120; let flying = false;
+  const ROCKET = '<svg viewBox="-15 -15 30 30" aria-hidden="true"><path class="fl" d="M-3.2 7 L0 15 L3.2 7 Z" fill="#ffb15c"/><path d="M0 -13 C5 -8 5.5 -1 4.5 7 L-4.5 7 C-5.5 -1 -5 -8 0 -13 Z" fill="#dfe9ff" stroke="#7cc4ff" stroke-width="1"/><circle cx="0" cy="-3" r="2.2" fill="#1b2a4a" stroke="#7cc4ff" stroke-width=".8"/><path d="M-4.5 2 L-8.5 8 L-4.5 7 Z M4.5 2 L8.5 8 L4.5 7 Z" fill="#7cc4ff"/></svg>';
+  function fleetUpdate() {
+    if (!fleet) { fleet = document.createElement('div'); fleet.className = 'pz-ships'; fleet.setAttribute('aria-hidden', 'true'); document.body.appendChild(fleet); }
+    const seen = new Set(), now = performance.now();
+    others.forEach(o => {
+      const k = o.k; seen.add(k); let sh = ships[k];
+      if (!sh) { const el = document.createElement('div'); el.className = 'pz-ship'; el.innerHTML = ROCKET + '<span></span>'; fleet.appendChild(el); sh = ships[k] = { el, fl: el.querySelector('.fl'), pts: null, q: -1, start: 0, x: 0, y: 0, a: 0, op: 0 }; }
+      sh.el.querySelector('span').textContent = who(o.c) + ' · ' + (NAMES[o.s] || 'Home');
+      if (Array.isArray(o.p) && o.p.length && o.q !== sh.q) { sh.q = o.q; sh.pts = o.p; sh.start = now; }
+    });
+    Object.keys(ships).forEach(k => { if (!seen.has(k)) { ships[k].el.remove(); delete ships[k]; } });
+    if (!flying && Object.keys(ships).length) { flying = true; requestAnimationFrame(fly); }
+  }
+  function where2(pt) {
+    const S = typeof SECS !== 'undefined' ? SECS : [], el = document.getElementById(S[pt[0]]); if (!el) return null;
+    const r = el.getBoundingClientRect(); return [pt[1] * innerWidth, r.top + pt[2] * r.height];
+  }
+  function fly(now) {
+    const keys = Object.keys(ships); if (!keys.length) { flying = false; return; }
+    keys.forEach(k => {
+      const sh = ships[k]; if (!sh.pts) { sh.el.style.opacity = 0; return; }
+      const t = Math.max(0, now - sh.start) / STEP, n = sh.pts.length, i = Math.min(n - 1, Math.floor(t)), f = i < n - 1 ? t - i : 0;
+      const A = where2(sh.pts[i]), B = where2(sh.pts[Math.min(n - 1, i + 1)]); if (!A || !B) return;
+      const x = A[0] + (B[0] - A[0]) * f, y = A[1] + (B[1] - A[1]) * f, dx = x - sh.x, dy = y - sh.y, sp = Math.hypot(dx, dy);
+      if (sp > .4) { let want = Math.atan2(dy, dx) * 180 / Math.PI + 90, diff = ((want - sh.a + 540) % 360) - 180; sh.a += diff * .2; }
+      sh.x = x; sh.y = y;
+      const idle = Math.max(0, now - sh.start - n * STEP), onScreen = y > -20 && y < innerHeight + 20;
+      const want = onScreen ? (idle > 6000 ? Math.max(0, 1 - (idle - 6000) / 1500) : 1) : 0; sh.op += (want - sh.op) * .12;
+      sh.el.style.opacity = sh.op.toFixed(3); sh.el.style.pointerEvents = sh.op > .5 ? 'auto' : 'none';
+      sh.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + sh.a.toFixed(1) + 'deg)';
+      const burn = idle > 0 ? .35 : .7 + Math.min(.6, sp / 12); sh.fl.setAttribute('transform', 'scale(1,' + (burn * (.8 + Math.random() * .4)).toFixed(2) + ')');
+    });
+    requestAnimationFrame(fly);
+  }
   function section() {
     const S = typeof SECS !== 'undefined' ? SECS : [], mid = innerHeight * .45; let cur = 'hero';
     S.forEach(s => { const el = document.getElementById(s); if (el && el.getBoundingClientRect().top <= mid) cur = s; });
@@ -3290,7 +3671,7 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
     ui.querySelector('.pz-txt').textContent = n === 1 ? 'other person here now' : 'others here now';
     ui.querySelector('.pz-chip').setAttribute('aria-label', n + (n === 1 ? ' other person is' : ' other people are') + ' on this page right now');
     ui.querySelector('.pz-list').innerHTML = '<h4>Exploring right now</h4>' + others.map(o => '<div><i class="pz-star"></i>' + esc(who(o.c)) + '<em>' + esc(NAMES[o.s] || 'Home') + '</em></div>').join('') + '<p>Live, anonymous. Only the section someone is reading is shared, no names.</p>';
-    placeStars();
+    placeStars(); fleetUpdate();
   }
   // each visitor is a star next to the section dot they are reading
   function placeStars() {
@@ -3314,19 +3695,145 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
     if (!alive || document.hidden) return;
     const s = section(), now = Date.now();
     if (!force && s === lastSec && now - lastSent < 14000) return;
-    if (now - lastSent < 4000) { clearTimeout(timer); timer = setTimeout(() => beat(true), 4000 - (now - lastSent)); return; }
+    const gap = fast() ? 2500 : 4000; if (now - lastSent < gap) { clearTimeout(timer); timer = setTimeout(() => beat(true), gap - (now - lastSent)); return; }
     lastSent = now; lastSec = s;
-    fetch('/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, s }) })
+    fetch('/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(path.length ? { id, s, q: ++seq, p: path.splice(0) } : { id, s }) })
       .then(r => r.status === 200 ? r.json() : null).then(d => { if (!d || !Array.isArray(d.others)) return; others = d.others; render(); })
       .catch(() => {});
   }
   setTimeout(() => beat(true), 1500);
-  setInterval(() => beat(true), 15000);
+  setInterval(() => { if (Date.now() - lastSent >= (fast() ? 3500 : 15000)) beat(true); }, 1000);
   let st = null; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => beat(false), 1200); }, { passive: true });
   addEventListener('resize', placeStars);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(true); });
   addEventListener('pagehide', () => { alive = false; try { fetch('/presence', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, leave: 1 }) }); } catch (e) {} });
   addEventListener('pageshow', e => { if (e.persisted) { alive = true; beat(true); } });
+})();
+</script>
+
+<!-- ============ HAND CONTROL: DRIVE THE PAGE WITH YOUR HAND (WEBCAM, ON DEVICE) ============ -->
+<style>
+.hc-cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #ffbf85;background:rgba(255,154,92,.18);box-shadow:0 0 18px rgba(255,154,92,.6);z-index:2147482000;pointer-events:none;display:none}
+.hc-cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}
+.hc-cur.pinch{background:rgba(255,154,92,.65);border-color:#fff}
+.hc-cur.scroll{border-style:dashed;border-color:#7cc4ff;box-shadow:0 0 18px rgba(124,196,255,.6)}
+.hc-cur.pause{opacity:.35}
+.hc-pan{position:fixed;left:18px;bottom:18px;z-index:2147482001;width:250px;border:1px solid #3a302a;border-radius:16px;background:rgba(10,9,10,.95);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;font:11px/1.55 var(--mono);color:#cfc6ba}
+.hc-pan .vid{position:relative;aspect-ratio:4/3;background:#000}
+.hc-pan video,.hc-pan canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.hc-pan .bd{padding:10px 12px 12px}
+.hc-pan .st{font-weight:700;color:#ffbf85;letter-spacing:.06em;margin-bottom:6px}
+.hc-pan .st.err{color:#ff7b7b}
+.hc-pan ul{list-style:none;margin:0 0 10px;padding:0;color:#a49a8f;font-size:10.5px}
+.hc-pan li b{color:#efe6da;font-weight:700}
+.hc-pan .row{display:flex;gap:8px}
+.hc-pan button{flex:1;border:1px solid #3a302a;background:#16120f;color:#efe6da;border-radius:9px;padding:8px 10px;font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.hc-pan button:hover{border-color:var(--a);color:var(--a)}
+.hc-pan button.go{background:var(--a);border-color:var(--a);color:#160a00}
+.hc-pan .pv{font-size:10px;color:#7f766c;margin-top:8px}
+.hc-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.hc-pan{left:10px;right:10px;width:auto;bottom:10px}.hc-pan .vid{aspect-ratio:16/9}}
+@media print{.hc-pan,.hc-cur{display:none!important}}
+</style>
+<script>
+(() => {
+  const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  const box = document.querySelector('#hero .hero-btns'); if (!box) return;
+  const open = document.createElement('button'); open.type = 'button'; open.className = 'btn ghost hc-btn';
+  open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg>Control with your hand';
+  box.appendChild(open);
+  let pan = null, cur = null, stream = null, lm = null, running = false, raf = 0, lastVT = -1;
+  const S = { x: innerWidth / 2, y: innerHeight / 2, mode: '', pinched: false, lastClick: 0 };
+  function ui() {
+    if (pan) { pan.style.display = ''; return; }
+    pan = document.createElement('div'); pan.className = 'hc-pan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Hand control');
+    pan.innerHTML = '<div class="vid" hidden><video playsinline muted></video><canvas></canvas></div><div class="bd"><div class="st" aria-live="polite">Hand control</div>' +
+      '<ul><li><b>&#9757; Point</b> to move the cursor</li><li><b>&#129295; Pinch</b> to click</li><li><b>&#9995; Open palm</b> up or down to scroll</li><li><b>&#9994; Fist</b> to pause</li></ul>' +
+      '<div class="row"><button class="hc-go go" type="button">Start camera</button><button class="x" type="button">Close</button></div>' +
+      '<div class="pv">Your camera stays on your device. Nothing is recorded or uploaded.</div></div>';
+    document.body.appendChild(pan);
+    cur = document.createElement('div'); cur.className = 'hc-cur'; cur.setAttribute('aria-hidden', 'true'); document.body.appendChild(cur);
+    pan.querySelector('.hc-go').onclick = () => running ? stop() : start();
+    pan.querySelector('.x').onclick = () => { stop(); pan.style.display = 'none'; };
+  }
+  const status = (t, err) => { const el = pan.querySelector('.st'); el.textContent = t; el.classList.toggle('err', !!err); };
+  async function start() {
+    const go = pan.querySelector('.hc-go'); go.disabled = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { status('This browser has no camera access.', 1); go.disabled = false; return; }
+    try {
+      status('Asking for your camera…');
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+    } catch (e) { status(e && e.name === 'NotAllowedError' ? 'Camera blocked. Allow it in the address bar and try again.' : 'No camera found.', 1); go.disabled = false; return; }
+    const v = pan.querySelector('video'); v.srcObject = stream; pan.querySelector('.vid').hidden = false;
+    try { await v.play(); } catch (e) {}
+    try {
+      if (!lm) {
+        status('Loading the hand model (first time takes a few seconds)…');
+        const vision = await import(MP + '/vision_bundle.mjs');
+        const fs = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+        const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 1 });
+        try { lm = await vision.HandLandmarker.createFromOptions(fs, opts('GPU')); } catch (e) { lm = await vision.HandLandmarker.createFromOptions(fs, opts('CPU')); }
+      }
+    } catch (e) { status('Could not load the hand model. Check your internet.', 1); cleanup(); go.disabled = false; return; }
+    if (!stream) { go.disabled = false; return; }   // closed while loading
+    running = true; go.disabled = false; go.textContent = 'Stop'; go.classList.remove('go');
+    status('Show your hand to the camera'); cur.style.display = 'block'; loop();
+  }
+  function cleanup() {
+    running = false; cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+    if (pan) { const v = pan.querySelector('video'); v.srcObject = null; pan.querySelector('.vid').hidden = true; }
+    if (cur) cur.style.display = 'none';
+  }
+  function stop() { cleanup(); if (!pan) return; const go = pan.querySelector('.hc-go'); go.textContent = 'Start camera'; go.classList.add('go'); status('Hand control is off'); }
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const up = (h, tip, pip) => d(h[tip], h[0]) > d(h[pip], h[0]) * 1.12;   // finger stretched out, away from the wrist
+  function draw(h) {
+    const c = pan.querySelector('canvas'), g = c.getContext('2d'), W = c.width = c.clientWidth, H = c.height = c.clientHeight;
+    g.clearRect(0, 0, W, H); if (!h) return;
+    const L = [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]];
+    g.strokeStyle = 'rgba(255,191,133,.9)'; g.lineWidth = 2; L.forEach(s => { g.beginPath(); s.forEach((k, i) => { const x = h[k].x * W, y = h[k].y * H; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); });
+    g.fillStyle = '#fff'; h.forEach(p => { g.beginPath(); g.arc(p.x * W, p.y * H, 2.4, 0, 6.3); g.fill(); });
+  }
+  function click(x, y) {
+    cur.style.display = 'none'; let el = document.elementFromPoint(x, y); cur.style.display = 'block';
+    if (!el || pan.contains(el)) return;
+    const t = el.closest('a,button,[role="button"],input,select,textarea,label,summary,[onclick],[tabindex]') || el;
+    try { t.focus({ preventScroll: true }); } catch (e) {}
+    t.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: x, clientY: y }));
+    t.click();
+  }
+  function loop() {
+    if (!running) return;
+    raf = requestAnimationFrame(loop);
+    const v = pan.querySelector('video'); if (v.readyState < 2 || v.currentTime === lastVT) return; lastVT = v.currentTime;
+    let r; try { r = lm.detectForVideo(v, performance.now()); } catch (e) { return; }
+    const h = r && r.landmarks && r.landmarks[0]; draw(h);
+    if (!h) { S.mode = ''; cur.className = 'hc-cur pause'; status('Show your hand to the camera'); return; }
+    const size = d(h[0], h[9]) || .1, idx = up(h, 8, 6), mid = up(h, 12, 10), ring = up(h, 16, 14), pink = up(h, 20, 18);
+    const pinch = d(h[4], h[8]) / size < .33;
+    let mode = 'point';
+    if (idx && mid && ring && pink && !pinch) mode = 'scroll';
+    else if (!idx && !mid && !ring && !pink && !pinch) mode = 'pause';
+    // cursor follows the index fingertip; the picture is mirrored so moving right goes right
+    const map = (u, a, b) => Math.min(1, Math.max(0, (u - a) / (b - a)));
+    const tx = map(1 - h[8].x, .18, .82) * innerWidth, ty = map(h[8].y, .15, .75) * innerHeight;
+    if (mode !== 'pause') { const k = mode === 'scroll' ? .15 : .35; S.x += (tx - S.x) * k; S.y += (ty - S.y) * k; }
+    cur.style.transform = 'translate(' + S.x.toFixed(1) + 'px,' + S.y.toFixed(1) + 'px)';
+    if (mode === 'scroll') {
+      const off = (h[9].y - .5), dead = .08;   // palm above the middle scrolls up, below scrolls down
+      if (Math.abs(off) > dead) scrollBy(0, Math.sign(off) * (Math.abs(off) - dead) * 70);
+      status(Math.abs(off) > dead ? (off > 0 ? 'Scrolling down' : 'Scrolling up') : 'Open palm: move up or down to scroll');
+    } else if (mode === 'pause') status('Paused (fist)'); else status(pinch ? 'Click!' : 'Pointing');
+    const now = performance.now();
+    if (pinch && !S.pinched && now - S.lastClick > 700) { S.lastClick = now; click(S.x, S.y); }
+    S.pinched = pinch;
+    cur.className = 'hc-cur' + (pinch ? ' pinch' : mode === 'scroll' ? ' scroll' : mode === 'pause' ? ' pause' : '');
+  }
+  open.onclick = () => ui();
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
+  addEventListener('pagehide', cleanup);
 })();
 </script>
 

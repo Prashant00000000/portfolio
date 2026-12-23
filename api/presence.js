@@ -1,8 +1,22 @@
 // Who is on the portfolio right now. Nothing personal is stored: a random id per browser tab,
 // the section being read, and the country Vercel already knows from the IP. Entries vanish after 40 s.
 // POST /presence  { id, s }        -> heartbeat, returns the other people here now
+// POST /presence  { id, s, q, p }  -> same, plus the last few seconds of the mouse path, so other visitors
+//                                     see it as a little spaceship: p = [[section index, x 0..1, y 0..1], ...]
 // POST /presence  { id, leave: 1 } -> the tab closed
 const SET = "presence:live", INFO = "presence:info", TTL = 40000;
+// a short mouse path: at most 40 points, each [section index, x, y] with x and y between 0 and 1
+function cleanPath(p) {
+  if (!Array.isArray(p)) return null;
+  const out = [];
+  for (const pt of p.slice(0, 40)) {
+    if (!Array.isArray(pt) || pt.length !== 3) return null;
+    const [i, x, y] = pt.map(Number);
+    if (!Number.isInteger(i) || i < 0 || i > 30 || !(x >= 0 && x <= 1) || !(y >= 0 && y <= 1)) return null;
+    out.push([i, Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]);
+  }
+  return out.length ? out : null;
+}
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse|vercel|screenshot|prerender/i;
 
 async function pipeline(cmds) {
@@ -36,10 +50,11 @@ module.exports = async (req, res) => {
     if (b.leave) { await pipeline([["ZREM", SET, id], ["HDEL", INFO, id]]); return res.status(200).json({ ok: true }); }
     const s = /^[a-z0-9]{1,20}$/.test(String(b.s || "")) ? String(b.s) : "hero";
     const c = /^[A-Z]{2}$/.test(String(req.headers["x-vercel-ip-country"] || "")) ? req.headers["x-vercel-ip-country"] : "";
+    const path = cleanPath(b.p), q = Number.isInteger(b.q) && b.q >= 0 && b.q < 1e9 ? b.q : 0;
     const now = Date.now();
     const [, , , live, info] = await pipeline([
       ["ZADD", SET, now, id],
-      ["HSET", INFO, id, JSON.stringify({ s, c })],
+      ["HSET", INFO, id, JSON.stringify(path ? { s, c, q, p: path } : { s, c })],
       ["ZREMRANGEBYSCORE", SET, "-inf", now - TTL],
       ["ZRANGE", SET, 0, -1],
       ["HGETALL", INFO],
@@ -49,7 +64,7 @@ module.exports = async (req, res) => {
       const who = info[i];
       if (!alive.has(who)) { stale.push(who); continue; }
       if (who === id) continue;
-      try { const v = JSON.parse(info[i + 1]); others.push({ k: who.slice(0, 6), s: v.s, c: v.c }); } catch (e) {}
+      try { const v = JSON.parse(info[i + 1]); const o = { k: who.slice(0, 6), s: v.s, c: v.c }; if (v.p) { o.p = v.p; o.q = v.q; } others.push(o); } catch (e) {}
     }
     if (stale.length) await pipeline([["HDEL", INFO, ...stale]]).catch(() => {});
     return res.status(200).json({ here: others.length + 1, others: others.slice(0, 40) });
