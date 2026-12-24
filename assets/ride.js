@@ -4,6 +4,7 @@
 // the Hubble Ultra Deep Field in 3D, the cosmic web, and an imagined multiverse.
 // The page's own data (journey, skills, projects, contact) is shown on the way.
 import * as T from './vendor/three.module.min.js';
+import { makeOrbit } from './ride-orbit.js?v=3';
 
 const DATA = window.RIDE_DATA || {};
 const CONFIG = DATA.CONFIG || { links: {} }, LK = CONFIG.links || {};
@@ -29,14 +30,18 @@ const CH = [
   { id: 'contact', n: 'The Multiverse', t: 352 }
 ];
 const END = 396;
+const PACE = [[-99, 1], [12, 1], [14, 2], [19, 2], [21, 2], [76, 2], [79, 1.4], [122, 1.4], [125, 1.55], [179, 1.55], [181, 1.7], [188, 1.7], [190, 1.4], [196, 1.4], [197.5, 1.1], [203.5, 1.1], [205, 1.3], [216, 1.3], [219, 1.35], [284, 1.35], [287, 1.3], [314, 1.3], [317, 1.6], [350, 1.6], [353, 1.3], [366, 1.3], [368, 1], [1e7, 1]];
+function paceAt(t) { for (let i = 1; i < PACE.length; i++) if (t < PACE[i][0]) { const a = PACE[i - 1], b = PACE[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return 1; }
+function realDur(a, b) { let s = 0; for (let t = a; t < b; t += .1) s += Math.min(.1, b - t) / paceAt(t); return s; }
+const SPEEDS = [.5, 1, 1.5, 2, 3, 4, 8];
 // the ride's clock -> which scene is on screen and that scene's own clock
 // A solar system · J inside Jupiter · O outer planets · B Milky Way · C black hole · D galaxies and the cosmic web · M multiverse
 const SEG = [[-99, 137.5, 'A', -99, 137.5], [137.5, 152.5, 'J', 0, 15], [152.5, 180.5, 'A', 141, 169], [180.5, 218, 'O', 0, 37.5], [218, 286, 'B', 0, 68], [286, 316, 'C', 0, 30], [316, 352, 'D', 0, 36], [352, 1e7, 'M', 0, 1e7 - 352]];
 function segAt(g) { for (const s of SEG) if (g < s[1]) return [s[2], s[3] + (g - s[0]) * (s[4] - s[3]) / (s[1] - s[0])]; const s = SEG[SEG.length - 1]; return [s[2], g - s[0]]; }
 const LOC = [
-  [-99, 'Low Earth orbit · night side', 'Earth maps: NASA via Solar System Scope'], [11, 'Sunrise over Earth', 'Earth maps: NASA via Solar System Scope'],
+  [-99, 'Low Earth orbit · night over India', 'Earth maps: NASA via Solar System Scope'], [-7, 'Orbital sunrise · 408 km up', 'Earth maps: NASA via Solar System Scope'], [0, 'International Space Station', 'Station modelled to real size and layout'], [12, 'Leaving Earth orbit', 'Earth maps: NASA via Solar System Scope'],
   [20, 'Leaving Earth for the Moon', 'Star map: NASA/Goddard SVS, ESA Gaia'], [25, 'Lunar flyby', 'Moon map: NASA LRO via Solar System Scope'],
-  [37, 'Cruising to Mars', 'Star map: NASA/Goddard SVS, ESA Gaia'], [56, 'Mars flyby', 'Mars map: NASA via Solar System Scope'],
+  [34, 'Halley\'s Comet · cruising to Mars', 'Comet simulated: dust tail and blue ion tail'], [49, 'Cruising to Mars', 'Star map: NASA/Goddard SVS, ESA Gaia'], [56, 'Mars flyby', 'Mars map: NASA via Solar System Scope'],
   [78, 'Main asteroid belt', 'Between Mars and Jupiter · rocks simulated'], [121, 'Jupiter', 'Jupiter map: NASA Cassini via Solar System Scope'],
   [137.5, 'Inside Jupiter\'s clouds', 'Simulation'], [152.5, 'Climbing out of Jupiter', 'Jupiter map: NASA Cassini via Solar System Scope'],
   [155, 'Saturn · crossing the ring plane', 'Saturn maps: NASA Cassini via Solar System Scope'], [177.5, 'Warp drive', ''],
@@ -52,13 +57,12 @@ const LOC = [
 // the captain speaks (and the words are always shown as subtitles)
 const NAR = [
   [-15.6, 'Ladies and gentlemen, may I have your attention, please.', 1],
-  [-12.2, 'This is your captain speaking. Welcome aboard the Workflow Express.'],
-  [-8.9, 'Please fasten your seatbelts. We are about to take a ride across the universe.'],
-  [-5.3, 'Cabin crew, prepare for launch.'],
-  [1, 'On our right, the International Space Station, about four hundred kilometres above the Earth.'],
-  [7.5, 'Thousands of satellites circle our planet. One of them is the Hubble Space Telescope, which took many of the pictures on this ride.'],
-  [15, 'Sunrise. Next stop, the Moon.'],
+  [-11, 'This is your captain speaking. Please fasten your seatbelts. We are about to take a ride across the universe.'],
+  [.6, 'This is the International Space Station, four hundred kilometres above the Earth.'],
+  [5.8, 'Two astronauts are outside on a spacewalk. They are waving at us. Wave back!'],
+  [11.6, 'That is the Hubble telescope. Thousands of satellites circle our planet. Next stop, the Moon.'],
   [24, 'The Moon. Three hundred and eighty-four thousand kilometres from home.'],
+  [38.5, 'To our right, Halley\'s Comet. It comes back every seventy-six years.'],
   [50, 'Mars, the red planet. It has the tallest volcano in the solar system, Olympus Mons.'],
   [74, 'Hold on. We are entering the asteroid belt, between Mars and Jupiter.'],
   [121.5, 'Jupiter, the largest planet. More than one thousand three hundred Earths could fit inside it.'],
@@ -68,11 +72,11 @@ const NAR = [
   [157, 'Saturn\'s rings are made mostly of ice. In many places they are only about ten metres thick.'],
   [176.3, 'Next, the outer planets. Engaging warp drive.'],
   [182, 'Uranus. An ice giant that rolls around the Sun on its side.'],
-  [191, 'Neptune, the windiest planet. Its winds blow at more than two thousand kilometres per hour.'],
+  [191, 'Neptune, the windiest planet. Winds of two thousand kilometres an hour.'],
   [197.3, 'Wait. What is that? Captain to crew: we are being watched.'],
   [202.6, 'And it is gone.'],
-  [204.6, 'Behind us, the Sun is now just a bright star. We are leaving the solar system.'],
-  [208.4, 'Ahead, a wormhole. A shortcut through space, as some theories allow. Hold tight.'],
+  [204.6, 'Behind us, the Sun is just a bright star now.'],
+  [208.4, 'Ahead, a wormhole. Hold tight.'],
   [219, 'Welcome to the Milky Way, our galaxy. These are the Pillars of Creation, about six thousand five hundred light-years from Earth.'],
   [236, 'The Cosmic Cliffs of the Carina Nebula, where new stars are being born.'],
   [259, 'Now we rise above our galaxy. A hundred billion stars or more, and one of them is our Sun.'],
@@ -85,7 +89,7 @@ const NAR = [
   [353, 'Some scientists think our universe may be just one of many. A multiverse. Nobody has seen it, so this part is imagination.'],
   [364.5, 'Billions of universes. And all of them, held inside one circle.'],
   [372, 'Thank you for flying with us. This is where my work begins. Let us build something real.']
-].map(n => ({ t: n[0], s: n[1], chime: !!n[2], d: clamp(n[1].split(' ').length * .4 + 1.3, 3.4, 9) }));
+].map(n => ({ t: n[0], s: n[1], chime: !!n[2], d: clamp(n[1].split(' ').length * .4 + 1.3, 3.4, 9) * paceAt(n[0]) }));
 // sound effects on the ride's clock: thunder inside Jupiter, the visitor's hum and exit, the event horizon
 const thunder = () => { ping(70, 28, 2.2, .8, 'triangle'); ping(140, 40, .5, .35, 'sawtooth'); };
 const CUE = [6.1, 8.7, 9.6, 11.2].map(f => [137.5 + f + .25, thunder]).concat([
@@ -153,7 +157,7 @@ html.ride-on,html.ride-on body{overflow:hidden!important}
 .rd-loc{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a39d94;display:flex;align-items:center;gap:9px;flex:1;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
 .rd-loc i{width:6px;height:6px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 10px #7ee2a8;flex:none}
 .rd-loc span{overflow:hidden;text-overflow:ellipsis}.rd-loc em{font-style:normal;color:#66615b;overflow:hidden;text-overflow:ellipsis;letter-spacing:.06em;text-transform:none}
-.rd-ctl{display:flex;gap:8px}
+.rd-ctl{display:flex;gap:8px}.rd-vo .vs{display:none}
 .rd-ctl button{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#d8d2c8;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.4);border-radius:9px;padding:8px 11px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .rd-ctl button:hover{border-color:var(--a);color:var(--a2,#ffbf85)}
 .rd-ctl button.on{border-color:#7ee2a8;color:#7ee2a8}
@@ -164,6 +168,7 @@ html.ride-on,html.ride-on body{overflow:hidden!important}
 .rd-seg i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--a,#ff9a5c)}
 .rd-seg span{position:absolute;left:0;top:calc(50% - 12px);font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#77726b;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
 .rd-seg.cur span{color:#f1e9dc}.rd-seg:hover span{color:var(--a2,#ffbf85)}
+.rd-spd{display:flex;gap:2px;margin:0 6px;flex:none}.rd-spd button{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#8c867e;background:none;border:1px solid transparent;border-radius:6px;padding:5px 6px;cursor:pointer;line-height:1}.rd-spd button:hover{color:#f1e9dc}.rd-spd button.on{color:#160a00;background:var(--a,#ff9a5c);font-weight:700}
 .rd-keys{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:#69645e;white-space:nowrap;text-transform:uppercase}
 .rd-cards{position:absolute;inset:0;z-index:2;pointer-events:none}
 .rd-card{position:absolute;top:50%;left:max(4.2vw,26px);width:min(470px,36vw);padding:26px 28px 24px;border-radius:16px;background:linear-gradient(140deg,rgba(9,9,12,.84),rgba(9,9,12,.58));-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);pointer-events:auto;transform:translateY(calc(-50% + var(--y,0px)));opacity:0;will-change:opacity,transform;max-height:calc(100vh - var(--bar) * 2 - 30px);overflow:auto;scrollbar-width:none}
@@ -215,12 +220,13 @@ html.ride-on,html.ride-on body{overflow:hidden!important}
 .rd-lab span{position:absolute;left:28px;top:-46px;padding:2px 0 2px 10px;border-left:1px solid rgba(255,255,255,.55);text-shadow:0 1px 8px rgba(0,0,0,.9)}
 .rd-lab b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:#fff;text-transform:uppercase;font-weight:600}
 .rd-lab em{display:block;font-style:normal;font-size:11.5px;color:#d6cfc4;margin-top:4px;letter-spacing:.02em}
-@media(max-width:860px){.rd-keys,.rd-loc{display:none}.rd-seg span{display:none}.rd-ctl .hl{display:none}.rd-top,.rd-bot{padding:0 12px}}
+@media(max-width:860px){.rd-spd button:not(.on){display:none}.rd-spd button.on{padding:6px 9px}.rd-keys,.rd-loc{display:none}.rd-seg span{display:none}.rd-ctl .hl{display:none}.rd-top,.rd-bot{padding:0 12px}}
 @media(max-width:760px){
  .rd-card,.rd-card.rd-wide{left:10px;right:10px;width:auto;top:auto;bottom:calc(var(--bar) + 8px);transform:translateY(var(--y,0px));padding:18px 18px 16px;max-height:54vh}
  .rd-h{font-size:28px}.rd-big{font-size:42px}.rd-card p{font-size:13.5px}.rd-yr{font-size:58px}
  .rd-stats{grid-template-columns:repeat(2,1fr)}.rd-feats li{font-size:12.5px}
- .rd-ch{font-size:10px;gap:8px;letter-spacing:.14em}
+ .rd-ch{font-size:10px;gap:8px;letter-spacing:.14em}.rd-ch span{display:none}
+ .rd-ctl{gap:4px}.rd-ctl button{padding:7px 8px;letter-spacing:.06em}.rd-vo .vl{display:none}.rd-vo .vs{display:inline}
  .rd-cap{bottom:auto;top:calc(var(--bar) + 10px);font-size:13.5px;max-width:92vw}
  .rd-lab em{display:none}.rd-lab b{font-size:10.5px}
 }`;
@@ -243,21 +249,21 @@ function buildUI() {
   <div class="rd-labs" aria-hidden="true"></div><div class="rd-cap" aria-live="polite"></div>
   <div class="rd-cards" aria-live="polite"></div>
   <div class="rd-top"><div class="rd-ch"><b>01/07</b><span>Lift-off</span></div><div class="rd-loc"><i></i><span></span><em></em></div>
-   <div class="rd-ctl"><button type="button" class="rd-snd on" aria-pressed="true" title="Sound (M)">&#9835;<span class="hl"> Sound</span></button><button type="button" class="rd-4d" title="4D: the view follows your head through the webcam">4D<span class="hl"> head</span></button><button type="button" class="rd-pp" title="Pause (Space)">&#10073;&#10073;<span class="hl"> Pause</span></button><button type="button" class="rd-x" title="Exit (Esc)">&#10005;<span class="hl"> Exit</span></button></div></div>
-  <div class="rd-bot"><div class="rd-bar"></div><div class="rd-keys">Space pause · &larr; &rarr; chapters · Esc exit</div></div>
+   <div class="rd-ctl"><button type="button" class="rd-snd on" aria-pressed="true" title="Sound (M)">&#9835;<span class="hl"> Sound</span></button><button type="button" class="rd-vo on" aria-pressed="true" title="Captain's voice (V)"><span class="vl">VOICE</span><span class="vs">VO</span></button><button type="button" class="rd-cc on" aria-pressed="true" title="Captions (C)">CC</button><button type="button" class="rd-4d" title="4D: the view follows your head through the webcam">4D<span class="hl"> head</span></button><button type="button" class="rd-pp" title="Pause (Space)">&#10073;&#10073;<span class="hl"> Pause</span></button><button type="button" class="rd-x" title="Exit (Esc)">&#10005;<span class="hl"> Exit</span></button></div></div>
+  <div class="rd-bot"><div class="rd-bar"></div><div class="rd-spd" role="group" aria-label="Ride speed">${SPEEDS.map(v => '<button type="button" data-s="' + v + '"' + (v === 1 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v + 'x</button>').join('')}</div><div class="rd-keys">Space pause · &larr; &rarr; chapters · Esc exit</div></div>
   <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div>
   <div class="rd-intro"><div class="rd-in"><small>Now boarding · View my workflow</small><h2>Fasten your<br>seatbelt</h2>
-   <p>A self-driving ride from Earth orbit past every planet: into Jupiter's clouds, through Saturn's rings, out of the solar system, across the Milky Way, through a black hole, out to billions of galaxies and beyond. Your captain explains everything on the way, and my journey, skills and projects come up too. About seven minutes. Sound on.</p>
+   <p>A self-driving ride from Earth orbit past every planet: into Jupiter's clouds, through Saturn's rings, out of the solar system, across the Milky Way, through a black hole, out to billions of galaxies and beyond. Your captain explains everything on the way, and my journey, skills and projects come up too. About four and a half minutes. Sound on.</p>
    ${BELT}<button type="button" class="rd-go" disabled><span>Loading the universe 0%</span><i></i></button>
    <p class="rd-cred">Real imagery: star map NASA/Goddard SVS and ESA Gaia · Hubble (incl. Ultra Deep Field): NASA, ESA · Webb: NASA, ESA, CSA, STScI · planet maps: Solar System Scope (CC BY 4.0), from NASA mission data. Jupiter's clouds, the black hole, the cosmic web and the multiverse are simulations.</p></div>
    <button type="button" class="rd-x2" aria-label="Close">&#10005; Close</button></div>`;
   document.body.appendChild(el);
   const q = s => el.querySelector(s);
-  ui = { el, cv: q('.rd-gl'), fb: q('.rd-fb'), cards: q('.rd-cards'), labs: q('.rd-labs'), cap: q('.rd-cap'), ch: q('.rd-ch'), loc: q('.rd-loc span'), cred: q('.rd-loc em'), snd: q('.rd-snd'), d4: q('.rd-4d'), pp: q('.rd-pp'), x: q('.rd-x'),
+  ui = { el, cv: q('.rd-gl'), fb: q('.rd-fb'), cards: q('.rd-cards'), labs: q('.rd-labs'), cap: q('.rd-cap'), ch: q('.rd-ch'), loc: q('.rd-loc span'), cred: q('.rd-loc em'), snd: q('.rd-snd'), vo: q('.rd-vo'), cc: q('.rd-cc'), spd: q('.rd-spd'), d4: q('.rd-4d'), pp: q('.rd-pp'), x: q('.rd-x'),
     bar: q('.rd-bar'), hold: q('.rd-hold'), tip: q('.rd-tip'), count: q('.rd-count'), intro: q('.rd-intro'), go: q('.rd-go'), goT: q('.rd-go span'), goB: q('.rd-go i'), x2: q('.rd-x2'), bl: q('.rd-bl'), ok: q('.rd-ok') };
   // chapter bar
   CH.forEach((c, i) => {
-    const t1 = i < CH.length - 1 ? CH[i + 1].t : END, b = document.createElement('button'); b.type = 'button'; b.className = 'rd-seg'; b.style.flex = String(t1 - c.t);
+    const t1 = i < CH.length - 1 ? CH[i + 1].t : END, b = document.createElement('button'); b.type = 'button'; b.className = 'rd-seg'; b.style.flex = String(realDur(c.t, t1).toFixed(2));
     b.setAttribute('aria-label', 'Go to chapter ' + (i + 1) + ': ' + c.n); b.innerHTML = '<span>' + (i + 1) + ' · ' + esc(c.n) + '</span><i><b></b></i>';
     b.onclick = ev => { const r = b.getBoundingClientRect(), f = clamp((ev.clientX - r.left) / r.width, 0, .96); seek(c.t + (t1 - c.t) * (f < .12 ? 0 : f)); };
     ui.bar.appendChild(b); c.seg = b; c.fill = b.querySelector('b');
@@ -265,6 +271,9 @@ function buildUI() {
   ui.x.onclick = ui.x2.onclick = close;
   ui.pp.onclick = () => setPause(!S.paused);
   ui.snd.onclick = () => setSound(!AU.want);
+  ui.vo.onclick = () => setVoice(!VO.on); ui.cc.onclick = () => setCC(!S.cc);
+  ui.spd.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.s; setSpeed(v === S.spd && matchMedia('(max-width:860px)').matches ? SPEEDS[(SPEEDS.indexOf(v) + 1) % SPEEDS.length] : v); });
+  try { if (localStorage.getItem('rideVO') === '0') setVoice(false); if (localStorage.getItem('rideCC') === '0') setCC(false); } catch (e) {}
   ui.d4.onclick = () => head.on ? headStop() : headStart();
   ui.go.onclick = launch;
   ui.cards.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.rd-card')) S.hold = true; });
@@ -288,6 +297,10 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') { e.preventDefault(); const i = chIndex(S.t); if (i < CH.length - 1) seek(CH[i + 1].t); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); const i = chIndex(S.t); seek(S.t - CH[i].t > 3 || i === 0 ? CH[i].t : CH[i - 1].t); }
   else if (e.key === 'm' || e.key === 'M') setSound(!AU.want);
+  else if (e.key === 'v' || e.key === 'V') setVoice(!VO.on);
+  else if (e.key === 'c' || e.key === 'C') setCC(!S.cc);
+  else if (e.key === '+' || e.key === '=' || e.key === '.' || e.key === '>') setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(S.spd) + 1)]);
+  else if (e.key === '-' || e.key === '_' || e.key === ',' || e.key === '<') setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(S.spd) - 1)]);
 }
 function openCase(k) {
   const pm = document.getElementById('pm'); if (!pm) return;
@@ -295,24 +308,32 @@ function openCase(k) {
 }
 
 /* ============================== state ============================== */
-const S = { on: false, state: 'intro', t: -16, rate: 0, paused: false, hold: false, pm: false, startAt: 0, counted: false, gl: false, ready: false, flash: 0, fbOn: false, lastCh: -1, lastLoc: -1, prevT: -99, capI: -1 };
+const S = { on: false, state: 'intro', t: -16, rate: 0, paused: false, hold: false, pm: false, startAt: 0, counted: false, gl: false, ready: false, flash: 0, fbOn: false, lastCh: -1, lastLoc: -1, prevT: -99, capI: -1, spd: 1, cc: true };
+function setSpeed(v) { S.spd = v; ui.spd.querySelectorAll('button').forEach(b => { const on = +b.dataset.s === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (v > 2) hush(); }
+function setVoice(on) { VO.on = on; ui.vo.classList.toggle('on', on); ui.vo.setAttribute('aria-pressed', String(on)); if (!on) hush(); try { localStorage.setItem('rideVO', on ? '1' : '0'); } catch (e) {} }
+function setCC(on) { S.cc = on; ui.cc.classList.toggle('on', on); ui.cc.setAttribute('aria-pressed', String(on)); try { localStorage.setItem('rideCC', on ? '1' : '0'); } catch (e) {} }
 const eyeIn = { x: 0, y: 0 }, eye = { x: 0, y: 0 }, head = { on: false, x: 0, y: 0 };
 function chIndex(t) { let i = 0; CH.forEach((c, k) => { if (t >= c.t) i = k; }); return i; }
 function setPause(p) { if (p && !S.paused) hush(); S.paused = p; ui.pp.innerHTML = p ? '&#9654;<span class="hl"> Play</span>' : '&#10073;&#10073;<span class="hl"> Pause</span>'; ui.pp.classList.toggle('on', p); }
 function seek(t) { S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
 
 /* ============================== the captain's voice: the browser's own speech, subtitles always ============================== */
-const VO = { voice: null, ok: 'speechSynthesis' in window };
+const VO = { voice: null, ok: 'speechSynthesis' in window, on: true, busy: false, q: null, qt: 0, end: 0 };
 function pickVoice() {
   if (!VO.ok) return; const vs = speechSynthesis.getVoices(), en = vs.filter(v => /^en/i.test(v.lang));
   VO.voice = en.find(v => /Google UK English Male|Daniel|Microsoft (Ryan|Guy|George|Thomas|Christopher|Eric|Davis|Andrew|Brian)/i.test(v.name)) || en.find(v => /en-GB/i.test(v.lang) && /male/i.test(v.name)) || en.find(v => /en-GB/i.test(v.lang)) || en[0] || null;
 }
 if (VO.ok) { pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickVoice); }
 function say(s) {
-  if (!VO.ok || !AU.want || !S.on) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); if (!VO.voice) pickVoice(); if (VO.voice) { u.voice = VO.voice; u.lang = VO.voice.lang; } else u.lang = 'en-GB'; u.rate = .94; u.pitch = .8; u.volume = 1; speechSynthesis.speak(u); } catch (e) {}
+  if (!VO.ok || !AU.want || !VO.on || !S.on || S.spd > 2) return;
+  if (VO.busy && performance.now() < VO.end) { VO.q = s; VO.qt = performance.now(); return; }
+  speak(s);
 }
-function hush() { try { if (VO.ok) speechSynthesis.cancel(); } catch (e) {} }
+function speak(s) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); VO.busy = true; VO.end = performance.now() + s.split(' ').length * 520 + 2500;
+    u.onend = u.onerror = () => { VO.busy = false; const n = VO.q; VO.q = null; if (n && performance.now() - VO.qt < 7000 && S.on && VO.on && !S.paused) speak(n); }; if (!VO.voice) pickVoice(); if (VO.voice) { u.voice = VO.voice; u.lang = VO.voice.lang; } else u.lang = 'en-GB'; u.rate = .94 * clamp(S.spd, .8, 1.45); u.pitch = .8; u.volume = 1; speechSynthesis.speak(u); } catch (e) {}
+}
+function hush() { VO.q = null; VO.busy = false; try { if (VO.ok) speechSynthesis.cancel(); } catch (e) {} }
 function chime() { ping(988, 986, 1.1, .16); setTimeout(() => ping(784, 783, 1.5, .16), 520); }
 
 export async function open(chId) {
@@ -455,7 +476,7 @@ function hud(dt) {
   let ci2 = -1; if (S.state === 'play') for (let k = 0; k < NAR.length; k++) if (t >= NAR[k].t && t < NAR[k].t + NAR[k].d) ci2 = k;
   if (ci2 !== S.capI) { S.capI = ci2; if (ci2 >= 0) ui.cap.innerHTML = '<b>Captain</b>' + esc(NAR[ci2].s); }
   const ca2 = ci2 >= 0 ? ss((t - NAR[ci2].t) / .35) * ss((NAR[ci2].t + NAR[ci2].d - t) / .5) : 0;
-  ui.cap.style.opacity = ca2.toFixed(3);
+  ui.cap.style.opacity = S.cc ? ca2.toFixed(3) : '0';
 }
 
 /* ============================== engine ============================== */
@@ -489,7 +510,7 @@ function step(dt) {
   if (S.pm) { const pm = document.getElementById('pm'); if (!pm || !pm.classList.contains('open')) { S.pm = false; if (pm) pm.style.zIndex = ''; } }
   const target = S.state === 'play' && !S.paused && !S.hold && !S.pm ? 1 : 0;
   S.rate += (target - S.rate) * (1 - Math.exp(-dt * (target ? 2.2 : 5)));
-  if (S.state === 'play') S.t += dt * S.rate;
+  if (S.state === 'play') S.t += dt * S.rate * paceAt(S.t) * S.spd;
   if (S.t > END + 600) S.t = END + 600;
   S.flash = Math.max(0, S.flash - dt * 1.6);
 }
@@ -497,8 +518,8 @@ function step(dt) {
 async function engine() {
   const cv = ui.cv;
   const R = new T.WebGLRenderer({ canvas: cv, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
-  R.autoClear = false; R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.SRGBColorSpace; R.setClearColor(0x000000, 0);
-  const maxPR = LOW ? 1 : 1.5; let PR = Math.min(devicePixelRatio || 1, maxPR); R.setPixelRatio(PR);
+  R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.SRGBColorSpace; R.setClearColor(0x000000, 0);
+  const maxPR = LOW ? 1 : 2; let PR = LOW ? Math.min(devicePixelRatio || 1, 1) : Math.min(Math.max(devicePixelRatio || 1, 1) * 1.25, maxPR); R.setPixelRatio(PR);
   const cam = new T.PerspectiveCamera(50, 1, .05, 30000);
   const scene = new T.Scene();
   const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -777,10 +798,10 @@ async function engine() {
   }
   // Earth: NASA day map, city lights at night, moving clouds, ocean glint, blue limb
   const E0 = V(0, 0, 0), RE = 10;
-  const earthU = { tDay: { value: grey }, tNight: { value: black }, tCloud: { value: black }, uSun: { value: SUNP }, uT: { value: 0 } };
+  const earthU = { tDay: { value: grey }, tNight: { value: black }, tCloud: { value: black }, uSun: { value: SUNP }, uT: { value: 0 }, uNL: { value: 1 } };
   const earth = new T.Mesh(new T.SphereGeometry(RE, 160, 96), new T.ShaderMaterial({
     uniforms: earthU, vertexShader: PV,
-    fragmentShader: `uniform sampler2D tDay,tNight,tCloud; uniform vec3 uSun; uniform float uT; varying vec2 vUv; varying vec3 vN,vW;
+    fragmentShader: `uniform sampler2D tDay,tNight,tCloud; uniform vec3 uSun; uniform float uT,uNL; varying vec2 vUv; varying vec3 vN,vW;
     void main(){ vec3 N=normalize(vN), L=normalize(uSun-vW), V=normalize(cameraPosition-vW); float NL=dot(N,L), NV=max(dot(N,V),0.);
       vec3 day=texture(tDay,vUv).rgb; vec2 cu=vUv+vec2(uT*.0009,0.); float cl=texture(tCloud,cu).r; float cs=texture(tCloud,cu+vec2(.0016,.0008)).r;
       float dl=smoothstep(-.12,.22,NL); float dif=max(NL,0.);
@@ -789,12 +810,13 @@ async function engine() {
       vec3 surf=day*dif*(1.-cs*.45);
       vec3 col=mix(surf,vec3(1.)*pow(dif,.8)*1.05,cl*.92);
       col+=vec3(1.,.93,.82)*sp;
-      vec3 night=texture(tNight,vUv).rgb; col+=night*night*vec3(1.,.78,.5)*3.2*(1.-dl)*(1.-cl*.85);
+      vec3 night=texture(tNight,vUv).rgb; col+=night*night*vec3(1.,.78,.5)*3.2*uNL*(1.-dl)*(1.-cl*.85);
       float fr=pow(1.-NV,2.6); col=mix(col,vec3(.32,.56,1.)*smoothstep(-.25,.6,NL)*.9,fr*.6);
       float term=smoothstep(-.15,.05,NL)*(1.-smoothstep(.05,.3,NL)); col+=vec3(.5,.2,.06)*term*.08;
       gl_FragColor=vec4(col,0.); }`
   }));
-  earth.rotation.z = .41; GA.add(earth, atmo(RE, 1.028, 0x5a8cff, E0)); OCC.push([E0, RE * 1.01]);
+  const INDIA = (() => { const la = 21 * Math.PI / 180, lo = 79 * Math.PI / 180; return V(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)); })();
+  earth.rotation.z = .41; const eAtm = atmo(RE, 1.028, 0x5a8cff, E0); GA.add(earth, eAtm); OCC.push([E0, RE * 1.01]);
   when('eDay', t => { if (t) earthU.tDay.value = t; }); when('eNight', t => { if (t) earthU.tNight.value = t; }); when('eCloud', t => { if (t) { t.colorSpace = T.NoColorSpace; earthU.tCloud.value = t; } });
 
   // generic planet: real map, limb darkening, haze, optional ring shadow
@@ -869,11 +891,14 @@ async function engine() {
     const bo = [], nbo = opt.boulders == null ? 40 : opt.boulders;
     for (let i = 0; i < nbo; i++) { const u = r() * 2 - 1, a = r() * 6.2832, q = Math.sqrt(1 - u * u); bo.push([q * Math.cos(a), u, q * Math.sin(a), .03 + Math.pow(r(), 3) * .11, .4 + r() * .5]); }
     const lobe = opt.lobe ? [r() * 2 - 1, r() * .6 - .3, r() * 2 - 1] : null;
+    // fracture planes: real asteroids are broken pieces, with flat faces and sharp edges, not smooth lumps
+    const cuts = []; const ncut = opt.cuts == null ? 9 : opt.cuts; for (let i = 0; i < ncut; i++) { const u = r() * 2 - 1, a = r() * 6.2832, q = Math.sqrt(1 - u * u); cuts.push([q * Math.cos(a), u, q * Math.sin(a), .62 + r() * .3]); }
     for (let i = 0; i < verts.length; i += 3) {
       const x = verts[i], y = verts[i + 1], z = verts[i + 2];
       let h = 1 + (fbmJ(x * 1.1 + 3, y * 1.1, z * 1.1, seed, 3) - .5) * 1.0;
       h += (1 - Math.abs(fbmJ(x * 3.2, y * 3.2, z * 3.2, seed + 9, oct) * 2 - 1)) * .07;
       h += (fbmJ(x * 9, y * 9, z * 9, seed + 21, 3) - .5) * .035;
+      for (const c of cuts) { const dn = x * c[0] + y * c[1] + z * c[2]; if (dn > .05) { const lim = c[3] / dn; const k = .035; h = h < lim ? h - Math.max(0, k - (lim - h)) * Math.max(0, k - (lim - h)) / (4 * k) : lim - Math.max(0, k - (h - lim)) * Math.max(0, k - (h - lim)) / (4 * k); } }
       if (lobe) { const l = Math.hypot(lobe[0], lobe[1], lobe[2]) || 1, dd = (x * lobe[0] + y * lobe[1] + z * lobe[2]) / l; h += Math.max(0, dd) * .35 - Math.exp(-dd * dd / .02) * .12; }
       for (const c of cr) { const dt = clamp(x * c[0] + y * c[1] + z * c[2], -1, 1), d = Math.acos(dt) / c[3]; if (d < 1.6) h += c[4] * c[3] * ((d < 1 ? d * d - 1 : 0) * .9 + .32 * Math.exp(-Math.pow((d - 1) / .2, 2))); }
       for (const b of bo) { const dt = clamp(x * b[0] + y * b[1] + z * b[2], -1, 1), d = Math.acos(dt) / b[3]; if (d < 1.4) h += b[3] * b[4] * Math.sqrt(Math.max(0, 1 - d * d * .52)) * .9; }
@@ -914,7 +939,7 @@ async function engine() {
       float ls=mu0/(mu0+mu+1e-3)*2.;
       float ph=acos(clamp(dot(L,V),-1.,1.));
       float opp=1.+.5*exp(-ph/.09);
-      float br=mix(mu0,ls,.6)*opp*smoothstep(-.06,.12,dot(normalize(vN),L));
+      float br=mix(mu0,ls,.32)*opp*smoothstep(-.06,.12,dot(normalize(vN),L));
       vec3 alb=a*uTint*vTi*(.78+.44*vn3(vO*2.7+11.));
       float ao=mix(1.,vAO,.85);
       vec3 col=alb*br*1.75*ao+alb*uAmb*ao;
@@ -931,16 +956,18 @@ async function engine() {
   const sN = SUNP.clone().normalize(), uN = V(0, 0, 0).crossVectors(V(0, 0, 0).crossVectors(sN, V(0, 1, 0)), sN).normalize();
   const orbitPos = th => sN.clone().multiplyScalar(-Math.cos(th) * 34).addScaledVector(uN, Math.sin(th) * 34);
   const deg = Math.PI / 180;
+  const kit = makeOrbit(T, { LOW, ANI, rng, sN, uN, RE, addB, glowTex }); GA.add(kit.meteors, kit.cometG);
+  const KH = [V(0, 0, 0), V(0, 0, 0)]; kit.handover(KH[0], KH[1]);
+  const EQ0 = new T.Quaternion(), EQ = new T.Quaternion(), EAX = V(0, 0, 0);
+  { kit.frameAt(-10.5); const tgt = kit.stationS0.clone().normalize(); const fz = V(0, 0, 0); kit.frameAt(-10.3); fz.copy(kit.stationS0).normalize().sub(tgt).normalize(); tgt.addScaledVector(fz, .14).normalize(); EQ0.setFromUnitVectors(INDIA, tgt); EAX.set(0, 1, 0).applyQuaternion(EQ0); }
   // Saturn ring crossing point (B ring), computed from the arrival direction
   const ARRV = V(190, 20, -2250), arr = ARRV.clone().sub(SATP), side = Math.sign(arr.dot(RN)) || 1;
   const rdir = arr.clone().addScaledVector(RN, -arr.dot(RN)).normalize(), tang = V(0, 0, 0).crossVectors(RN, rdir).normalize();
   const PC = SATP.clone().addScaledVector(rdir, RS * 1.72);
   const WHP = PC.clone().add(V(0, 0, -620)).addScaledVector(RN, -side * 170), WHR = 42;
   const KA = [
-    [-8, orbitPos(8 * deg), uN.clone().multiplyScalar(5)],
-    [0, orbitPos(10 * deg), uN.clone().multiplyScalar(5.5)],
-    [12, orbitPos(19.5 * deg), uN.clone().multiplyScalar(7)],
-    [20, V(-40, 8, -38), V(-58, 10, -78)],
+    [kit.T_END, KH[0], KH[1]],
+    [21, V(-40, 8, -38), V(-58, 10, -78)],
     [28, MOONP.clone().add(V(7.6, 2.6, 4.8)), MOONP.clone().add(V(-2, 0, -14))],
     [36, V(-66, 12, -128), V(-52, -6, -300)],
     [48, V(-56, -6, -290), MARSP],
@@ -1102,24 +1129,6 @@ async function engine() {
     mArr = stdM({ map: panelTex, roughness: .28, metalness: .35 }), mGold = stdM({ color: 0xd4a23a, roughness: .3, metalness: 1 }), mFoil = stdM({ color: 0xb9bcc2, roughness: .32, metalness: .9 });
   const bx = (w, h, d, m, x, y, z, grp) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); grp.add(o); return o; };
   const cy = (r, l, m, x, y, z, axis, grp) => { const o = new T.Mesh(new T.CylinderGeometry(r, r, l, 28, 1), m); o.position.set(x, y, z); if (axis === 'x') o.rotation.z = Math.PI / 2; if (axis === 'z') o.rotation.x = Math.PI / 2; grp.add(o); return o; };
-  const iss = new T.Group();
-  bx(1.16, .036, .05, mGrey, 0, 0, 0, iss);
-  for (const sx of [-1, 1]) for (const k of [0, 1]) { const x = sx * (.41 + k * .15); bx(.012, .012, .9, mGrey, x, 0, 0, iss); for (const sz of [-1, 1]) bx(.115, .003, .41, mArr, x, .004, sz * .245, iss); }
-  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const p = bx(.075, .16, .003, mWhite, sx * (.13 + k * .075), -.1, 0, iss); p.rotation.y = .25 * sx; }
-  cy(.034, .64, mWhite, 0, -.055, .02, 'z', iss); cy(.031, .17, mWhite, .09, -.055, .26, 'x', iss); cy(.035, .21, mWhite, -.1, -.055, .27, 'x', iss);
-  cy(.028, .12, mWhite, 0, -.055, .4, 'z', iss); cy(.031, .2, mWhite, 0, -.055, -.37, 'z', iss); cy(.02, .09, mGold, 0, -.055, .5, 'z', iss);
-  for (const sx of [-1, 1]) bx(.24, .003, .065, mArr, sx * .15, -.055, -.4, iss);
-  bx(.05, .05, .05, mFoil, .05, -.1, .12, iss); bx(.04, .02, .14, mDark, -.06, .03, -.12, iss);
-  iss.scale.setScalar(1.3); GA.add(iss);
-  const hub = new T.Group();
-  cy(.055, .26, mFoil, 0, 0, 0, 'z', hub); cy(.058, .07, mDark, 0, 0, -.15, 'z', hub); cy(.05, .012, mGrey, 0, 0, .135, 'z', hub);
-  const door = bx(.11, .006, .11, mFoil, 0, .06, .15, hub); door.rotation.x = -.5;
-  for (const sx of [-1, 1]) { bx(.012, .012, .1, mGrey, sx * .07, 0, -.02, hub); bx(.12, .003, .3, mArr, sx * .15, 0, -.02, hub); }
-  hub.scale.setScalar(2.2); GA.add(hub);
-  const blink = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)).setAttribute('color', new T.BufferAttribute(new Float32Array(9), 3)),
-    addB(new T.ShaderMaterial({ vertexColors: true, vertexShader: `varying vec3 vC; void main(){ vC=color; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=6.; }`,
-      fragmentShader: `varying vec3 vC; void main(){ vec2 d=gl_PointCoord-.5; gl_FragColor=vec4(vC*exp(-dot(d,d)*26.),0.); }` })));
-  blink.frustumCulled = false; GA.add(blink);
   const NS = 110, sat0 = []; { const r = rng(21); for (let i = 0; i < NS; i++) { const tr = i < 26, R = tr ? 10.9 : 10.55 + Math.pow(r(), 1.6) * 5.5; sat0.push({ R, inc: tr ? .95 : r() * Math.PI, node: tr ? 1.2 : r() * 6.283, ph: tr ? -i * .032 : r() * 6.283, w: (tr ? .12 : .12 * Math.pow(10.6 / R, 1.5)) * (tr || r() < .7 ? 1 : -1), b: tr ? .7 : .35 + r() * .9 }); } }
   const sgP = new Float32Array(NS * 3), sgC = new Float32Array(NS * 3), sgG = new T.BufferGeometry(); sgG.setAttribute('position', new T.BufferAttribute(sgP, 3)); sgG.setAttribute('color', new T.BufferAttribute(sgC, 3));
   const sGl = new T.Points(sgG, addB(new T.ShaderMaterial({ vertexColors: true, vertexShader: `varying vec3 vC; void main(){ vC=color; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=3.2; }`,
@@ -1281,8 +1290,12 @@ async function engine() {
   const LABS = [];
   function lab(g0, g1, reg, pos, name, sub) { const el = document.createElement('div'); el.className = 'rd-lab'; el.innerHTML = '<i></i><span><b>' + esc(name) + '</b><em>' + esc(sub) + '</em></span>'; ui.labs.appendChild(el); LABS.push({ g0, g1, reg, pos, el, on: false }); }
   ui.labs.innerHTML = '';
-  lab(-15, 6.5, 'A', iss.position, 'International Space Station', 'About 400 km above Earth');
-  lab(6.5, 12.5, 'A', hub.position, 'Hubble Space Telescope', 'In orbit since 1990');
+  const lw = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)];
+  lab(-14.5, 4.5, 'A', () => kit.issW(lw[0]), 'International Space Station', '408 km above Earth · 109 m wide');
+  lab(-12, -4, 'A', () => earth.localToWorld(lw[1].copy(INDIA).multiplyScalar(RE)), 'India', 'Night, just before sunrise');
+  lab(5.2, 11.2, 'A', () => kit.evW(lw[2]), 'Spacewalk', 'Two astronauts outside the station');
+  lab(12, 15.2, 'A', () => kit.hubW(curT, lw[3]), 'Hubble Space Telescope', 'In orbit since 1990');
+  lab(35.5, 49, 'A', () => kit.cometHead(curT, lw[4]), 'Halley\'s Comet', 'Comes back every 75 to 76 years');
   lab(16, 22, 'A', E0, 'Earth', 'Home · 3rd planet from the Sun');
   lab(23, 33, 'A', MOONP, 'The Moon', '384,400 km from Earth');
   lab(45, 62, 'A', MARSP, 'Mars', '4th planet · home of Olympus Mons');
@@ -1364,7 +1377,7 @@ async function engine() {
     rt.setSize(dw, dh); let bw = dw, bh2 = dh; BL.forEach(b => { bw = Math.max(2, bw >> 1); bh2 = Math.max(2, bh2 >> 1); b.setSize(bw, bh2); }); const bs = LOW ? .42 : .55; bhRT.setSize(Math.max(4, Math.round(dw * bs)), Math.max(4, Math.round(dh * bs)));
     const js = LOW ? .3 : .42; jRT.setSize(Math.max(4, Math.round(dw * js)), Math.max(4, Math.round(dh * js)));
     fovY = W / H < .8 ? 64 : 48; postU.uA.value = W / H; postU.uBar.value = W / H < .8 ? .0 : .055;
-    const sc = dh / 2 / Math.tan(fovY * Math.PI / 360); ptMats.forEach(u => u.uScale.value = sc); dustU.uScale.value = sc; tbU.uScale.value = sc;
+    const sc = dh / 2 / Math.tan(fovY * Math.PI / 360); ptMats.forEach(u => u.uScale.value = sc); kit.coU.uScale.value = sc; kit.mtU.uRes.value.set(dw, dh); dustU.uScale.value = sc; tbU.uScale.value = sc;
   }
   const EYE = V(0, 0, 0), rgt = V(0, 0, 0), upv = V(0, 0, 0);
   function frustum(Dw) {
@@ -1379,7 +1392,8 @@ async function engine() {
   /* ---------- per-frame ---------- */
   const cP = V(0, 0, 0), cL = V(0, 0, 0), prev = V(0, 0, 0), vel = V(0, 0, 0), sp = V(0, 0, 0), look = V(0, 0, 0), fwd0 = V(0, 0, 0), rt0 = V(0, 0, 0), UP = V(0, 1, 0);
   const UFOX = V(.3, 1, -.55).normalize(), OUMV = V(-.2, .05, 1).normalize();
-  let last = 0, run = false, ft = .016, fn = 0, prevReg = 'A';
+  let last = 0, run = false, ft = .016, fn = 0, prevReg = 'A', curT = 0;
+  const envVis = []; const envHide = h => { const L = [skyQ, dust, sGl, kit.meteors, kit.cometG]; if (h) L.forEach((o, i) => { envVis[i] = o.visible; o.visible = false; }); else L.forEach((o, i) => o.visible = envVis[i]); };
   const NEAR = { A: .05, J: .05, O: .05, B: .5, C: .01, D: 1, M: 1 }, FAR = { A: 30000, J: 2000, O: 30000, B: 40000, C: 1000, D: 60000, M: 60000 };
   const DW = { A: 6, J: 6, O: 6, B: 60, C: 1.6, D: 60, M: 60 }, BOX = { A: 40, J: 14, O: 40, B: 380, C: 1, D: 420, M: 420 }, SPD = { A: 25, J: 14, O: 25, B: 140, C: 3, D: 160, M: 300 };
   ROT.J = ROT.A; ROT.O = ROT.A; ROT.D = new T.Matrix3(); ROT.M = ROT.D; SKYE.J = 1; SKYE.O = .95; SKYE.D = 1; SKYE.M = .16;
@@ -1397,14 +1411,16 @@ async function engine() {
     // adaptive quality
     ft = ft * .96 + dt * .04; if (++fn > 100 && ft > .034 && PR > .7) { PR = Math.max(.7, PR - .2); fn = 0; ft = .022; resize(); }
     // camera
-    if (reg === 'C') bhPath(t, cP, cL);
+    curT = t; const leo = reg === 'A' && t < kit.T_END, leoK = reg === 'A' ? ss((t - kit.T_END) / 4) : 1;
+    if (leo) kit.cam(t, cP, cL);
+    else if (reg === 'C') bhPath(t, cP, cL);
     else { const K = reg === 'A' ? KA : reg === 'J' ? KJ : reg === 'O' ? KO : reg === 'D' ? KD : reg === 'M' ? KM : W / H < .8 ? KBm : KB; herm(K, t, 1, cP); herm(K, t, 2, cL); }
     if (reg === 'M' && t > 40) { tmp.subVectors(cP, RC).applyAxisAngle(UP, (t - 40) * .012); cP.copy(RC).add(tmp); }
     if (reg === 'O') { const w = ss((t - 17.2) / 1.6) * ss((22.8 - t) / 1.2) * (W / H < .8 ? .97 : .8); if (w > 0) cL.lerp(ufo.position, w); }
     const shk = shake(reg, t), sd = reg === 'A' || reg === 'O' || reg === 'J' ? .02 : .12;
     if (shk > 0) cL.add(tmp.set(Math.sin(tt * 37) + Math.sin(tt * 23.7), Math.sin(tt * 31.3) + Math.cos(tt * 19.1), Math.cos(tt * 27.9)).multiplyScalar(shk * sd * cP.distanceTo(cL) * .02));
     cam.near = NEAR[reg]; cam.far = FAR[reg];
-    cam.position.copy(cP); cam.up.set(0, 1, 0);
+    cam.position.copy(cP); cam.up.set(0, 1, 0); if (reg === 'A' && leoK < 1) { kit.frameAt(Math.min(t, kit.T_END)); cam.up.copy(kit.up).lerp(UP, leoK).normalize(); }
     if (reg === 'A' && t > 156 && t < 172) cam.up.set(Math.sin(ss((t - 156) / 9) * .5 - ss((t - 165) / 7) * .5) * 1, 1, 0).normalize();
     if (reg === 'B' && t > 46 && t < 68) cam.up.set(Math.sin(ss((t - 46) / 10) * .6 - ss((t - 56) / 12) * .6), 1, 0).normalize();
     if (reg === 'J') cam.up.set(Math.sin(t * .55) * .2, 1, 0).normalize();
@@ -1413,7 +1429,7 @@ async function engine() {
     // eye: mouse / tilt / head
     const tx = head.on ? head.x : eyeIn.x * .35 + Math.sin(tt * .37) * .08, ty = head.on ? head.y : eyeIn.y * .25 + Math.sin(tt * .29) * .05;
     eye.x += (tx - eye.x) * (head.on ? .25 : .05); eye.y += (ty - eye.y) * (head.on ? .25 : .05);
-    const Dw = DW[reg] * (reg === 'C' ? clamp(cP.length() / 15, .6, 4) : 1);
+    const Dw = reg === 'A' && leoK < 1 ? Math.exp(mix(Math.log(12 * kit.UPM), Math.log(DW.A), leoK)) : DW[reg] * (reg === 'C' ? clamp(cP.length() / 15, .6, 4) : 1);
     hh = Dw * Math.tan(fovY * Math.PI / 360); hw = hh * W / H;
     EYE.set(eye.x * hw * .42, eye.y * hh * .42, 0);
     rgt.setFromMatrixColumn(cam.matrixWorld, 0); upv.setFromMatrixColumn(cam.matrixWorld, 1);
@@ -1424,11 +1440,11 @@ async function engine() {
     sp.subVectors(cP, prev); prev.copy(cP); if (dt > 0 && sp.length() < 5000) vel.lerp(sp.multiplyScalar(1 / dt), .15);
     const speedN = clamp(vel.length() / SPD[reg], 0, 3);
     // which scene is on
-    GA.visible = reg === 'A'; GB.visible = reg === 'B'; GO.visible = reg === 'O'; GD.visible = reg === 'D'; GM.visible = reg === 'M'; dust.visible = reg !== 'C' && reg !== 'M';
+    GA.visible = reg === 'A'; GB.visible = reg === 'B'; GO.visible = reg === 'O'; GD.visible = reg === 'D'; GM.visible = reg === 'M'; dust.visible = reg !== 'C' && reg !== 'M' && !(reg === 'A' && t < 17);
     skyU.uRot.value = ROT[reg]; skyU.uE.value = reg === 'D' ? mix(1, .22, ss((t - 24) / 10)) : SKYE[reg];
     skyU.uMode.value = reg === 'C' || reg === 'J' ? 1 : reg === 'D' || reg === 'M' ? 2 : 0; skyU.tBH.value = reg === 'J' ? jRT.texture : bhRT.texture; skyU.uBl.value = reg === 'J' ? 1 : 0; skyU.uT.value = tt % 1000;
     skyU.uInvP.value.copy(cam.projectionMatrixInverse); skyU.uCamW.value.copy(cam.matrixWorld);
-    dustU.uCam.value.copy(cam.position); dustU.uBox.value = BOX[reg]; dustU.uG.value = (.25 + speedN * .45) * (reg === 'J' ? .45 : 1);
+    dustU.uCam.value.copy(cam.position); dustU.uBox.value = BOX[reg]; dustU.uG.value = (.25 + speedN * .45) * (reg === 'J' ? .45 : reg === 'A' && t > 64 && t < 134 ? .28 : 1);
     fillL.intensity = reg === 'A' && t < 20 ? 1.4 : reg === 'O' ? .6 : 0;
     if (fillL.intensity) { fillL.position.copy(cam.position); fillL.target.position.copy(cL); }
     // wormhole (end of the outer system), and the shorter warp jump from Saturn to Uranus
@@ -1443,24 +1459,17 @@ async function engine() {
       skyU.uAx.value.subVectors(cL, cP).normalize(); skyU.uRotB.value = ROT.A;
     }
     // planets turn, clouds drift
-    earthU.uT.value = tt; earth.rotation.y = .9 + tt * .004; moon.rotation.y = 2.2 + tt * .002; mars.rotation.y = 4 + tt * .006; jup.rotation.y = 1.3 + tt * .01; sat.rotation.y = tt * .008;
+    earthU.uT.value = tt; earth.quaternion.setFromAxisAngle(EAX, (g - -10.5) * .0005).multiply(EQ0); moon.rotation.y = 2.2 + tt * .002; mars.rotation.y = 4 + tt * .006; jup.rotation.y = 1.3 + tt * .01; sat.rotation.y = tt * .008;
     const beltOn = reg === 'A' && t > 66 && t < 132; belts.forEach(b => b.visible = beltOn); heroes.forEach(h => { h.visible = beltOn; h.rotation.x += h.userData.w.x * dt; h.rotation.y += h.userData.w.y * dt; });
     if (beltOn) { const cnt = [0, 0, 0, 0]; for (const b of bd) { e3.set(b.r.x + b.w.x * tt, b.r.y + b.w.y * tt, b.r.z + b.w.z * tt); q4.setFromEuler(e3); sc3.setScalar(b.s); m4.compose(b.p, q4, sc3); belts[b.k].setMatrixAt(cnt[b.k]++, m4); } belts.forEach((b, i) => { b.count = cnt[i]; b.instanceMatrix.needsUpdate = true; }); }
     ice.visible = reg === 'A' && t > 150 && t < 175 && cP.distanceTo(PC) < 175;
     moon.visible = reg === 'A' && t < 70; mars.visible = reg === 'A' && t > 30 && t < 110; marsAtm.visible = mars.visible; jup.visible = reg === 'A' && t > 98; sat.visible = ring.visible = reg === 'A' && t > 134;
     jup.userData.u.uE.value = ss((t - 98) / 8); sat.userData.u.uE.value = ss((t - 134) / 8); mars.userData.u.uE.value = ss((t - 30) / 6); ringU.uE.value = ss((t - 134) / 8);
     // Earth orbit: the ISS flies in formation with us and then drops behind, Hubble rises past, satellites glint
-    const orbitOn = reg === 'A' && t < 24; sGl.visible = blink.visible = orbitOn; iss.visible = orbitOn && t < 9; hub.visible = orbitOn && t > 4 && t < 14;
-    if (orbitOn) {
-      orbitLayer(tt);
-      herm(KA, t, 1, pp); herm(KA, t, 2, look); fwd0.subVectors(look, pp).normalize(); rt0.crossVectors(fwd0, uN).normalize();
-      iss.position.copy(pp).addScaledVector(fwd0, 4.3).addScaledVector(rt0, 1.05).addScaledVector(uN, -.55 + .05 * (t + 16) - Math.pow(Math.max(0, t - 2), 2) * .09);
-      iss.rotation.set(.35 + tt * .01, .6 + tt * .025, .15); iss.updateMatrixWorld();
-      hub.position.copy(pp).addScaledVector(fwd0, 3.6).addScaledVector(rt0, -1.3).addScaledVector(uN, -1.7 + Math.max(0, t - 4.5) * .36); hub.rotation.set(.8, tt * .05, .3);
-      const bp = blink.geometry.attributes.position.array, bc = blink.geometry.attributes.color.array;
-      [[.6, 0, 0, 3, .25, .15], [-.6, 0, 0, .2, 3, .45], [0, -.055, .52, 3, 3, 3]].forEach((b, i) => { tmp.set(b[0], b[1], b[2]); iss.localToWorld(tmp); bp[i * 3] = tmp.x; bp[i * 3 + 1] = tmp.y; bp[i * 3 + 2] = tmp.z; const on = Math.sin(tt * (i === 2 ? 5.2 : 2.6) + i * 2) > .82 ? 1 : .05; bc[i * 3] = b[3] * on; bc[i * 3 + 1] = b[4] * on; bc[i * 3 + 2] = b[5] * on; });
-      blink.geometry.attributes.position.needsUpdate = true; blink.geometry.attributes.color.needsUpdate = true;
-    }
+    const orbitOn = reg === 'A' && t < 24; sGl.visible = orbitOn; if (orbitOn) orbitLayer(tt);
+    { const lk = reg === 'A' ? 1 - ss((t - 13) / 6) : 0; eAtm.material.uniforms.uK.value = mix(1, .2, lk); earthU.uNL.value = mix(1, 2.4, lk); }
+    const issOn = reg === 'A' && t < kit.T_END + 2.5; kit.meteors.visible = reg === 'A' && t < 16; kit.mtU.uG.value = t;
+    kit.cometUpdate(t, tt, reg === 'A' && t > 31 && t < 53);
     // the outer system
     if (reg === 'O') {
       nep.rotation.y = tt * .012; ura.rotateOnAxis(UP, dt * .02);
@@ -1496,12 +1505,12 @@ async function engine() {
     let bh = 0;
     if (reg === 'C') { bhU.uP.value.copy(cam.position); bhU.uT.value = tt; bh = clamp(1 - (cP.length() - 15) / 70, 0, 1); }
     // sun flare
-    postU.uSunP.value.z = 0;
+    postU.uSunP.value.z = 0; corona.material.opacity = 1;
     if (reg === 'A') {
       tmp.copy(SUNP).applyMatrix4(cam.matrixWorldInverse);
       if (tmp.z < 0) {
         let vis = 1; const dS = tmp2.subVectors(SUNP, cam.position).normalize(), sunAng = 170 / SUNP.distanceTo(cam.position);
-        for (const [c, r] of OCC) { const oc = tmp.subVectors(c, cam.position), dd = oc.length(); if (dd < r) { vis = 0; break; } const ang = Math.acos(clamp(oc.dot(dS) / dd, -1, 1)), pr = Math.asin(clamp(r / dd, 0, 1)); vis = Math.min(vis, clamp((ang - pr) / sunAng * .5 + .5, 0, 1)); }
+        for (const [c, r] of OCC) { const oc = tmp.subVectors(c, cam.position), dd = oc.length(); if (dd < r) { vis = 0; break; } const ang = Math.acos(clamp(oc.dot(dS) / dd, -1, 1)), pr = Math.asin(clamp(r / dd, 0, 1)); vis = Math.min(vis, clamp((ang - pr) / sunAng * .5 + .5, 0, 1)); } corona.material.opacity = vis;
         tmp.copy(SUNP).project(cam); if (Math.abs(tmp.x) < 1.6 && Math.abs(tmp.y) < 1.6) postU.uSunP.value.set(tmp.x * .5 + .5, tmp.y * .5 + .5, vis * (1 - ss((Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) / .6)));
       }
     }
@@ -1514,10 +1523,12 @@ async function engine() {
     postU.uFlash.value = Math.min(1, fl + S.flash * .6);
     postU.uDark.value = (g > 254 && g < 256.6 ? ss((g - 254) / 2.6) : 0) + (g >= 256.6 && g < 259.5 ? 1 - ss((g - 256.6) / 2.9) : 0) + (g > 282.6 && g < 286 ? ss((g - 282.6) / 3.4) : 0) + (g >= 286 && g < 289 ? 1 - ss((g - 286) / 3) : 0);
     postU.uWarp.value = clamp(speedN * .05 + tun * 1.2 + (reg === 'C' ? ss((t - 24) / 5) * 1.1 : 0), 0, 1.8); postU.uT.value = tt % 100; postU.uX.value = 1; postU.uBk.value = reg === 'C' ? .18 : .32;
+    if (issOn) kit.update(t, tt, cam, R, scene, envHide);
     // draw
     if (reg === 'C') { R.setRenderTarget(bhRT); R.render(bhScene, fsCam); }
     if (reg === 'J') { R.setRenderTarget(jRT); R.render(jScene, fsCam); }
     R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(scene, cam);
+    if (issOn) kit.render(R);
     bloom(); R.setRenderTarget(null); R.clear(); R.render(postScene, fsCam);
     hud(dt);
     // labels that track planets and ships
@@ -1543,7 +1554,7 @@ async function engine() {
   window.RIDE = { S, E, seek, R, scene, cam, segAt };
   // compile everything before the visitor launches
   await new Promise(r => setTimeout(r, 30));
-  frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(postScene, fsCam);
+  frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(kit.scene, kit.issCam); R.compile(postScene, fsCam);
   S.gl = true; shadersReady = true; progress();
   if (S.on) E.wake();
   clearTimeout(restTimer); Object.keys(TX).filter(k => !TX[k][2]).forEach(load);
