@@ -5,6 +5,7 @@
 // The page's own data (journey, skills, projects, contact) is shown on the way.
 import * as T from './vendor/three.module.min.js';
 import { makeOrbit } from './ride-orbit.js?v=3';
+import { makeBang, makeNova } from './ride-fx.js?v=1';
 
 // where the visitor is: guessed only from the browser's own time zone (or language), never sent anywhere
 const HOME = (() => {
@@ -75,7 +76,7 @@ const LOC = [
   [255, 'Rising above the galaxy', 'Galaxy built from the Hubble M101 image, a spiral like ours'],
   [286, 'Supermassive black hole', 'Light paths ray traced in real time · artist\'s simulation'],
   [316, 'Intergalactic space', 'Every dot is a galaxy · Hubble Ultra Deep Field: NASA, ESA, in 3D'], [330, 'The cosmic web', 'Simulated large-scale structure'],
-  [345, 'The observable universe', 'Its edge glows with the oldest light (pattern simulated)'], [352, 'The multiverse', 'An idea, not an observation']
+  [366.9, 'A new beginning', 'Big Bang · simulation'], [345, 'The observable universe', 'Its edge glows with the oldest light (pattern simulated)'], [352, 'The multiverse', 'An idea, not an observation']
 ];
 // the captain speaks (and the words are always shown as subtitles)
 const NAR = [
@@ -102,15 +103,20 @@ const NAR = [
   [208.4, 'Ahead, a wormhole. Hold tight.'],
   [219, 'Welcome to the Milky Way, our galaxy. These are the Pillars of Creation, about six thousand five hundred light-years from Earth.'],
   [236, 'The Cosmic Cliffs of the Carina Nebula, where new stars are being born.'],
+  [242.4, 'Warning. A giant star ahead is collapsing.'],
+  [245.9, 'Supernova! Brace for the shockwave!'],
+  [249.6, 'One exploding star can outshine its entire galaxy.'],
   [259, 'Now we rise above our galaxy. A hundred billion stars or more, and one of them is our Sun.'],
   [287, 'At the centre of our galaxy lives a supermassive black hole, about four million times the mass of the Sun.'],
   [298, 'Nothing escapes it, not even light. Near its edge, time itself slows down.'],
+  [303.4, 'Tidal forces critical. Hold on!'],
   [309.5, 'We are crossing the event horizon.'],
   [317, 'We are outside our galaxy now. Every light you see is a whole galaxy.'],
   [329, 'Pulling back. Galaxies gather along giant threads called the cosmic web. Hundreds of billions of them.'],
   [341, 'This is the edge of what we can see: the observable universe, ninety-three billion light-years across.'],
   [353, 'Some scientists think our universe may be just one of many. A multiverse. Nobody has seen it, so this part is imagination.'],
   [364.5, 'Billions of universes. And all of them, held inside one circle.'],
+  [366.1, 'And maybe, one day, it all begins again.'],
   [372, 'Thank you for flying with us. This is where my work begins. Let us build something real.']
 ].map(n => ({ t: n[0], s: n[1], chime: !!n[2], d: clamp(n[1].split(' ').length * .4 + 1.3, 3.4, 9) * paceAt(n[0]) }));
 // sound effects on the ride's clock: thunder inside Jupiter, the visitor's hum and exit, the event horizon
@@ -119,8 +125,12 @@ const CUE = [6.1, 8.7, 9.6, 11.2].map(f => [137.5 + f + .25, thunder]).concat([
   [197.2, () => { ping(110, 440, 3.2, .16); ping(113, 452, 3.2, .1, 'triangle'); }], [199.5, () => ping(520, 500, 2.4, .12)],
   [202.7, () => { ping(1500, 60, .9, .3, 'sawtooth'); ping(800, 3000, .5, .12); }],
   [309.6, () => { ping(55, 18, 5, .7, 'sine'); ping(30, 20, 5, .5, 'triangle'); }], [316, () => ping(300, 1800, 2.4, .14)],
-  [352, () => ping(220, 880, 3, .12)]
+  [352, () => ping(220, 880, 3, .12)],
+  [244.9, () => sfxRiser(.8, .9)], [245.7, () => sfxBoom(1)], [247.4, () => sfxBoom(1.25)],
+  [366.2, () => sfxRiser(.7, 1)], [367.15, () => sfxBoom(1.3)]
 ]);
+// the end: the multiverse collapses and a new universe is born behind the contact card
+const FIN0 = 366.9;
 
 /* ============================== cards: built from the page's own data ============================== */
 const EV = [];
@@ -234,6 +244,14 @@ html.ride-on,html.ride-on body{overflow:hidden!important}
 .rd-fast{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#e9e2d6;background:rgba(0,0,0,.55);border:1px solid rgba(255,154,92,.45);border-radius:99px;padding:5px 5px 5px 14px;white-space:nowrap}.rd-fast button{font:inherit;letter-spacing:inherit;color:#160a00;background:var(--a,#ff9a5c);border:0;border-radius:99px;padding:6px 10px;cursor:pointer;font-weight:700}#ride.fast .rd-fast{display:flex}
 .rd-pass{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rd-pass input{flex:1 1 170px;min-width:0;font-family:var(--body,system-ui);font-size:13px;color:#fff;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:10px 12px;outline:none}.rd-pass input:focus{border-color:var(--a,#ff9a5c)}
 .rd-pass button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:10px 13px;border-radius:9px;border:1px solid var(--a,#ff9a5c);color:var(--a2,#ffbf85);background:rgba(255,154,92,.1);cursor:pointer;line-height:1.2}.rd-pass button:hover{background:var(--a,#ff9a5c);color:#160a00}
+.rd-alert{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 3px rgba(255,50,40,.9),inset 0 0 160px rgba(255,30,20,.5)}
+.rd-alert div{position:absolute;left:50%;top:calc(var(--bar) + 16px);transform:translateX(-50%);text-align:center;font-family:var(--mono);color:#ff5a4d;background:rgba(24,0,0,.62);border:1px solid rgba(255,70,60,.75);border-radius:10px;padding:10px 18px;white-space:nowrap}
+.rd-alert b{display:block;font-size:13px;letter-spacing:.2em;font-weight:700}.rd-alert span{display:block;margin-top:5px;font-size:11px;letter-spacing:.14em;color:#ffb0a8;text-transform:uppercase}
+.rd-title{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(40px,7vw,104px);letter-spacing:.05em;color:#fff;text-align:center;opacity:0;text-shadow:0 0 46px rgba(140,170,255,.55);padding:0 20px;line-height:.95}
+.rd-title small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.42em;color:#9fb4ff;margin-bottom:18px;font-weight:400;text-shadow:none}
+.rd-skip{position:absolute;right:20px;bottom:calc(var(--bar) + 16px);z-index:5;display:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8d2c8;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);border-radius:9px;padding:9px 13px;cursor:pointer}
+#ride.banging .rd-skip{display:block}#ride.banging .rd-ch,#ride.banging .rd-loc,#ride.banging .rd-bar,#ride.banging .rd-spd,#ride.banging .rd-keys{visibility:hidden}
+@media(max-width:760px){.rd-alert div{white-space:normal;width:86vw;top:auto;bottom:96px}.rd-alert b{font-size:11.5px;letter-spacing:.14em}.rd-skip{right:12px}}
 .rd-hitfx{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,20,.6))}
 .rd-hold{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:3;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#d9d2c6;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 13px;opacity:0;pointer-events:none;white-space:nowrap}
 .rd-count{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;font-family:var(--disp);font-weight:900;font-size:clamp(110px,18vw,260px);color:#fff;opacity:0;text-shadow:0 0 60px rgba(255,140,60,.55)}
@@ -289,7 +307,7 @@ function buildUI() {
   <div class="rd-top"><div class="rd-ch"><b>01/07</b><span>Lift-off</span></div><div class="rd-loc"><i></i><span></span><em></em></div>
    <div class="rd-ctl"><button type="button" class="rd-snd on" aria-pressed="true" title="Sound (M)">&#9835;<span class="hl"> Sound</span></button><button type="button" class="rd-rec" title="Record my ride as a video (R)"><i class="rd-dot"></i><span class="hl"> Rec</span><span class="rt"></span></button><button type="button" class="rd-vo on" aria-pressed="true" title="Captain's voice (V)"><span class="vl">VOICE</span><span class="vs">VO</span></button><button type="button" class="rd-cc on" aria-pressed="true" title="Captions (C)">CC</button><button type="button" class="rd-4d" title="4D: the view follows your head through the webcam">4D<span class="hl"> head</span></button><button type="button" class="rd-pp" title="Pause (Space)">&#10073;&#10073;<span class="hl"> Pause</span></button><button type="button" class="rd-x" title="Exit (Esc)">&#10005;<span class="hl"> Exit</span></button></div></div>
   <div class="rd-bot"><div class="rd-bar"></div><div class="rd-spd" role="group" aria-label="Ride speed">${SPEEDS.map(v => '<button type="button" data-s="' + v + '"' + (v === 1 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v + 'x</button>').join('')}</div><div class="rd-keys">Space pause · &larr; &rarr; chapters · R record · Esc exit</div></div>
-  <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div><div class="rd-hitfx"></div><div class="rd-fast">Fast track · under a minute<button type="button">Watch the full ride</button></div><div class="rd-ret"></div>
+  <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div><div class="rd-hitfx"></div><div class="rd-alert" aria-live="assertive"><div><b></b><span></span></div></div><div class="rd-title" aria-hidden="true"><div><small>Before the beginning</small>13.8 billion<br>years ago</div></div><button type="button" class="rd-skip">Skip the Big Bang &#8250;</button><div class="rd-fast">Fast track · under a minute<button type="button">Watch the full ride</button></div><div class="rd-ret"></div>
   <div class="rd-game" aria-live="polite"><b>You have the controls</b><span class="gs">Steer through the rocks</span><span class="gc">Dodged <i>0</i> · Hits <i>0</i></span><span class="gbar"><u></u></span><button type="button" class="gskip">Skip</button></div>
   <div class="rd-intro"><div class="rd-in"><small>Now boarding · Welcome, traveller from ${esc(HOME.name)}</small><h2>Fasten your<br>seatbelt</h2>
    <p>A self-driving ride from Earth orbit past every planet: into Jupiter's clouds, through Saturn's rings, out of the solar system, across the Milky Way, through a black hole, out to billions of galaxies and beyond. Your captain explains everything on the way, and my journey, skills and projects come up too. In the asteroid belt, you take the controls. About five minutes. Press REC to save your ride as a video. Sound on.</p>
@@ -300,7 +318,7 @@ function buildUI() {
   const q = s => el.querySelector(s);
   ui = { el, cv: q('.rd-gl'), fb: q('.rd-fb'), cards: q('.rd-cards'), labs: q('.rd-labs'), cap: q('.rd-cap'), ch: q('.rd-ch'), loc: q('.rd-loc span'), cred: q('.rd-loc em'), snd: q('.rd-snd'), vo: q('.rd-vo'), cc: q('.rd-cc'), spd: q('.rd-spd'), d4: q('.rd-4d'), pp: q('.rd-pp'), x: q('.rd-x'),
     bar: q('.rd-bar'), hold: q('.rd-hold'), tip: q('.rd-tip'), count: q('.rd-count'), intro: q('.rd-intro'), go: q('.rd-go'), goT: q('.rd-go span'), goB: q('.rd-go i'), x2: q('.rd-x2'), bl: q('.rd-bl'), ok: q('.rd-ok'),
-    rec: q('.rd-rec'), recT: q('.rd-rec .rt'), game: q('.rd-game'), gB: q('.rd-game b'), gS: q('.rd-game .gs'), gC: q('.rd-game .gc'), gBar: q('.rd-game .gbar u'), gSkip: q('.rd-game .gskip'), hitfx: q('.rd-hitfx'), go2: q('.rd-go2'), fast: q('.rd-fast'), fastB: q('.rd-fast button') };
+    rec: q('.rd-rec'), recT: q('.rd-rec .rt'), game: q('.rd-game'), gB: q('.rd-game b'), gS: q('.rd-game .gs'), gC: q('.rd-game .gc'), gBar: q('.rd-game .gbar u'), gSkip: q('.rd-game .gskip'), hitfx: q('.rd-hitfx'), go2: q('.rd-go2'), fast: q('.rd-fast'), fastB: q('.rd-fast button'), alert: q('.rd-alert'), alB: q('.rd-alert b'), alS: q('.rd-alert span'), title: q('.rd-title'), skip: q('.rd-skip') };
   // chapter bar
   CH.forEach((c, i) => {
     const t1 = i < CH.length - 1 ? CH[i + 1].t : END, b = document.createElement('button'); b.type = 'button'; b.className = 'rd-seg'; b.style.flex = String(realDur(c.t, t1).toFixed(2));
@@ -316,14 +334,14 @@ function buildUI() {
   try { if (localStorage.getItem('rideVO') === '0') setVoice(false); if (localStorage.getItem('rideCC') === '0') setCC(false); } catch (e) {}
   ui.d4.onclick = () => head.on ? headStop() : headStart();
   ui.rec.onclick = () => REC.on ? recStop() : recStart(); ui.gSkip.onclick = () => gameEnd(false);
-  ui.go.onclick = () => launch(S.fastPick); ui.go2.onclick = () => launch(true); ui.fastB.onclick = () => setFast(false);
+  ui.go.onclick = () => launch(S.fastPick); ui.go2.onclick = () => launch(true); ui.fastB.onclick = () => setFast(false); ui.skip.onclick = () => bangEnd();
   ui.cards.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.rd-card')) S.hold = true; });
   ui.cards.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.rd-card'))) S.hold = false; });
   ui.cards.addEventListener('click', e => {
     const pm = e.target.closest('[data-pm]'); if (pm && typeof window.openPM === 'function') { e.preventDefault(); e.stopPropagation(); openCase(pm.dataset.pm); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
     if (a.dataset.act === 'pass') { const inp = ui.cards.querySelector('.rd-pass input'); boardingPass(inp ? inp.value : ''); return; }
-    if (a.dataset.act === 'exit') close(); else { seek(-16); S.counted = false; }
+    if (a.dataset.act === 'exit') close(); else { seek(-16); S.counted = false; bangStart(); }
   });
   addEventListener('keydown', onKey);
   addEventListener('pointerdown', e => { if (G.on && !(e.target.closest && e.target.closest('button'))) gameIn(e); });
@@ -548,7 +566,7 @@ function recDraw() {
 }
 function chIndex(t) { let i = 0; CH.forEach((c, k) => { if (t >= c.t) i = k; }); return i; }
 function setPause(p) { if (p && !S.paused) hush(); S.paused = p; ui.pp.innerHTML = p ? '&#9654;<span class="hl"> Play</span>' : '&#10073;&#10073;<span class="hl"> Pause</span>'; ui.pp.classList.toggle('on', p); }
-function seek(t, keep) { if (!keep) setFast(false); if (G.on) gameEnd(true); G.done = t >= G_AT - .5; S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
+function seek(t, keep) { if (S.state === 'bang') bangEnd(); if (!keep) setFast(false); if (G.on) gameEnd(true); G.done = t >= G_AT - .5; S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
 
 /* ============================== the captain's voice: the browser's own speech, subtitles always ============================== */
 const VO = { voice: null, ok: 'speechSynthesis' in window, on: true, busy: false, q: null, qt: 0, end: 0 };
@@ -581,7 +599,7 @@ export async function open(chId) {
 }
 function close() {
   S.on = false; window.RIDE_ON = false; ui.el.classList.remove('on'); document.documentElement.classList.remove('ride-on');
-  headStop(); auSet(0); hush(); recStop(); if (G.on) gameEnd(true); S.state = 'intro';
+  headStop(); auSet(0); hush(); recStop(); if (G.on) gameEnd(true); if (S.state === 'bang') bangEnd(); S.state = 'intro';
   const b = document.querySelector('[data-ride]'); if (b && b.focus) b.focus({ preventScroll: true });
 }
 function goReady() { ui.go.disabled = false; ui.go2.disabled = false; ui.go2.style.display = S.fastPick || S.startAt ? 'none' : ''; ui.goT.textContent = S.fastPick ? 'Buckle up · fast track, under a minute' : S.startAt ? 'Buckle up & jump to ' + CH[S.startAt].n : 'Buckle up & launch'; ui.goB.style.width = '0'; }
@@ -600,6 +618,7 @@ function launch(fast) {
       S.state = 'play'; S.rate = 1; ui.el.classList.remove('intro');
       if (S.fastGo) { setFast(true); S.t = FAST[0][0]; S.counted = true; S.flash = 1; } else if (S.startAt) { S.t = CH[S.startAt].t; S.counted = true; S.flash = 1; } else { S.t = -16; }
       G.done = S.t >= G_AT - .5;
+      if (!S.fastGo && !S.startAt) bangStart();
       S.prevT = S.t - .001;
     }, 380);
   })(t0);
@@ -626,6 +645,51 @@ function auInit() {
 function auSet(v) { if (!AU.ctx) return; AU.m.gain.setTargetAtTime(v, AU.ctx.currentTime, .25); }
 function setSound(on) { AU.want = on; ui.snd.classList.toggle('on', on); ui.snd.setAttribute('aria-pressed', String(on)); if (on) auInit(); else hush(); auSet(on && S.on ? .9 : 0); }
 function ping(f0, f1, dur, vol, type) { if (!AU.ctx || !AU.want) return; const ac = AU.ctx, o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AU.m); o.start(t); o.stop(t + dur + .05); }
+// trailer-style hits, all synthesised
+function noiseBuf() { if (AU.nb) return AU.nb; const ac = AU.ctx, b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return AU.nb = b; }
+function sfxBoom(v) {
+  if (!AU.ctx || !AU.want) return; const ac = AU.ctx, t = ac.currentTime; v = v || 1;
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(22, t + 2.8);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9 * v, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2); o.connect(g); g.connect(AU.m); o.start(t); o.stop(t + 3.3);
+  const n = ac.createBufferSource(), lf = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuf(); lf.type = 'lowpass'; lf.frequency.setValueAtTime(5200, t); lf.frequency.exponentialRampToValueAtTime(110, t + 2.6);
+  ng.gain.setValueAtTime(.75 * v, t); ng.gain.exponentialRampToValueAtTime(.0001, t + 3); n.connect(lf); lf.connect(ng); ng.connect(AU.m); n.start(t); n.stop(t + 3.1);
+  [55, 55.7, 82.4, 110.4].forEach(fr => { const s = ac.createOscillator(), sg = ac.createGain(), lp = ac.createBiquadFilter(); s.type = 'sawtooth'; s.frequency.value = fr; lp.type = 'lowpass'; lp.frequency.setValueAtTime(1900, t); lp.frequency.exponentialRampToValueAtTime(150, t + 3.6);
+    sg.gain.setValueAtTime(.0001, t); sg.gain.exponentialRampToValueAtTime(.15 * v, t + .06); sg.gain.exponentialRampToValueAtTime(.0001, t + 4.2); s.connect(lp); lp.connect(sg); sg.connect(AU.m); s.start(t); s.stop(t + 4.3); });
+}
+function sfxRiser(d, v) {
+  if (!AU.ctx || !AU.want) return; const ac = AU.ctx, t = ac.currentTime; v = v || 1;
+  const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(180, t); bp.frequency.exponentialRampToValueAtTime(7000, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.45 * v, t + d); g.gain.exponentialRampToValueAtTime(.0001, t + d + .08); n.connect(bp); bp.connect(g); g.connect(AU.m); n.start(t); n.stop(t + d + .1);
+  const o = ac.createOscillator(), og = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(880, t + d); og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.18 * v, t + d); og.gain.exponentialRampToValueAtTime(.0001, t + d + .06); o.connect(og); og.connect(AU.m); o.start(t); o.stop(t + d + .1);
+}
+function sfxAlarm() { ping(880, 880, .14, .13, 'square'); setTimeout(() => ping(660, 660, .16, .13, 'square'), 180); }
+function sfxHeart() { ping(64, 40, .16, .75); setTimeout(() => ping(58, 36, .2, .55), 240); }
+// warnings
+let alKey = '';
+function alertSet(al, t) {
+  const k = al ? al[0] + al[1] : ''; if (k !== alKey) { alKey = k; if (al) { ui.alB.textContent = al[0]; ui.alS.textContent = al[1]; } }
+  ui.alert.style.opacity = al ? ((t * 1.2) % 1 < .55 ? '1' : '.45') : '0';
+}
+// the Big Bang opening
+const BANGL = [[.3, 3.4, 'Thirteen point eight billion years ago.'], [2.5, 3.4, 'The Big Bang.'], [6.3, 2.6, 'The universe cooled, and went dark.'], [8.4, 3, 'Then gravity pulled matter together. The first stars ignited.'], [11.3, 3, 'Galaxies were born. One of them became our home.']];
+function bangStart() { if (!E || !E.bang || S.fast) return; S.state = 'bang'; S.bt = 0; S.bPrev = -1; ui.el.classList.add('banging'); ui.cap.dataset.b = ''; }
+function bangEnd() {
+  if (S.state !== 'bang') return; S.state = 'play'; S.t = -16; S.prevT = S.t - .001; S.flash = 1; S.capI = -1; ui.el.classList.remove('banging');
+  ui.title.style.opacity = '0'; ui.cap.style.opacity = '0'; ui.cap.dataset.b = ''; hush();
+}
+function bangHud(tau) {
+  const pt = S.bPrev; S.bPrev = tau;
+  for (const l of BANGL) if (pt < l[0] && tau >= l[0]) say(l[2]);
+  if (pt < .05 && tau >= .05) sfxRiser(1.95, 1);
+  if (pt < 2 && tau >= 2) sfxBoom(1.3);
+  if (pt < 8.4 && tau >= 8.4) for (let i = 0; i < 8; i++) setTimeout(() => ping(1300 + Math.random() * 1900, 900, 1.3, .045), i * 360);
+  if (pt < 12.8 && tau >= 12.8) sfxRiser(1.4, .8);
+  let cur = null; for (const l of BANGL) if (tau >= l[0] && tau < l[0] + l[1]) cur = l;
+  const key = cur ? cur[2] : ''; if (ui.cap.dataset.b !== key) { ui.cap.dataset.b = key; if (cur) ui.cap.innerHTML = '<b>Captain</b>' + esc(cur[2]); }
+  ui.cap.style.opacity = S.cc && cur ? (ss((tau - cur[0]) / .35) * ss((cur[0] + cur[1] - tau) / .5)).toFixed(3) : '0';
+  ui.title.style.opacity = (ss((tau - .25) / .5) * (1 - ss((tau - 1.55) / .35))).toFixed(3); ui.title.style.transform = 'scale(' + (1 + tau * .035).toFixed(4) + ')';
+  ui.count.textContent = ''; ui.count.style.opacity = '0'; alertSet(null, 0);
+}
 function auClick() { ping(2400, 900, .05, .25, 'square'); }
 function auClunk() { ping(180, 60, .18, .6, 'triangle'); ping(1200, 700, .07, .2, 'square'); }
 function auTick(o) {
@@ -699,6 +763,14 @@ function hud(dt) {
     if (v.h) { const hk = ss(lt / .9); v.h.style.clipPath = hk < 1 ? 'inset(0 ' + ((1 - hk) * 100).toFixed(1) + '% 0 0)' : ''; }
     for (const [k, d] of v.k) { const o = ss((lt - d) / .45); k.style.opacity = o.toFixed(3); k.style.transform = o < 1 ? 'translateY(' + ((1 - o) * 10).toFixed(1) + 'px)' : ''; }
   }
+  // warnings before the supernova and at the black hole
+  let al = null;
+  if (S.state === 'play' && S.gl) {
+    if (t > 242.4 && t < 245.7) al = ['WARNING · STAR COLLAPSE DETECTED', 'Iron core collapsing · supernova imminent'];
+    else if (t > 303 && t < 309.5) al = ['WARNING · TIDAL FORCES CRITICAL', 'Event horizon in ' + Math.max(1, Math.ceil((309.5 - t) / paceAt(t)))];
+    if (al) { const bi = Math.floor(t / .95); if (bi !== S.alB) { S.alB = bi; sfxAlarm(); if (t > 303) sfxHeart(); } }
+  }
+  alertSet(al, t);
   const holding = S.hold && S.state === 'play' && !S.paused;
   ui.hold.style.opacity = holding ? '1' : '0';
   // the captain: speak a line when the clock runs over it, show the current line as a subtitle
@@ -742,6 +814,7 @@ function fallback() {
 
 function step(dt) {
   if (S.pm) { const pm = document.getElementById('pm'); if (!pm || !pm.classList.contains('open')) { S.pm = false; if (pm) pm.style.zIndex = ''; } }
+  if (S.state === 'bang') { if (!S.paused && !S.pm) S.bt += dt * Math.min(S.spd, 4); if (S.bt >= E.bang.END) bangEnd(); S.flash = Math.max(0, S.flash - dt * 1.6); S.rate = 1; return; }
   const target = S.state === 'play' && !S.paused && !S.hold && !S.pm ? 1 : 0;
   S.rate += (target - S.rate) * (1 - Math.exp(-dt * (target ? 2.2 : 5)));
   if (S.state === 'play' && !G.on && !G.done && S.gl && S.spd <= 2 && S.t >= G_AT && S.t - G_AT < 1.5 && S.rate > .5) gameStart();
@@ -1253,6 +1326,12 @@ async function engine() {
     return out.copy(K[i][j]).multiplyScalar(2 * s3 - 3 * s2 + 1).addScaledVector(m0, (s3 - 2 * s2 + s) * h).addScaledVector(K[i + 1][j], -2 * s3 + 3 * s2).addScaledVector(m1, (s3 - s2) * h);
   }
   const _m0 = V(0, 0, 0), _m1 = V(0, 0, 0);
+  // a supernova beside the Cosmic Cliffs: placed off the flight path, its shockwave timed to reach us
+  const NOVA_HIT = 29.4, novaAt = (K, side) => { const P = herm(K, 27.7, 1, V(0, 0, 0)), L = herm(K, 27.7, 2, V(0, 0, 0)), f = L.clone().sub(P).normalize(), r = f.clone().cross(V(0, 1, 0)).normalize(), u = r.clone().cross(f); return P.addScaledVector(f, 1500).addScaledVector(r, side).addScaledVector(u, 170); };
+  const novaP = [novaAt(KB, 560), novaAt(KBm, 150)], nova = makeNova(T, { LOW, addB, glowTex, rng, pos: novaP, dHit: [novaP[0].distanceTo(herm(KB, NOVA_HIT, 1, V(0, 0, 0))), novaP[1].distanceTo(herm(KBm, NOVA_HIT, 1, V(0, 0, 0)))], hitT: NOVA_HIT });
+  GB.add(nova.grp);
+  // the Big Bang, opening and finale
+  const bang = makeBang(T, { LOW, addB, glowTex, rng }); E.bang = bang;
   // region C: black hole in units of its Schwarzschild radius
   // C's own clock: 0-16 the long approach, 16-24 a close orbit, 24-30 the plunge through the event horizon
   const _sd = V(0, 0, 0);
@@ -1719,7 +1798,7 @@ async function engine() {
     rt.setSize(dw, dh); let bw = dw, bh2 = dh; BL.forEach(b => { bw = Math.max(2, bw >> 1); bh2 = Math.max(2, bh2 >> 1); b.setSize(bw, bh2); }); const bs = LOW ? .42 : .55; bhRT.setSize(Math.max(4, Math.round(dw * bs)), Math.max(4, Math.round(dh * bs)));
     const js = LOW ? .3 : .42; jRT.setSize(Math.max(4, Math.round(dw * js)), Math.max(4, Math.round(dh * js)));
     fovY = W / H < .8 ? 64 : 48; escC.aspect = W / H; escC.fov = fovY; escC.updateProjectionMatrix(); postU.uA.value = W / H; postU.uBar.value = W / H < .8 ? .0 : .055;
-    const sc = dh / 2 / Math.tan(fovY * Math.PI / 360); ptMats.forEach(u => u.uScale.value = sc); kit.coU.uScale.value = sc; kit.mtU.uRes.value.set(dw, dh); dustU.uScale.value = sc; tbU.uScale.value = sc;
+    const sc = dh / 2 / Math.tan(fovY * Math.PI / 360); ptMats.forEach(u => u.uScale.value = sc); kit.coU.uScale.value = sc; bang.resize(W, H, sc); nova.resize(sc); kit.mtU.uRes.value.set(dw, dh); dustU.uScale.value = sc; tbU.uScale.value = sc;
   }
   const EYE = V(0, 0, 0), rgt = V(0, 0, 0), upv = V(0, 0, 0);
   function frustum(Dw) {
@@ -1749,6 +1828,7 @@ async function engine() {
   function frame(now, force) {
     const dt = last ? Math.min(.05, Math.max(0, now - last) / 1000) : .016; last = now;
     if (!force) step(dt);
+    if (S.state === 'bang' || (S.state === 'play' && S.t >= FIN0)) { bangFrame(now, dt); return; }
     const g = S.state === 'play' ? S.t : -16 + Math.sin(now / 4000) * .6, sg = segAt(g), reg = sg[0], t = sg[1], tt = now / 1000;
     // adaptive quality
     ft = ft * .96 + dt * .04; if (++fn > 100 && ft > .034 && PR > .7) { PR = Math.max(.7, PR - .2); fn = 0; ft = .022; resize(); }
@@ -1760,7 +1840,8 @@ async function engine() {
     if (reg === 'M' && t > 40) { tmp.subVectors(cP, RC).applyAxisAngle(UP, (t - 40) * .012); cP.copy(RC).add(tmp); }
     if (reg === 'O') { const w = ss((t - 17.2) / 1.6) * ss((22.8 - t) / 1.2) * (W / H < .8 ? .97 : .8); if (w > 0) cL.lerp(ufo.position, w); }
     const gOn = reg === 'A' && (G.on || grLive > 0 || Math.abs(G.px) + Math.abs(G.py) > .002); if (gOn) gameCam(dt, now); else if (grLive) { grs.forEach(m => { m.visible = false; m.userData.live = false; }); grLive = 0; }
-    const shk = shake(reg, t), sd = reg === 'A' || reg === 'O' || reg === 'J' ? .02 : .12;
+    const nv = nova.update(reg === 'B' ? t : -1, tt, W / H < .8);
+    const shk = shake(reg, t) + nv.shake, sd = reg === 'A' || reg === 'O' || reg === 'J' ? .02 : .12;
     if (shk > 0) cL.add(tmp.set(Math.sin(tt * 37) + Math.sin(tt * 23.7), Math.sin(tt * 31.3) + Math.cos(tt * 19.1), Math.cos(tt * 27.9)).multiplyScalar(shk * sd * cP.distanceTo(cL) * .02));
     cam.near = NEAR[reg]; cam.far = FAR[reg];
     cam.position.copy(cP); cam.up.set(0, 1, 0); if (reg === 'A' && leoK < 1) { kit.frameAt(Math.min(t, kit.T_END)); cam.up.copy(kit.up).lerp(UP, leoK).normalize(); }
@@ -1861,7 +1942,8 @@ async function engine() {
     if (reg === 'O') { tmp.copy(SUNO).applyMatrix4(cam.matrixWorldInverse); if (tmp.z < 0) { tmp.copy(SUNO).project(cam); if (Math.abs(tmp.x) < 1.6 && Math.abs(tmp.y) < 1.6) postU.uSunP.value.set(tmp.x * .5 + .5, tmp.y * .5 + .5, .5 * (1 - ss((Math.max(Math.abs(tmp.x), Math.abs(tmp.y)) - 1) / .6))); } }
     // transitions (on the ride's clock)
     const pk = (c, w) => Math.max(0, 1 - Math.abs(g - c) / w);
-    let fl = pk(137.5, .45) * .85 + pk(152.5, .45) * .6 + pk(180.5, .5) * .7 + pk(218, .5) * .95 + pk(352, .6) * .55;
+    let fl = pk(137.5, .45) * .85 + pk(152.5, .45) * .6 + pk(180.5, .5) * .7 + pk(218, .5) * .95 + pk(352, .6) * .55 + nv.flash;
+    if (g > FIN0 - .6) fl = Math.max(fl, ss((g - FIN0 + .6) / .6));
     if (g > 211.4 && g < 212.1) fl += .25 * ss((g - 211.4) / .35) * ss((212.1 - g) / .35);
     if (g > 313.4 && g < 316) fl = Math.max(fl, ss((g - 313.4) / 2.6)); if (g >= 316 && g < 318.6) fl = Math.max(fl, 1 - ss((g - 316) / 2.6));
     postU.uFlash.value = Math.min(1, fl + S.flash * .6);
@@ -1893,6 +1975,19 @@ async function engine() {
     const whoosh = reg === 'A' ? clamp(vel.length() / Math.max(near, .5) / 6, 0, 1) : reg === 'J' ? .7 : clamp(speedN * .3, 0, .6);
     auTick({ rumble: S.state === 'play' && g > -3.5 && g < 9 ? (g < 0 ? .3 + (g + 3.5) * .2 : 1.1 - g / 9) : reg === 'J' ? .5 + jU.uFl.value * 1.5 : speedN * .08, whoosh, tun, bh: reg === 'D' || reg === 'M' ? .3 : bh });
   }
+  function bangFrame(now, dt) {
+    const fin = S.state !== 'bang', tt = now / 1000, tau = fin ? Math.min(1.75 + (S.t - FIN0) * 1.8, 11.6) : S.bt;
+    ft = ft * .96 + dt * .04; if (++fn > 100 && ft > .034 && PR > .7) { PR = Math.max(.7, PR - .2); fn = 0; ft = .022; resize(); }
+    const fx = bang.update(tau, tt, dt, fin);
+    postU.uFlash.value = Math.min(1, fx.flash + S.flash * .6); postU.uDark.value = 0; postU.uWarp.value = fx.warp; postU.uSunP.value.z = 0; postU.uBk.value = .5; postU.uT.value = tt % 100; postU.uX.value = 1;
+    R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(bang.scene, bang.cam);
+    bloom(); R.setRenderTarget(null); R.clear(); R.render(postScene, fsCam);
+    if (fin) hud(dt); else bangHud(tau);
+    for (const L of LABS) if (L.on) { L.el.style.opacity = '0'; L.on = false; }
+    ESC.forEach(e => { if (e.on) { e.el.style.opacity = '0'; e.on = false; } });
+    if (REC.on) { try { recDraw(); } catch (e) { console.warn(e); } }
+    auTick({ rumble: fin ? 0 : tau > 1 && tau < 2 ? (tau - 1) * .9 : tau >= 2 && tau < 7 ? 1.3 * Math.exp(-(tau - 2) * .5) : 0, whoosh: !fin && tau > 12.8 ? .7 : 0, tun: 0, bh: .35 });
+  }
   function tick(now) { if (!S.on) { run = false; last = 0; return; } requestAnimationFrame(tick); try { frame(now); } catch (e) { console.warn(e); } }
   E.reset = () => { vel.set(0, 0, 0); prevReg = ''; };
   E.wake = () => { if (run) return; run = true; last = 0; requestAnimationFrame(tick); };
@@ -1900,7 +1995,7 @@ async function engine() {
   window.RIDE = { S, E, seek, R, scene, cam, segAt, G, REC };
   // compile everything before the visitor launches
   await new Promise(r => setTimeout(r, 30));
-  frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(kit.scene, kit.issCam); R.compile(escS, escC); R.compile(postScene, fsCam);
+  frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(kit.scene, kit.issCam); R.compile(escS, escC); R.compile(bang.scene, bang.cam); R.compile(postScene, fsCam);
   S.gl = true; shadersReady = true; progress();
   if (S.on) E.wake();
   clearTimeout(restTimer); Object.keys(TX).filter(k => !TX[k][2]).forEach(load);
