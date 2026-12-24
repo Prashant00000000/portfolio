@@ -1082,11 +1082,11 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 window.RIDE_DATA = { CONFIG, PROJECTS, JOURNEY, SKILLS, CERTS, ROLES };
 let rideMod = null;
 function openRide(ch) {
-  (rideMod = rideMod || import('./assets/ride.js?v=3')).then(m => m.open(ch)).catch(err => { rideMod = null; console.warn('Ride failed to load', err); const b = document.getElementById('recBtn'); if (b) b.click(); });
+  (rideMod = rideMod || import('./assets/ride.js?v=4')).then(m => m.open(ch)).catch(err => { rideMod = null; console.warn('Ride failed to load', err); const b = document.getElementById('recBtn'); if (b) b.click(); });
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-ride]'); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation(); openRide(t.dataset.ride || 'liftoff'); }, true);
-['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) rideMod = import('./assets/ride.js?v=3'); }, { once: true, passive: true }); });
-addEventListener('load', () => setTimeout(() => { if (!rideMod) rideMod = import('./assets/ride.js?v=3'); }, 3500));
+['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) rideMod = import('./assets/ride.js?v=4'); }, { once: true, passive: true }); });
+addEventListener('load', () => setTimeout(() => { if (!rideMod) rideMod = import('./assets/ride.js?v=4'); }, 3500));
 if (location.hash === '#workflow') setTimeout(() => openRide('liftoff'), 300);
 
 /* typewriter role */

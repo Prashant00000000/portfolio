@@ -6,6 +6,29 @@
 import * as T from './vendor/three.module.min.js';
 import { makeOrbit } from './ride-orbit.js?v=3';
 
+// where the visitor is: guessed only from the browser's own time zone (or language), never sent anywhere
+const HOME = (() => {
+  const C = { IN: ['India', 21, 79], PK: ['Pakistan', 30, 70], BD: ['Bangladesh', 23.7, 90.4], NP: ['Nepal', 28, 84], LK: ['Sri Lanka', 7.8, 80.7], AE: ['the UAE', 24, 54.4], SA: ['Saudi Arabia', 24, 45], QA: ['Qatar', 25.3, 51.2],
+    KW: ['Kuwait', 29.3, 47.7], OM: ['Oman', 21, 57], BH: ['Bahrain', 26, 50.5], IR: ['Iran', 32, 53], IQ: ['Iraq', 33, 44], TR: ['Turkey', 39, 35], IL: ['Israel', 31.5, 34.9], EG: ['Egypt', 27, 30.5], NG: ['Nigeria', 9, 8],
+    KE: ['Kenya', .5, 37.9], ZA: ['South Africa', -29, 25], GH: ['Ghana', 7.9, -1], ET: ['Ethiopia', 9, 39], MA: ['Morocco', 32, -6], GB: ['the United Kingdom', 53, -1.5], IE: ['Ireland', 53.3, -8], FR: ['France', 46.5, 2.5],
+    DE: ['Germany', 51, 10], NL: ['the Netherlands', 52.2, 5.5], BE: ['Belgium', 50.6, 4.6], ES: ['Spain', 40, -3.7], PT: ['Portugal', 39.5, -8], IT: ['Italy', 42.8, 12.5], CH: ['Switzerland', 46.8, 8.2], AT: ['Austria', 47.5, 14.5],
+    SE: ['Sweden', 62, 15], NO: ['Norway', 61, 9], DK: ['Denmark', 56, 10], FI: ['Finland', 63, 26], PL: ['Poland', 52, 19.4], CZ: ['Czechia', 49.8, 15.5], RO: ['Romania', 45.9, 25], GR: ['Greece', 39, 22], UA: ['Ukraine', 49, 32],
+    RU: ['Russia', 56, 40], US: ['the United States', 39, -98], CA: ['Canada', 50, -95], MX: ['Mexico', 23, -102], BR: ['Brazil', -12, -50], AR: ['Argentina', -34, -64], CL: ['Chile', -33, -71], CO: ['Colombia', 4, -73],
+    PE: ['Peru', -10, -76], AU: ['Australia', -26, 134], NZ: ['New Zealand', -41, 174], JP: ['Japan', 36, 138], KR: ['South Korea', 36.5, 127.9], CN: ['China', 34, 108], HK: ['Hong Kong', 22.3, 114.2], TW: ['Taiwan', 23.7, 121],
+    SG: ['Singapore', 1.35, 103.8], MY: ['Malaysia', 3.5, 102], ID: ['Indonesia', -7, 110], TH: ['Thailand', 15, 101], VN: ['Vietnam', 16, 107], PH: ['the Philippines', 12.5, 122] };
+  const Z = { Kolkata: 'IN', Calcutta: 'IN', Karachi: 'PK', Dhaka: 'BD', Kathmandu: 'NP', Katmandu: 'NP', Colombo: 'LK', Dubai: 'AE', Riyadh: 'SA', Qatar: 'QA', Kuwait: 'KW', Muscat: 'OM', Bahrain: 'BH', Tehran: 'IR', Baghdad: 'IQ',
+    Istanbul: 'TR', Jerusalem: 'IL', Tel_Aviv: 'IL', Cairo: 'EG', Lagos: 'NG', Nairobi: 'KE', Johannesburg: 'ZA', Accra: 'GH', Addis_Ababa: 'ET', Casablanca: 'MA', London: 'GB', Dublin: 'IE', Paris: 'FR', Berlin: 'DE',
+    Amsterdam: 'NL', Brussels: 'BE', Madrid: 'ES', Lisbon: 'PT', Rome: 'IT', Zurich: 'CH', Vienna: 'AT', Stockholm: 'SE', Oslo: 'NO', Copenhagen: 'DK', Helsinki: 'FI', Warsaw: 'PL', Prague: 'CZ', Bucharest: 'RO', Athens: 'GR',
+    Kiev: 'UA', Kyiv: 'UA', Moscow: 'RU', New_York: 'US', Chicago: 'US', Denver: 'US', Los_Angeles: 'US', Phoenix: 'US', Anchorage: 'US', Detroit: 'US', Honolulu: 'US', Indianapolis: 'US', Boise: 'US',
+    Toronto: 'CA', Vancouver: 'CA', Edmonton: 'CA', Winnipeg: 'CA', Halifax: 'CA', Montreal: 'CA', Regina: 'CA', St_Johns: 'CA', Mexico_City: 'MX', Monterrey: 'MX', Tijuana: 'MX', Cancun: 'MX',
+    Sao_Paulo: 'BR', Fortaleza: 'BR', Recife: 'BR', Manaus: 'BR', Bahia: 'BR', Buenos_Aires: 'AR', Santiago: 'CL', Bogota: 'CO', Lima: 'PE', Sydney: 'AU', Melbourne: 'AU', Brisbane: 'AU', Perth: 'AU', Adelaide: 'AU',
+    Darwin: 'AU', Hobart: 'AU', Auckland: 'NZ', Tokyo: 'JP', Seoul: 'KR', Shanghai: 'CN', Chongqing: 'CN', Urumqi: 'CN', Hong_Kong: 'HK', Taipei: 'TW', Singapore: 'SG', Kuala_Lumpur: 'MY', Jakarta: 'ID',
+    Bangkok: 'TH', Ho_Chi_Minh: 'VN', Saigon: 'VN', Manila: 'PH' };
+  let k = '';
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; k = Z[tz.split('/').pop()] || ''; } catch (e) {}
+  if (!k) { const m = /-([A-Z]{2})\b/.exec(navigator.language || ''); if (m && C[m[1]]) k = m[1]; }
+  const c = C[k] || C.IN; return { known: !!C[k], name: c[0], lat: c[1], lon: c[2], short: c[0].replace(/^the /, '') };
+})();
 const DATA = window.RIDE_DATA || {};
 const CONFIG = DATA.CONFIG || { links: {} }, LK = CONFIG.links || {};
 const PROJECTS = DATA.PROJECTS || {}, JOURNEY = DATA.JOURNEY || [], SKILLS = DATA.SKILLS || [], CERTS = DATA.CERTS || [];
@@ -39,10 +62,10 @@ const SPEEDS = [.5, 1, 1.5, 2, 3, 4, 8];
 const SEG = [[-99, 137.5, 'A', -99, 137.5], [137.5, 152.5, 'J', 0, 15], [152.5, 180.5, 'A', 141, 169], [180.5, 218, 'O', 0, 37.5], [218, 286, 'B', 0, 68], [286, 316, 'C', 0, 30], [316, 352, 'D', 0, 36], [352, 1e7, 'M', 0, 1e7 - 352]];
 function segAt(g) { for (const s of SEG) if (g < s[1]) return [s[2], s[3] + (g - s[0]) * (s[4] - s[3]) / (s[1] - s[0])]; const s = SEG[SEG.length - 1]; return [s[2], g - s[0]]; }
 const LOC = [
-  [-99, 'Low Earth orbit · night over India', 'Earth maps: NASA via Solar System Scope'], [-7, 'Orbital sunrise · 408 km up', 'Earth maps: NASA via Solar System Scope'], [0, 'International Space Station', 'Station modelled to real size and layout'], [12, 'Leaving Earth orbit', 'Earth maps: NASA via Solar System Scope'],
-  [20, 'Leaving Earth for the Moon', 'Star map: NASA/Goddard SVS, ESA Gaia'], [25, 'Lunar flyby', 'Moon map: NASA LRO via Solar System Scope'],
+  [-99, 'Low Earth orbit · night over ' + HOME.name, 'Earth maps: NASA via Solar System Scope'], [-7, 'Orbital sunrise · 408 km up', 'Earth maps: NASA via Solar System Scope'], [0, 'International Space Station', 'Station modelled to real size and layout'], [12, 'Leaving Earth orbit', 'Earth maps: NASA via Solar System Scope'],
+  [20, 'Leaving Earth for the Moon', 'Star map: NASA/Goddard SVS, ESA Gaia'], [25, 'Lunar flyby', 'Moon: NASA LRO camera and laser altimeter'],
   [34, 'Halley\'s Comet · cruising to Mars', 'Comet simulated: dust tail and blue ion tail'], [49, 'Cruising to Mars', 'Star map: NASA/Goddard SVS, ESA Gaia'], [56, 'Mars flyby', 'Mars map: NASA via Solar System Scope'],
-  [78, 'Main asteroid belt', 'Between Mars and Jupiter · rocks simulated'], [121, 'Jupiter', 'Jupiter map: NASA Cassini via Solar System Scope'],
+  [74, 'Main asteroid belt', 'Between Mars and Jupiter · rocks simulated'], [121, 'Jupiter', 'Jupiter map: NASA Cassini via Solar System Scope'],
   [137.5, 'Inside Jupiter\'s clouds', 'Simulation'], [152.5, 'Climbing out of Jupiter', 'Jupiter map: NASA Cassini via Solar System Scope'],
   [155, 'Saturn · crossing the ring plane', 'Saturn maps: NASA Cassini via Solar System Scope'], [177.5, 'Warp drive', ''],
   [180.5, 'Uranus · the tilted ice giant', 'Uranus map: Solar System Scope, from NASA data'], [190.5, 'Neptune', 'Neptune map: Solar System Scope, from NASA data'],
@@ -57,7 +80,7 @@ const LOC = [
 // the captain speaks (and the words are always shown as subtitles)
 const NAR = [
   [-15.6, 'Ladies and gentlemen, may I have your attention, please.', 1],
-  [-11, 'This is your captain speaking. Please fasten your seatbelts. We are about to take a ride across the universe.'],
+  [-11, 'Welcome aboard, traveller from ' + HOME.name + '. This is your captain speaking. Please fasten your seatbelts. We are about to take a ride across the universe.'],
   [.6, 'This is the International Space Station, four hundred kilometres above the Earth.'],
   [5.8, 'Two astronauts are outside on a spacewalk. They are waving at us. Wave back!'],
   [11.6, 'That is the Hubble telescope. Thousands of satellites circle our planet. Next stop, the Moon.'],
@@ -197,6 +220,17 @@ html.ride-on,html.ride-on body{overflow:hidden!important}
 .rd-links a:hover,.rd-links button:hover,.rd-end button:hover{border-color:var(--a,#ff9a5c);color:var(--a2,#ffbf85)}
 .rd-links a.pri,.rd-end button:first-child{background:var(--a,#ff9a5c);border-color:var(--a,#ff9a5c);color:#160a00;font-weight:700}
 .rd-tl{display:flex;gap:6px;margin-top:18px}.rd-tl i{height:3px;flex:1;background:rgba(255,255,255,.15);border-radius:2px}.rd-tl i.d{background:var(--a,#ff9a5c)}.rd-tl i.c{background:#fff;box-shadow:0 0 8px #fff}
+.rd-rec .rd-dot{width:8px;height:8px;border-radius:50%;background:#ff4a3d;display:inline-block;box-shadow:0 0 6px #ff4a3d}.rd-rec .rt{font-variant-numeric:tabular-nums}.rd-rec.rec{border-color:#ff5a4d;color:#ffb0a8}.rd-rec.rec .rd-dot{animation:rdBl 1s steps(2,start) infinite}@keyframes rdBl{50%{opacity:.15}}
+.rd-game{position:absolute;left:50%;top:calc(var(--bar) + 14px);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:13px 20px;border-radius:14px;background:rgba(6,6,9,.62);border:1px solid rgba(255,154,92,.38);opacity:0;pointer-events:none;transition:opacity .35s;width:min(400px,88vw)}
+.rd-game b{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(20px,2.2vw,30px);letter-spacing:.02em;color:#fff;line-height:1}
+.rd-game .gs{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#d9d2c6}
+.rd-game .gc{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--a,#ff9a5c)}.rd-game .gc i{font-style:normal;color:#fff}
+.rd-game .gbar{display:block;width:100%;height:3px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}.rd-game .gbar u{display:block;height:100%;width:0;background:var(--a,#ff9a5c)}
+.rd-game .gskip{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#d8d2c8;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);border-radius:8px;padding:6px 10px;cursor:pointer}
+#ride.game .rd-game,#ride.gres .rd-game{opacity:1}#ride.game .rd-game{pointer-events:auto}#ride.gres .gskip,#ride.gres .gbar{display:none}#ride.game .rd-cards,#ride.game .rd-labs{opacity:0;pointer-events:none}#ride.game{touch-action:none;cursor:crosshair}
+.rd-ret{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid rgba(255,190,140,.7);border-radius:50%;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s}.rd-ret::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ffbe8c}#ride.game .rd-ret{opacity:1}
+@media(max-width:760px){.rd-game{top:auto;bottom:calc(var(--bar) + 16px);padding:10px 14px;gap:5px}.rd-game .gs{font-size:9.5px;letter-spacing:.1em}}
+.rd-hitfx{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,20,.6))}
 .rd-hold{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:3;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#d9d2c6;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 13px;opacity:0;pointer-events:none;white-space:nowrap}
 .rd-count{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;font-family:var(--disp);font-weight:900;font-size:clamp(110px,18vw,260px);color:#fff;opacity:0;text-shadow:0 0 60px rgba(255,140,60,.55)}
 .rd-intro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.35),rgba(0,0,0,.86));padding:20px;overflow:auto}
@@ -249,18 +283,20 @@ function buildUI() {
   <div class="rd-labs" aria-hidden="true"></div><div class="rd-cap" aria-live="polite"></div>
   <div class="rd-cards" aria-live="polite"></div>
   <div class="rd-top"><div class="rd-ch"><b>01/07</b><span>Lift-off</span></div><div class="rd-loc"><i></i><span></span><em></em></div>
-   <div class="rd-ctl"><button type="button" class="rd-snd on" aria-pressed="true" title="Sound (M)">&#9835;<span class="hl"> Sound</span></button><button type="button" class="rd-vo on" aria-pressed="true" title="Captain's voice (V)"><span class="vl">VOICE</span><span class="vs">VO</span></button><button type="button" class="rd-cc on" aria-pressed="true" title="Captions (C)">CC</button><button type="button" class="rd-4d" title="4D: the view follows your head through the webcam">4D<span class="hl"> head</span></button><button type="button" class="rd-pp" title="Pause (Space)">&#10073;&#10073;<span class="hl"> Pause</span></button><button type="button" class="rd-x" title="Exit (Esc)">&#10005;<span class="hl"> Exit</span></button></div></div>
-  <div class="rd-bot"><div class="rd-bar"></div><div class="rd-spd" role="group" aria-label="Ride speed">${SPEEDS.map(v => '<button type="button" data-s="' + v + '"' + (v === 1 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v + 'x</button>').join('')}</div><div class="rd-keys">Space pause · &larr; &rarr; chapters · Esc exit</div></div>
-  <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div>
-  <div class="rd-intro"><div class="rd-in"><small>Now boarding · View my workflow</small><h2>Fasten your<br>seatbelt</h2>
-   <p>A self-driving ride from Earth orbit past every planet: into Jupiter's clouds, through Saturn's rings, out of the solar system, across the Milky Way, through a black hole, out to billions of galaxies and beyond. Your captain explains everything on the way, and my journey, skills and projects come up too. About four and a half minutes. Sound on.</p>
+   <div class="rd-ctl"><button type="button" class="rd-snd on" aria-pressed="true" title="Sound (M)">&#9835;<span class="hl"> Sound</span></button><button type="button" class="rd-rec" title="Record my ride as a video (R)"><i class="rd-dot"></i><span class="hl"> Rec</span><span class="rt"></span></button><button type="button" class="rd-vo on" aria-pressed="true" title="Captain's voice (V)"><span class="vl">VOICE</span><span class="vs">VO</span></button><button type="button" class="rd-cc on" aria-pressed="true" title="Captions (C)">CC</button><button type="button" class="rd-4d" title="4D: the view follows your head through the webcam">4D<span class="hl"> head</span></button><button type="button" class="rd-pp" title="Pause (Space)">&#10073;&#10073;<span class="hl"> Pause</span></button><button type="button" class="rd-x" title="Exit (Esc)">&#10005;<span class="hl"> Exit</span></button></div></div>
+  <div class="rd-bot"><div class="rd-bar"></div><div class="rd-spd" role="group" aria-label="Ride speed">${SPEEDS.map(v => '<button type="button" data-s="' + v + '"' + (v === 1 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v + 'x</button>').join('')}</div><div class="rd-keys">Space pause · &larr; &rarr; chapters · R record · Esc exit</div></div>
+  <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div><div class="rd-hitfx"></div><div class="rd-ret"></div>
+  <div class="rd-game" aria-live="polite"><b>You have the controls</b><span class="gs">Steer through the rocks</span><span class="gc">Dodged <i>0</i> · Hits <i>0</i></span><span class="gbar"><u></u></span><button type="button" class="gskip">Skip</button></div>
+  <div class="rd-intro"><div class="rd-in"><small>Now boarding · Welcome, traveller from ${esc(HOME.name)}</small><h2>Fasten your<br>seatbelt</h2>
+   <p>A self-driving ride from Earth orbit past every planet: into Jupiter's clouds, through Saturn's rings, out of the solar system, across the Milky Way, through a black hole, out to billions of galaxies and beyond. Your captain explains everything on the way, and my journey, skills and projects come up too. In the asteroid belt, you take the controls. About five minutes. Press REC to save your ride as a video. Sound on.</p>
    ${BELT}<button type="button" class="rd-go" disabled><span>Loading the universe 0%</span><i></i></button>
-   <p class="rd-cred">Real imagery: star map NASA/Goddard SVS and ESA Gaia · Hubble (incl. Ultra Deep Field): NASA, ESA · Webb: NASA, ESA, CSA, STScI · planet maps: Solar System Scope (CC BY 4.0), from NASA mission data. Jupiter's clouds, the black hole, the cosmic web and the multiverse are simulations.</p></div>
+   <p class="rd-cred">Real imagery: star map NASA/Goddard SVS and ESA Gaia · Hubble (incl. Ultra Deep Field): NASA, ESA · Webb: NASA, ESA, CSA, STScI · Moon: NASA LRO colour and LOLA heights (NASA SVS) · planet maps: Solar System Scope (CC BY 4.0), from NASA mission data. Jupiter's clouds, the black hole, the cosmic web and the multiverse are simulations.</p></div>
    <button type="button" class="rd-x2" aria-label="Close">&#10005; Close</button></div>`;
   document.body.appendChild(el);
   const q = s => el.querySelector(s);
   ui = { el, cv: q('.rd-gl'), fb: q('.rd-fb'), cards: q('.rd-cards'), labs: q('.rd-labs'), cap: q('.rd-cap'), ch: q('.rd-ch'), loc: q('.rd-loc span'), cred: q('.rd-loc em'), snd: q('.rd-snd'), vo: q('.rd-vo'), cc: q('.rd-cc'), spd: q('.rd-spd'), d4: q('.rd-4d'), pp: q('.rd-pp'), x: q('.rd-x'),
-    bar: q('.rd-bar'), hold: q('.rd-hold'), tip: q('.rd-tip'), count: q('.rd-count'), intro: q('.rd-intro'), go: q('.rd-go'), goT: q('.rd-go span'), goB: q('.rd-go i'), x2: q('.rd-x2'), bl: q('.rd-bl'), ok: q('.rd-ok') };
+    bar: q('.rd-bar'), hold: q('.rd-hold'), tip: q('.rd-tip'), count: q('.rd-count'), intro: q('.rd-intro'), go: q('.rd-go'), goT: q('.rd-go span'), goB: q('.rd-go i'), x2: q('.rd-x2'), bl: q('.rd-bl'), ok: q('.rd-ok'),
+    rec: q('.rd-rec'), recT: q('.rd-rec .rt'), game: q('.rd-game'), gB: q('.rd-game b'), gS: q('.rd-game .gs'), gC: q('.rd-game .gc'), gBar: q('.rd-game .gbar u'), gSkip: q('.rd-game .gskip'), hitfx: q('.rd-hitfx') };
   // chapter bar
   CH.forEach((c, i) => {
     const t1 = i < CH.length - 1 ? CH[i + 1].t : END, b = document.createElement('button'); b.type = 'button'; b.className = 'rd-seg'; b.style.flex = String(realDur(c.t, t1).toFixed(2));
@@ -275,6 +311,7 @@ function buildUI() {
   ui.spd.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.s; setSpeed(v === S.spd && matchMedia('(max-width:860px)').matches ? SPEEDS[(SPEEDS.indexOf(v) + 1) % SPEEDS.length] : v); });
   try { if (localStorage.getItem('rideVO') === '0') setVoice(false); if (localStorage.getItem('rideCC') === '0') setCC(false); } catch (e) {}
   ui.d4.onclick = () => head.on ? headStop() : headStart();
+  ui.rec.onclick = () => REC.on ? recStop() : recStart(); ui.gSkip.onclick = () => gameEnd(false);
   ui.go.onclick = launch;
   ui.cards.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.rd-card')) S.hold = true; });
   ui.cards.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.rd-card'))) S.hold = false; });
@@ -284,7 +321,9 @@ function buildUI() {
     if (a.dataset.act === 'exit') close(); else { seek(-16); S.counted = false; }
   });
   addEventListener('keydown', onKey);
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; eyeIn.x = (e.clientX / innerWidth - .5) * 2; eyeIn.y = -(e.clientY / innerHeight - .5) * 2; }, { passive: true });
+  addEventListener('pointerdown', e => { if (G.on && !(e.target.closest && e.target.closest('button'))) gameIn(e); });
+  addEventListener('keyup', e => { const d = GK[e.key]; if (d && G.keys) G.keys[d] = 0; });
+  addEventListener('pointermove', e => { if (G.on) gameIn(e); if (e.pointerType !== 'mouse') return; eyeIn.x = (e.clientX / innerWidth - .5) * 2; eyeIn.y = -(e.clientY / innerHeight - .5) * 2; }, { passive: true });
   addEventListener('deviceorientation', e => { if (!S.on || e.gamma == null) return; eyeIn.x = clamp(e.gamma / 30, -1, 1); eyeIn.y = clamp((e.beta - 45) / -30, -1, 1); });
   buildCards();
 }
@@ -293,6 +332,8 @@ function onKey(e) {
   if (S.pm || (pm && pm.classList.contains('open'))) return; // Esc there closes the case study first
   if (e.key === 'Escape') { e.preventDefault(); close(); return; }
   if (S.state !== 'play') { if ((e.key === 'Enter' || e.key === ' ') && !ui.go.disabled && document.activeElement !== ui.go) { e.preventDefault(); launch(); } return; }
+  if (G.on && GK[e.key]) { e.preventDefault(); G.keys[GK[e.key]] = 1; G.inT = performance.now(); return; }
+  if (e.key === 'r' || e.key === 'R') { REC.on ? recStop() : recStart(); return; }
   if (e.key === ' ' || e.key === 'k') { if (e.target && e.target.closest && e.target.closest('a,button')) return; e.preventDefault(); setPause(!S.paused); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); const i = chIndex(S.t); if (i < CH.length - 1) seek(CH[i + 1].t); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); const i = chIndex(S.t); seek(S.t - CH[i].t > 3 || i === 0 ? CH[i].t : CH[i - 1].t); }
@@ -313,9 +354,105 @@ function setSpeed(v) { S.spd = v; ui.spd.querySelectorAll('button').forEach(b =>
 function setVoice(on) { VO.on = on; ui.vo.classList.toggle('on', on); ui.vo.setAttribute('aria-pressed', String(on)); if (!on) hush(); try { localStorage.setItem('rideVO', on ? '1' : '0'); } catch (e) {} }
 function setCC(on) { S.cc = on; ui.cc.classList.toggle('on', on); ui.cc.setAttribute('aria-pressed', String(on)); try { localStorage.setItem('rideCC', on ? '1' : '0'); } catch (e) {} }
 const eyeIn = { x: 0, y: 0 }, eye = { x: 0, y: 0 }, head = { on: false, x: 0, y: 0 };
+// the pilot moment: in the asteroid belt the visitor flies for twenty seconds (autopilot steps in if they do nothing)
+const G_AT = 76.6, G = { on: false, done: false, T: 0, dur: 20, px: 0, py: 0, tx: 0, ty: 0, inT: -1e9, keys: {}, hits: 0, dodged: 0, rt: 0 };
+const GK = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
+function gameIn(e) { G.tx = clamp((e.clientX / innerWidth - .5) * 2.3, -1, 1); G.ty = clamp(-(e.clientY / innerHeight - .5) * 2.3, -1, 1); G.inT = performance.now(); }
+function gameStart() {
+  G.on = true; G.T = 0; G.hits = 0; G.dodged = 0; G.tx = G.ty = 0; G.inT = -1e9; G.keys = {}; clearTimeout(G.rt);
+  ui.el.classList.remove('gres'); ui.el.classList.add('game'); ui.gB.textContent = 'You have the controls';
+  ui.gS.textContent = mob ? 'Steer with your finger' : 'Steer with your mouse or arrow keys'; ui.gC.innerHTML = 'Dodged <i>0</i> · Hits <i>0</i>'; ui.gBar.style.width = '0';
+  E && E.gameReset && E.gameReset(); ping(520, 1040, .4, .2); say('Captain here. You have the controls. Steer us through the rocks!');
+}
+function gameEnd(quiet) {
+  if (!G.on) return; G.on = false; G.done = true; ui.el.classList.remove('game'); G.keys = {};
+  if (quiet) { E && E.gameReset && E.gameReset(); ui.el.classList.remove('gres'); return; }
+  const n = G.hits + G.dodged; ui.gB.textContent = G.hits ? 'Well flown, pilot' : 'Perfect flying';
+  ui.gS.textContent = 'You dodged ' + G.dodged + ' of ' + n + ' rocks · autopilot back on'; ui.el.classList.add('gres');
+  clearTimeout(G.rt); G.rt = setTimeout(() => ui.el.classList.remove('gres'), 3800);
+  say(G.hits ? 'Well flown, pilot. Autopilot back on.' : 'Perfect flying. Not a single scratch. Autopilot back on.');
+}
+
+/* ---------- record my ride: the 3D view, captions, cards and music into one video file, made on the device ---------- */
+const REC = { on: false, mr: null, chunks: [], c: null, x: null, t0: 0, mime: '', ext: 'webm', sec: -1 };
+function recMime() { if (!window.MediaRecorder) return ''; for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} } return ''; }
+function recStart() {
+  const mime = recMime();
+  if (!mime || !S.gl || !HTMLCanvasElement.prototype.captureStream) { tipShow('Recording is not supported in this browser. Try Chrome, Edge or Safari on a computer.'); return; }
+  const c = REC.c = document.createElement('canvas'), sc = Math.min(1, 1920 / Math.max(ui.cv.width, 1), 1080 / Math.max(ui.cv.height, 1));
+  c.width = Math.max(2, Math.round(ui.cv.width * sc / 2) * 2); c.height = Math.max(2, Math.round(ui.cv.height * sc / 2) * 2); REC.x = c.getContext('2d');
+  const st = c.captureStream(30);
+  auInit(); if (AU.ctx && AU.comp) { if (!AU.rec) { AU.rec = AU.ctx.createMediaStreamDestination(); AU.comp.connect(AU.rec); } AU.rec.stream.getAudioTracks().forEach(t => st.addTrack(t)); }
+  REC.chunks = []; REC.mime = mime; REC.ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+  try { REC.mr = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: LOW ? 6e6 : 1.4e7 }); } catch (e) { tipShow('Recording could not start on this device.'); return; }
+  REC.mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  REC.mr.onstop = recSave; REC.mr.start(1000); REC.on = true; REC.t0 = performance.now(); REC.sec = -1;
+  ui.rec.classList.add('rec'); ui.rec.setAttribute('aria-pressed', 'true'); tipShow('Recording your ride. Press REC again (or R) to stop and save the video.');
+}
+function recStop() { if (!REC.on) return; REC.on = false; ui.rec.classList.remove('rec'); ui.rec.setAttribute('aria-pressed', 'false'); ui.recT.textContent = ''; try { REC.mr.stop(); } catch (e) {} }
+function recSave() {
+  const b = new Blob(REC.chunks, { type: REC.mime.split(';')[0] }); REC.chunks = []; if (!b.size) return;
+  const name = 'my-ride-through-the-universe.' + REC.ext, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+  tipShow('Saved ' + name + ' to your downloads. Share it anywhere.');
+}
+function recLines(x, txt, maxW) {
+  const out = [];
+  for (const para of txt.split('\n')) { let line = ''; for (const w of para.split(/\s+/)) { if (!w) continue; const t = line ? line + ' ' + w : w; if (line && x.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; } if (line) out.push(line); }
+  return out;
+}
+function recBox(x, X, Y, W, H, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, W, H, r); else x.rect(X, Y, W, H); }
+function recText(x, n, sx, a) {
+  const r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) return;
+  const cs = getComputedStyle(n), fs = parseFloat(cs.fontSize) * sx; x.globalAlpha = a;
+  const bg = cs.backgroundColor, bw = parseFloat(cs.borderTopWidth) || 0, hasBg = bg && !/^rgba\(.*, 0\)$/.test(bg) && bg !== 'transparent';
+  if (hasBg || bw > 0) { recBox(x, r.left * sx, r.top * sx, r.width * sx, r.height * sx, (parseFloat(cs.borderTopLeftRadius) || 0) * sx); if (hasBg) { x.fillStyle = bg; x.fill(); } if (bw > 0) { x.strokeStyle = cs.borderTopColor; x.lineWidth = bw * sx; x.stroke(); } }
+  x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs.toFixed(1) + 'px ' + cs.fontFamily; if ('letterSpacing' in x) x.letterSpacing = ((parseFloat(cs.letterSpacing) || 0) * sx).toFixed(1) + 'px';
+  const lh = (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25) * sx, pl = (parseFloat(cs.paddingLeft) || 0) * sx, pr = (parseFloat(cs.paddingRight) || 0) * sx, pt = (parseFloat(cs.paddingTop) || 0) * sx;
+  let txt = n.innerText || ''; if (cs.textTransform === 'uppercase') txt = txt.toUpperCase();
+  const cen = cs.textAlign === 'center', X = cen ? (r.left + r.width / 2) * sx : r.left * sx + pl, lines = recLines(x, txt, r.width * sx - pl - pr + 4);
+  const stroke = parseFloat(cs.webkitTextStrokeWidth) > 0 && /, 0\)$/.test(cs.color);
+  x.textAlign = cen ? 'center' : 'left'; x.textBaseline = 'middle'; x.fillStyle = cs.color; x.strokeStyle = cs.webkitTextStrokeColor; x.lineWidth = (parseFloat(cs.webkitTextStrokeWidth) || 1) * sx;
+  let y = r.top * sx + pt + lh / 2;
+  for (const l of lines) { if (stroke) x.strokeText(l, X, y); else x.fillText(l, X, y); y += lh; }
+}
+function recTextNode(x, tn, p, sx, a) {
+  const rg = document.createRange(); rg.selectNodeContents(tn); const r = rg.getBoundingClientRect(), pr = p.getBoundingClientRect(); if (r.width < 1) return;
+  const cs = getComputedStyle(p), fs = parseFloat(cs.fontSize) * sx, lh = (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3) * sx; x.globalAlpha = a;
+  x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs.toFixed(1) + 'px ' + cs.fontFamily; if ('letterSpacing' in x) x.letterSpacing = '0px';
+  const cen = cs.textAlign === 'center', X = cen ? (pr.left + pr.width / 2) * sx : r.left * sx; x.textAlign = cen ? 'center' : 'left'; x.textBaseline = 'middle'; x.fillStyle = cs.color;
+  let y = r.top * sx + lh / 2; for (const l of recLines(x, tn.textContent.trim(), (cen ? pr.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) : r.width) * sx + 4)) { x.fillText(l, X, y); y += lh; }
+}
+function recWalk(x, n, sx, a) {
+  for (const ch of n.children) {
+    const o = parseFloat(getComputedStyle(ch).opacity), ca = a * (isNaN(o) ? 1 : o); if (ca < .02 || ch.tagName === 'BR') continue;
+    const direct = [...ch.childNodes].some(t => t.nodeType === 3 && t.textContent.trim());
+    if (direct || ([...ch.children].every(c => c.tagName === 'BR') && ch.textContent.trim())) recText(x, ch, sx, ca); else recWalk(x, ch, sx, ca);
+  }
+}
+function recLayer(x, el, sx, box) {
+  let a = 1; for (let p = el; p && p !== ui.el; p = p.parentElement) { const o = parseFloat(getComputedStyle(p).opacity); a *= isNaN(o) ? 1 : o; } if (a < .02) return;
+  if (box) { const r = el.getBoundingClientRect(); x.globalAlpha = a; recBox(x, r.left * sx, r.top * sx, r.width * sx, r.height * sx, 15 * sx); x.fillStyle = 'rgba(9,9,12,.74)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = sx; x.stroke(); }
+  recWalk(x, el, sx, a);
+}
+function recDraw() {
+  const x = REC.x, c = REC.c, W = c.width, H = c.height, sx = W / innerWidth;
+  x.save(); x.globalAlpha = 1; x.shadowColor = 'transparent'; x.drawImage(ui.cv, 0, 0, W, H);
+  x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 6 * sx;
+  for (const L of ui.labs.children) recLayer(x, L, sx, false);
+  for (const cd of ui.cards.children) recLayer(x, cd, sx, true);
+  recLayer(x, ui.game, sx, true); if (ui.count.textContent) recLayer(x, ui.count, sx, false);
+  if (S.cc && S.capI >= 0 && (parseFloat(ui.cap.style.opacity) || 0) > .02) { recLayer(x, ui.cap, sx, false); const a = parseFloat(ui.cap.style.opacity) || 0; for (const tn of ui.cap.childNodes) if (tn.nodeType === 3 && tn.textContent.trim()) recTextNode(x, tn, ui.cap, sx, a); }
+  const fs = Math.max(10, 12 * sx); x.globalAlpha = .9; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = (1.5 * sx).toFixed(1) + 'px';
+  x.font = '600 ' + fs.toFixed(1) + 'px ui-monospace, Consolas, Menlo, monospace'; x.textAlign = 'left'; x.fillStyle = '#e9e2d6'; x.fillText((ui.loc.textContent || '').toUpperCase(), 24 * sx, 28 * sx);
+  x.textAlign = 'right'; x.fillStyle = '#ffbf85'; x.fillText(location.host.toUpperCase() + ' · VIEW MY WORKFLOW', W - 24 * sx, H - 24 * sx);
+  x.restore();
+  const sec = Math.floor((performance.now() - REC.t0) / 1000); if (sec !== REC.sec) { REC.sec = sec; ui.recT.textContent = ' ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  if (sec >= 480) recStop();
+}
 function chIndex(t) { let i = 0; CH.forEach((c, k) => { if (t >= c.t) i = k; }); return i; }
 function setPause(p) { if (p && !S.paused) hush(); S.paused = p; ui.pp.innerHTML = p ? '&#9654;<span class="hl"> Play</span>' : '&#10073;&#10073;<span class="hl"> Pause</span>'; ui.pp.classList.toggle('on', p); }
-function seek(t) { S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
+function seek(t) { if (G.on) gameEnd(true); G.done = t >= G_AT - .5; S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
 
 /* ============================== the captain's voice: the browser's own speech, subtitles always ============================== */
 const VO = { voice: null, ok: 'speechSynthesis' in window, on: true, busy: false, q: null, qt: 0, end: 0 };
@@ -348,7 +485,7 @@ export async function open(chId) {
 }
 function close() {
   S.on = false; window.RIDE_ON = false; ui.el.classList.remove('on'); document.documentElement.classList.remove('ride-on');
-  headStop(); auSet(0); hush(); S.state = 'intro';
+  headStop(); auSet(0); hush(); recStop(); if (G.on) gameEnd(true); S.state = 'intro';
   const b = document.querySelector('[data-ride]'); if (b && b.focus) b.focus({ preventScroll: true });
 }
 function goReady() { ui.go.disabled = false; ui.goT.textContent = S.startAt ? 'Buckle up & jump to ' + CH[S.startAt].n : 'Buckle up & launch'; ui.goB.style.width = '0'; }
@@ -366,6 +503,7 @@ function launch() {
       (function g(n2) { const a = clamp((n2 - t1) / 600, 0, 1); ui.intro.style.opacity = String(1 - a); if (a < 1) requestAnimationFrame(g); else ui.intro.style.display = 'none'; })(t1);
       S.state = 'play'; S.rate = 1; ui.el.classList.remove('intro');
       if (S.startAt) { S.t = CH[S.startAt].t; S.counted = true; S.flash = 1; } else { S.t = -16; }
+      G.done = S.t >= G_AT - .5;
       S.prevT = S.t - .001;
     }, 380);
   })(t0);
@@ -377,7 +515,7 @@ const CHORDS = [[55, 110, 164.8, 220, 261.6], [43.65, 87.3, 130.8, 174.6, 220], 
 function auInit() {
   if (AU.ctx) { AU.ctx.resume && AU.ctx.resume(); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  const ac = AU.ctx = new C(), comp = ac.createDynamicsCompressor(), m = AU.m = ac.createGain(); m.gain.value = 0; m.connect(comp); comp.connect(ac.destination);
+  const ac = AU.ctx = new C(), comp = AU.comp = ac.createDynamicsCompressor(), m = AU.m = ac.createGain(); m.gain.value = 0; m.connect(comp); comp.connect(ac.destination);
   const noise = (sec, brown) => { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + .02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
   // pad
   const lp = AU.lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = .6; const pg = AU.pg = ac.createGain(); pg.gain.value = .0; lp.connect(pg); pg.connect(m);
@@ -510,7 +648,10 @@ function step(dt) {
   if (S.pm) { const pm = document.getElementById('pm'); if (!pm || !pm.classList.contains('open')) { S.pm = false; if (pm) pm.style.zIndex = ''; } }
   const target = S.state === 'play' && !S.paused && !S.hold && !S.pm ? 1 : 0;
   S.rate += (target - S.rate) * (1 - Math.exp(-dt * (target ? 2.2 : 5)));
-  if (S.state === 'play') S.t += dt * S.rate * paceAt(S.t) * S.spd;
+  if (S.state === 'play' && !G.on && !G.done && S.gl && S.spd <= 2 && S.t >= G_AT && S.t - G_AT < 1.5 && S.rate > .5) gameStart();
+  if (G.on) { if (!S.paused && !S.pm) { G.T += dt; S.t = Math.min(S.t + dt * .11, G_AT + 2.3); } if (G.T >= G.dur) gameEnd(false); }
+  else if (S.state === 'play') S.t += dt * S.rate * paceAt(S.t) * S.spd;
+  if (S.t < G_AT - 3) G.done = false;
   if (S.t > END + 600) S.t = END + 600;
   S.flash = Math.max(0, S.flash - dt * 1.6);
 }
@@ -536,6 +677,7 @@ async function engine() {
     eCloud: ['earth_clouds_2k.jpg', .51, 1], sun: ['sun_2k.jpg', .35, 1],
     moon: ['moon_2k.jpg', .62], mars: [hi ? 'mars_4k.jpg' : 'mars_2k.jpg', hi ? 1.1 : .3], jup: [hi ? 'jupiter_4k.jpg' : 'jupiter_2k.jpg', hi ? .77 : .23], sat: ['saturn_2k.jpg', .1], ring: ['saturn_ring.png', .06],
     m101: ['heic0602a.jpg', .32], pil: ['weic2216a.jpg', .5], cli: ['weic2205a.jpg', .29], m51: ['heic0506a.jpg', .22],
+    moonC: [hi ? 'moon_lroc_4k.jpg' : 'moon_2k.jpg', hi ? 1.6 : .01], moonH: [hi ? 'moon_lola_4k.jpg' : 'moon_2k.jpg', hi ? 1.2 : .01],
     ura: ['uranus_2k.jpg', .03], nep: ['neptune_2k.jpg', .07], hudf: ['hudf.jpg', .67]
   };
   const tex = {}, waiters = {}; let critW = 0, critDone = 0, allW = 0, allDone = 0;
@@ -545,7 +687,7 @@ async function engine() {
   const req = {};
   function load(k) {
     if (req[k]) return; req[k] = 1;
-    TL.load(SP + TX[k][0], t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = ANI; if (k === 'moon') { t.wrapS = t.wrapT = T.RepeatWrapping; } if (k === 'sky') { t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; } tex[k] = t; loaded(k); }, undefined, () => { tex[k] = null; loaded(k); });
+    TL.load(SP + TX[k][0], t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = ANI; if (k === 'moonH') t.colorSpace = T.NoColorSpace; if (k === 'moon' || k === 'moonC' || k === 'moonH') { t.wrapS = t.wrapT = T.RepeatWrapping; } if (k === 'sky') { t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; } tex[k] = t; loaded(k); }, undefined, () => { tex[k] = null; loaded(k); });
   }
   const when = (k, f) => { if (k in tex) f(tex[k]); else (waiters[k] = waiters[k] || []).push(f); };
   let shadersReady = false;
@@ -815,21 +957,22 @@ async function engine() {
       float term=smoothstep(-.15,.05,NL)*(1.-smoothstep(.05,.3,NL)); col+=vec3(.5,.2,.06)*term*.08;
       gl_FragColor=vec4(col,0.); }`
   }));
-  const INDIA = (() => { const la = 21 * Math.PI / 180, lo = 79 * Math.PI / 180; return V(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)); })();
+  const INDIA = (() => { const la = HOME.lat * Math.PI / 180, lo = HOME.lon * Math.PI / 180; return V(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)); })();
   earth.rotation.z = .41; const eAtm = atmo(RE, 1.028, 0x5a8cff, E0); GA.add(earth, eAtm); OCC.push([E0, RE * 1.01]);
   when('eDay', t => { if (t) earthU.tDay.value = t; }); when('eNight', t => { if (t) earthU.tNight.value = t; }); when('eCloud', t => { if (t) { t.colorSpace = T.NoColorSpace; earthU.tCloud.value = t; } });
 
   // generic planet: real map, limb darkening, haze, optional ring shadow
   function planet(key, R, pos, o) {
     o = o || {};
-    const u = { tMap: { value: grey }, uSun: { value: SUNP }, uAtm: { value: new T.Color(o.atm || 0x000000) }, uAtmK: { value: o.atmK || 0 }, uLimb: { value: o.limb || 0 }, uWrap: { value: o.wrap || 0 }, uE: { value: o.e || 1 }, uBump: { value: o.bump || 0 },
+    const u = { tMap: { value: grey }, uSun: { value: SUNP }, uAtm: { value: new T.Color(o.atm || 0x000000) }, uAtmK: { value: o.atmK || 0 }, uLimb: { value: o.limb || 0 }, uWrap: { value: o.wrap || 0 }, uE: { value: o.e || 1 }, uBump: { value: o.bump || 0 }, tH: { value: black }, uHB: { value: 0 },
       uRing: { value: new T.Vector4(0, 0, 0, 0) }, uRingN: { value: V(0, 1, 0) }, uCen: { value: pos }, tRing: { value: black } };
     const m = new T.Mesh(new T.SphereGeometry(R, 128, 80), alphaB(new T.ShaderMaterial({
       uniforms: u, vertexShader: PV,
-      fragmentShader: `uniform sampler2D tMap,tRing; uniform vec3 uSun,uAtm,uCen,uRingN; uniform float uAtmK,uLimb,uWrap,uE,uBump; uniform vec4 uRing; varying vec2 vUv; varying vec3 vN,vW;
+      fragmentShader: `uniform sampler2D tMap,tRing,tH; uniform vec3 uSun,uAtm,uCen,uRingN; uniform float uAtmK,uLimb,uWrap,uE,uBump,uHB; uniform vec4 uRing; varying vec2 vUv; varying vec3 vN,vW;
       void main(){ vec3 N=normalize(vN), L=normalize(uSun-vW), V=normalize(cameraPosition-vW);
         vec3 alb=texture(tMap,vUv).rgb;
-        if(uBump>0.){ float h=dot(alb,vec3(.333)); vec3 dpx=dFdx(vW),dpy=dFdy(vW); float dhx=dFdx(h)*uBump,dhy=dFdy(h)*uBump; vec3 r1=cross(dpy,N),r2=cross(N,dpx); float det=dot(dpx,r1); N=normalize(abs(det)*N-sign(det)*(dhx*r1+dhy*r2)); }
+        float bk=uBump, h=dot(alb,vec3(.333)); if(uHB>0.){ h=texture(tH,vUv).r; bk=uHB; }
+        if(bk>0.){ vec3 dpx=dFdx(vW),dpy=dFdy(vW); float dhx=dFdx(h)*bk,dhy=dFdy(h)*bk; vec3 r1=cross(dpy,N),r2=cross(N,dpx); float det=dot(dpx,r1); N=normalize(abs(det)*N-sign(det)*(dhx*r1+dhy*r2)); }
         float NL=dot(N,L), NV=max(dot(normalize(vN),V),0.);
         float dif=max((NL+uWrap)/(1.+uWrap),0.); dif=pow(dif,.9);
         float limb=mix(1.,pow(NV,.3),uLimb);
@@ -844,7 +987,9 @@ async function engine() {
     m.userData.u = u; return m;
   }
   const MOONP = V(-60, 10, -80), RM = 2.7;
-  const moon = planet('moon', RM, MOONP, { wrap: 0 });
+  const moon = planet('moonC', RM, MOONP, { wrap: 0 });
+  // NASA LOLA laser altimeter heights light the real craters and mountains (desktop)
+  if (hi) when('moonH', t => { if (t) { moon.userData.u.tH.value = t; moon.userData.u.uHB.value = .065; } });
   const MARSP = V(-40, -20, -420), RMA = 5.3;
   const mars = planet('mars', RMA, MARSP, { atm: 0xd08050, atmK: .35 }); const marsAtm = atmo(RMA, 1.018, 0xc87850, MARSP); GA.add(marsAtm); mars.rotation.z = .44;
   const JUPP = V(-150, 0, -1300), RJ = 112;
@@ -1047,6 +1192,54 @@ async function engine() {
     m.position.copy(pp).addScaledVector(rt, off).addScaledVector(V(0, 1, 0), off * .25); m.scale.setScalar(s); m.rotation.set(seed, seed * .7, seed * 1.3);
     m.userData.w = V((seed % 3 - 1) * .05, .04, .03); GA.add(m); return m;
   });
+  // the pilot moment: rocks come at you in the camera's own frame, so it works wherever the path goes
+  const GA_X = 9, GA_Y = 5.2, grs = [], gF = V(0, 0, 0), gR = V(0, 0, 0), gU = V(0, 0, 0), gB = V(0, 0, 0);
+  let grLive = 0, grNext = 0, gVX = 0, gShake = 0, gHit = 0;
+  {
+    const gg = [rockGeo(LOW ? 14 : 28, 201, { elong: 1.4, craters: 10, boulders: 24 }), rockGeo(LOW ? 14 : 28, 203, { craters: 14, boulders: 30 }), rockGeo(LOW ? 14 : 28, 205, { elong: 1.8, lobe: true, craters: 8 })];
+    const r = rng(41);
+    for (let i = 0; i < 18; i++) { const m = new T.Mesh(gg[i % 3], heroM); m.visible = false; m.frustumCulled = false; m.userData = { live: false, x: 0, y: 0, d: 0, s: 1, v: 60, w: V(r() - .5, r() - .5, r() - .5).multiplyScalar(2.4) }; GA.add(m); grs.push(m); }
+  }
+  E.gameReset = () => { grs.forEach(m => { m.visible = false; m.userData.live = false; }); grLive = 0; grNext = .9; G.px = G.py = 0; gVX = 0; };
+  function spawnRock(fr) {
+    const m = grs.find(g => !g.userData.live); if (!m) return; const u = m.userData, aim = Math.random() < .65;
+    u.s = 1.1 + Math.random() * 2.3; m.scale.setScalar(u.s);
+    u.x = aim ? G.px * GA_X + (Math.random() - .5) * 5 : (Math.random() - .5) * 2 * (GA_X + 5); u.y = aim ? G.py * GA_Y + (Math.random() - .5) * 3.5 : (Math.random() - .5) * 2 * (GA_Y + 3);
+    u.d = 260; u.v = mix(72, 108, fr) * (.9 + Math.random() * .2); u.live = true; m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+  }
+  function autopilot() {
+    let best = null, bd = 1e9; const ox = G.px * GA_X, oy = G.py * GA_Y;
+    for (const m of grs) { const u = m.userData; if (!u.live || u.d < 0 || u.d > 170) continue; if (Math.abs(u.x - ox) < u.s + 3 && Math.abs(u.y - oy) < u.s + 2.6 && u.d < bd) { bd = u.d; best = u; } }
+    if (best) { let dir = ox >= best.x ? 1 : -1, nx = (best.x + dir * (best.s + 4.2)) / GA_X; if (Math.abs(nx) > 1) { dir = -dir; nx = (best.x + dir * (best.s + 4.2)) / GA_X; } G.tx = clamp(nx, -1, 1); G.ty *= .98; }
+  }
+  function gameCam(dt, now) {
+    gF.subVectors(cL, cP).normalize(); gR.crossVectors(gF, UP).normalize(); gU.crossVectors(gR, gF).normalize(); gB.copy(cP);
+    if (G.on) {
+      const k = G.keys || {}; if (k.l || k.r || k.u || k.d) { G.tx = clamp(G.tx + ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * dt * 2.2, -1, 1); G.ty = clamp(G.ty + ((k.u ? 1 : 0) - (k.d ? 1 : 0)) * dt * 2.2, -1, 1); }
+      if (now - G.inT > 2500) autopilot();
+      const fr = clamp(G.T / G.dur, 0, 1); ui.gBar.style.width = (fr * 100).toFixed(1) + '%';
+      grNext -= dt; if (grNext <= 0 && G.T < G.dur - 2.4) { spawnRock(fr); grNext = mix(.85, .4, fr) * (.75 + Math.random() * .5); }
+    } else { G.tx *= Math.exp(-dt * 2); G.ty *= Math.exp(-dt * 2); }
+    const opx = G.px; G.px += (G.tx - G.px) * (1 - Math.exp(-dt * 4.5)); G.py += (G.ty - G.py) * (1 - Math.exp(-dt * 4.5));
+    if (dt > 0) gVX += ((G.px - opx) / dt - gVX) * (1 - Math.exp(-dt * 6));
+    const ox = G.px * GA_X, oy = G.py * GA_Y; cP.addScaledVector(gR, ox).addScaledVector(gU, oy); cL.addScaledVector(gR, ox).addScaledVector(gU, oy);
+    grLive = 0;
+    for (const m of grs) {
+      const u = m.userData; if (!u.live) continue;
+      const pd = u.d; u.d -= u.v * dt;
+      if (pd > 0 && u.d <= 0 && G.on) {
+        const dd = Math.hypot(u.x - ox, u.y - oy);
+        if (dd < u.s * .95 + 1.2) { G.hits++; gShake = 1; gHit = 1; ping(95, 28, .6, .8, 'triangle'); ping(300, 60, .25, .35, 'sawtooth'); u.live = false; m.visible = false; }
+        else { G.dodged++; if (dd < u.s + 5) ping(900, 260, .35, .12, 'sawtooth'); }
+        ui.gC.innerHTML = 'Dodged <i>' + G.dodged + '</i> · Hits <i>' + G.hits + '</i>'; if (!u.live) continue;
+      }
+      if (u.d < -14) { u.live = false; m.visible = false; continue; }
+      grLive++; m.position.copy(gB).addScaledVector(gR, u.x).addScaledVector(gU, u.y).addScaledVector(gF, u.d);
+      m.rotation.x += u.w.x * dt; m.rotation.y += u.w.y * dt; m.rotation.z += u.w.z * dt; m.visible = true;
+    }
+    if (gShake > .01) cL.addScaledVector(gR, Math.sin(now * .051) * gShake * .9).addScaledVector(gU, Math.cos(now * .043) * gShake * .7);
+    gShake *= Math.exp(-dt * 3.5); gHit *= Math.exp(-dt * 2.8); ui.hitfx.style.opacity = gHit > .01 ? gHit.toFixed(3) : '0';
+  }
   // ice and rock chunks in the ring plane where we cross it
   const NI = LOW ? 900 : 2600, iceG = rockGeo(LOW ? 4 : 6, 77, { craters: 4 });
   const ice = new T.InstancedMesh(iceG, iceM, NI); ice.frustumCulled = false; GA.add(ice);
@@ -1292,7 +1485,7 @@ async function engine() {
   ui.labs.innerHTML = '';
   const lw = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)];
   lab(-14.5, 4.5, 'A', () => kit.issW(lw[0]), 'International Space Station', '408 km above Earth · 109 m wide');
-  lab(-12, -4, 'A', () => earth.localToWorld(lw[1].copy(INDIA).multiplyScalar(RE)), 'India', 'Night, just before sunrise');
+  lab(-12, -4, 'A', () => earth.localToWorld(lw[1].copy(INDIA).multiplyScalar(RE)), HOME.short, HOME.known && HOME.short !== 'India' ? 'Your part of the world, at night' : 'Night, just before sunrise');
   lab(5.2, 11.2, 'A', () => kit.evW(lw[2]), 'Spacewalk', 'Two astronauts outside the station');
   lab(12, 15.2, 'A', () => kit.hubW(curT, lw[3]), 'Hubble Space Telescope', 'In orbit since 1990');
   lab(35.5, 49, 'A', () => kit.cometHead(curT, lw[4]), 'Halley\'s Comet', 'Comes back every 75 to 76 years');
@@ -1417,6 +1610,7 @@ async function engine() {
     else { const K = reg === 'A' ? KA : reg === 'J' ? KJ : reg === 'O' ? KO : reg === 'D' ? KD : reg === 'M' ? KM : W / H < .8 ? KBm : KB; herm(K, t, 1, cP); herm(K, t, 2, cL); }
     if (reg === 'M' && t > 40) { tmp.subVectors(cP, RC).applyAxisAngle(UP, (t - 40) * .012); cP.copy(RC).add(tmp); }
     if (reg === 'O') { const w = ss((t - 17.2) / 1.6) * ss((22.8 - t) / 1.2) * (W / H < .8 ? .97 : .8); if (w > 0) cL.lerp(ufo.position, w); }
+    const gOn = reg === 'A' && (G.on || grLive > 0 || Math.abs(G.px) + Math.abs(G.py) > .002); if (gOn) gameCam(dt, now); else if (grLive) { grs.forEach(m => { m.visible = false; m.userData.live = false; }); grLive = 0; }
     const shk = shake(reg, t), sd = reg === 'A' || reg === 'O' || reg === 'J' ? .02 : .12;
     if (shk > 0) cL.add(tmp.set(Math.sin(tt * 37) + Math.sin(tt * 23.7), Math.sin(tt * 31.3) + Math.cos(tt * 19.1), Math.cos(tt * 27.9)).multiplyScalar(shk * sd * cP.distanceTo(cL) * .02));
     cam.near = NEAR[reg]; cam.far = FAR[reg];
@@ -1425,6 +1619,7 @@ async function engine() {
     if (reg === 'B' && t > 46 && t < 68) cam.up.set(Math.sin(ss((t - 46) / 10) * .6 - ss((t - 56) / 12) * .6), 1, 0).normalize();
     if (reg === 'J') cam.up.set(Math.sin(t * .55) * .2, 1, 0).normalize();
     if (reg === 'O' && t > 3 && t < 14) cam.up.set(Math.sin(ss((t - 3) / 4) * .35 - ss((t - 9) / 5) * .35), 1, 0).normalize();
+    if (gOn) cam.up.applyAxisAngle(gF, clamp(-gVX * .16, -.42, .42));
     cam.lookAt(cL); cam.updateMatrixWorld();
     // eye: mouse / tilt / head
     const tx = head.on ? head.x : eyeIn.x * .35 + Math.sin(tt * .37) * .08, ty = head.on ? head.y : eyeIn.y * .25 + Math.sin(tt * .29) * .05;
@@ -1540,6 +1735,7 @@ async function engine() {
       }
       if (a > .001 || L.on) { L.el.style.opacity = a.toFixed(3); L.on = a > .001; }
     }
+    if (REC.on) { try { recDraw(); } catch (e) { console.warn(e); } }
     // sound
     let near = 1e9; if (reg === 'A') for (const [c, r] of OCC) near = Math.min(near, c.distanceTo(cP) - r);
     if (reg === 'A' && beltOn) for (const h of heroes) near = Math.min(near, h.position.distanceTo(cP) - h.scale.x * 1.3);
@@ -1551,7 +1747,7 @@ async function engine() {
   E.reset = () => { vel.set(0, 0, 0); prevReg = ''; };
   E.wake = () => { if (run) return; run = true; last = 0; requestAnimationFrame(tick); };
   E.frame = t => { S.t = t; frame(performance.now(), true); };
-  window.RIDE = { S, E, seek, R, scene, cam, segAt };
+  window.RIDE = { S, E, seek, R, scene, cam, segAt, G, REC };
   // compile everything before the visitor launches
   await new Promise(r => setTimeout(r, 30));
   frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(kit.scene, kit.issCam); R.compile(postScene, fsCam);
