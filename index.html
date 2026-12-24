@@ -1082,11 +1082,13 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 window.RIDE_DATA = { CONFIG, PROJECTS, JOURNEY, SKILLS, CERTS, ROLES };
 let rideMod = null;
 function openRide(ch) {
-  (rideMod = rideMod || import('./assets/ride.js?v=4')).then(m => m.open(ch)).catch(err => { rideMod = null; console.warn('Ride failed to load', err); const b = document.getElementById('recBtn'); if (b) b.click(); });
+  (rideMod = rideMod || import('./assets/ride.js?v=5')).then(m => m.open(ch)).catch(err => { rideMod = null; console.warn('Ride failed to load', err); const b = document.getElementById('recBtn'); if (b) b.click(); });
 }
+// a link straight to the recruiter's fast track: ?ride=fast
+if (/[?&]ride=fast\b/.test(location.search)) addEventListener('load', () => setTimeout(() => openRide('fast'), 400));
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-ride]'); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation(); openRide(t.dataset.ride || 'liftoff'); }, true);
-['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) rideMod = import('./assets/ride.js?v=4'); }, { once: true, passive: true }); });
-addEventListener('load', () => setTimeout(() => { if (!rideMod) rideMod = import('./assets/ride.js?v=4'); }, 3500));
+['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) rideMod = import('./assets/ride.js?v=5'); }, { once: true, passive: true }); });
+addEventListener('load', () => setTimeout(() => { if (!rideMod) rideMod = import('./assets/ride.js?v=5'); }, 3500));
 if (location.hash === '#workflow') setTimeout(() => openRide('liftoff'), 300);
 
 /* typewriter role */
@@ -1679,7 +1681,7 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
   const local = /^(localhost|127\.)/.test(location.hostname);
   const bot = navigator.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse|vercel|screenshot|prerender|facebookexternalhit|embedly/i.test(navigator.userAgent);
   if (local || bot || !('fetch' in window)) return;
-  const NAMES = { hero: 'Home', work: 'Projects', work2: 'Projects', lab: 'Live Lab', puzzle: 'Fix My Server', trip: 'Ride a Request', dna: 'Code DNA', skills: 'Skills', journey: 'Process', safar: 'Space Safar', crash: 'Break My Site', recognition: 'Recognition', certs: 'Certificates', api: 'API', xray: 'X-Ray', contact: 'Contact', closing: 'Contact' };
+  const NAMES = { hero: 'Home', work: 'Projects', work2: 'Projects', lab: 'Live Lab', puzzle: 'Fix My Server', trip: 'Ride a Request', dna: 'Code DNA', skills: 'Skills', journey: 'Process', safar: 'Space Safar', crash: 'Break My Site', recognition: 'Recognition', certs: 'Certificates', api: 'API', xray: 'X-Ray', contact: 'Contact', closing: 'Contact', ride: 'the space ride' };
   let id; try { id = sessionStorage.getItem('pz_id'); if (!id) { id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); sessionStorage.setItem('pz_id', id); } } catch (e) { id = Math.random().toString(36).slice(2, 14); }
   let DN = null; try { DN = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
   const where = c => { if (!c || c.length !== 2) return ''; try { return DN ? DN.of(c) : c; } catch (e) { return c; } };
@@ -1739,6 +1741,7 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
     requestAnimationFrame(fly);
   }
   function section() {
+    if (window.RIDE_ON) return 'ride';
     const S = typeof SECS !== 'undefined' ? SECS : [], mid = innerHeight * .45; let cur = 'hero';
     S.forEach(s => { const el = document.getElementById(s); if (el && el.getBoundingClientRect().top <= mid) cur = s; });
     return cur;
@@ -1789,11 +1792,12 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
     const gap = fast() ? 2500 : 4000; if (now - lastSent < gap) { clearTimeout(timer); timer = setTimeout(() => beat(true), gap - (now - lastSent)); return; }
     lastSent = now; lastSec = s;
     fetch('/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(path.length ? { id, s, q: ++seq, p: path.splice(0) } : { id, s }) })
-      .then(r => r.status === 200 ? r.json() : null).then(d => { if (!d || !Array.isArray(d.others)) return; others = d.others; render(); })
+      .then(r => r.status === 200 ? r.json() : null).then(d => { if (!d || !Array.isArray(d.others)) return; others = d.others; window.PZ_OTHERS = others; render(); })
       .catch(() => {});
   }
   setTimeout(() => beat(true), 1500);
-  setInterval(() => { if (Date.now() - lastSent >= (fast() ? 3500 : 15000)) beat(true); }, 1000);
+  let wasRide = false;
+  setInterval(() => { const rd = !!window.RIDE_ON; if (rd !== wasRide) { wasRide = rd; beat(true); return; } if (Date.now() - lastSent >= (fast() ? 3500 : rd ? 6000 : 15000)) beat(true); }, 1000);
   let st = null; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => beat(false), 1200); }, { passive: true });
   addEventListener('resize', placeStars);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(true); });

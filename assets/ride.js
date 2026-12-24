@@ -160,7 +160,7 @@ function buildCards() {
   });
   card(289, 297.4, '<small>Final approach</small><h3 class="rd-h">Correct by design.<br>Reliable in production.</h3><p class="rd-k" data-d=".5">That is how I build. Thank you for riding along.</p>');
   const C = [['mailto:uprashant704@gmail.com', 'Email: uprashant704@gmail.com', 'pri'], ['https://wa.me/918923282551', 'WhatsApp'], [LK.resume, 'Resume'], [LK.linkedin, 'LinkedIn'], [LK.github, 'GitHub'], [LK.leetcode, 'LeetCode'], [LK.codolio, 'Codolio'], [LK.stayoraLive, 'Stayora live']];
-  card(368, Infinity, '<small>End of the ride · Contact</small><h3 class="rd-h rd-big">Let\'s build<br>something real</h3><p class="rd-k" data-d=".4">Open to SDE roles and internships. Phone and WhatsApp: +91 89232 82551.</p><div class="rd-links rd-k" data-d=".7">' + C.filter(c => c[0]).map(c => '<a class="' + (c[2] || '') + '" href="' + esc(c[0]) + '" target="_blank" rel="noopener">' + esc(c[1]) + '</a>').join('') + '</div><div class="rd-end rd-k" data-d="1.1"><button type="button" data-act="again">Ride again &#8634;</button><button type="button" data-act="exit">Back to home</button></div>', 'rd-wide');
+  card(368, Infinity, '<small>End of the ride · Contact</small><h3 class="rd-h rd-big">Let\'s build<br>something real</h3><p class="rd-k" data-d=".4">Open to SDE roles and internships. Phone and WhatsApp: +91 89232 82551.</p><div class="rd-links rd-k" data-d=".7">' + C.filter(c => c[0]).map(c => '<a class="' + (c[2] || '') + '" href="' + esc(c[0]) + '" target="_blank" rel="noopener">' + esc(c[1]) + '</a>').join('') + '</div><div class="rd-pass rd-k" data-d=".9"><input type="text" maxlength="26" placeholder="Your name (optional)" aria-label="Your name for the boarding pass" autocomplete="off" spellcheck="false"><button type="button" data-act="pass">Get my boarding pass</button></div><div class="rd-end rd-k" data-d="1.1"><button type="button" data-act="again">Ride again &#8634;</button><button type="button" data-act="exit">Back to home</button></div>', 'rd-wide');
 }
 
 /* ============================== styles + overlay ============================== */
@@ -229,7 +229,11 @@ html.ride-on,html.ride-on body{overflow:hidden!important}
 .rd-game .gskip{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#d8d2c8;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);border-radius:8px;padding:6px 10px;cursor:pointer}
 #ride.game .rd-game,#ride.gres .rd-game{opacity:1}#ride.game .rd-game{pointer-events:auto}#ride.gres .gskip,#ride.gres .gbar{display:none}#ride.game .rd-cards,#ride.game .rd-labs{opacity:0;pointer-events:none}#ride.game{touch-action:none;cursor:crosshair}
 .rd-ret{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid rgba(255,190,140,.7);border-radius:50%;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s}.rd-ret::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ffbe8c}#ride.game .rd-ret{opacity:1}
-@media(max-width:760px){.rd-game{top:auto;bottom:calc(var(--bar) + 16px);padding:10px 14px;gap:5px}.rd-game .gs{font-size:9.5px;letter-spacing:.1em}}
+@media(max-width:760px){.rd-in{padding-top:52px}.rd-game{top:auto;bottom:calc(var(--bar) + 16px);padding:10px 14px;gap:5px}.rd-game .gs{font-size:9.5px;letter-spacing:.1em}}
+.rd-go2{display:block;margin:12px auto 0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#f1e9dc;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:11px 16px;cursor:pointer}.rd-go2:hover{border-color:var(--a,#ff9a5c);color:var(--a2,#ffbf85)}.rd-go2:disabled{opacity:.4;cursor:progress}
+.rd-fast{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#e9e2d6;background:rgba(0,0,0,.55);border:1px solid rgba(255,154,92,.45);border-radius:99px;padding:5px 5px 5px 14px;white-space:nowrap}.rd-fast button{font:inherit;letter-spacing:inherit;color:#160a00;background:var(--a,#ff9a5c);border:0;border-radius:99px;padding:6px 10px;cursor:pointer;font-weight:700}#ride.fast .rd-fast{display:flex}
+.rd-pass{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rd-pass input{flex:1 1 170px;min-width:0;font-family:var(--body,system-ui);font-size:13px;color:#fff;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:10px 12px;outline:none}.rd-pass input:focus{border-color:var(--a,#ff9a5c)}
+.rd-pass button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:10px 13px;border-radius:9px;border:1px solid var(--a,#ff9a5c);color:var(--a2,#ffbf85);background:rgba(255,154,92,.1);cursor:pointer;line-height:1.2}.rd-pass button:hover{background:var(--a,#ff9a5c);color:#160a00}
 .rd-hitfx{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,20,.6))}
 .rd-hold{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:3;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#d9d2c6;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 13px;opacity:0;pointer-events:none;white-space:nowrap}
 .rd-count{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;font-family:var(--disp);font-weight:900;font-size:clamp(110px,18vw,260px);color:#fff;opacity:0;text-shadow:0 0 60px rgba(255,140,60,.55)}
@@ -285,18 +289,18 @@ function buildUI() {
   <div class="rd-top"><div class="rd-ch"><b>01/07</b><span>Lift-off</span></div><div class="rd-loc"><i></i><span></span><em></em></div>
    <div class="rd-ctl"><button type="button" class="rd-snd on" aria-pressed="true" title="Sound (M)">&#9835;<span class="hl"> Sound</span></button><button type="button" class="rd-rec" title="Record my ride as a video (R)"><i class="rd-dot"></i><span class="hl"> Rec</span><span class="rt"></span></button><button type="button" class="rd-vo on" aria-pressed="true" title="Captain's voice (V)"><span class="vl">VOICE</span><span class="vs">VO</span></button><button type="button" class="rd-cc on" aria-pressed="true" title="Captions (C)">CC</button><button type="button" class="rd-4d" title="4D: the view follows your head through the webcam">4D<span class="hl"> head</span></button><button type="button" class="rd-pp" title="Pause (Space)">&#10073;&#10073;<span class="hl"> Pause</span></button><button type="button" class="rd-x" title="Exit (Esc)">&#10005;<span class="hl"> Exit</span></button></div></div>
   <div class="rd-bot"><div class="rd-bar"></div><div class="rd-spd" role="group" aria-label="Ride speed">${SPEEDS.map(v => '<button type="button" data-s="' + v + '"' + (v === 1 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v + 'x</button>').join('')}</div><div class="rd-keys">Space pause · &larr; &rarr; chapters · R record · Esc exit</div></div>
-  <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div><div class="rd-hitfx"></div><div class="rd-ret"></div>
+  <div class="rd-hold">Paused while you read · move away to continue</div><div class="rd-tip"></div><div class="rd-count"></div><div class="rd-hitfx"></div><div class="rd-fast">Fast track · under a minute<button type="button">Watch the full ride</button></div><div class="rd-ret"></div>
   <div class="rd-game" aria-live="polite"><b>You have the controls</b><span class="gs">Steer through the rocks</span><span class="gc">Dodged <i>0</i> · Hits <i>0</i></span><span class="gbar"><u></u></span><button type="button" class="gskip">Skip</button></div>
   <div class="rd-intro"><div class="rd-in"><small>Now boarding · Welcome, traveller from ${esc(HOME.name)}</small><h2>Fasten your<br>seatbelt</h2>
    <p>A self-driving ride from Earth orbit past every planet: into Jupiter's clouds, through Saturn's rings, out of the solar system, across the Milky Way, through a black hole, out to billions of galaxies and beyond. Your captain explains everything on the way, and my journey, skills and projects come up too. In the asteroid belt, you take the controls. About five minutes. Press REC to save your ride as a video. Sound on.</p>
-   ${BELT}<button type="button" class="rd-go" disabled><span>Loading the universe 0%</span><i></i></button>
+   ${BELT}<button type="button" class="rd-go" disabled><span>Loading the universe 0%</span><i></i></button><button type="button" class="rd-go2" disabled>Recruiter? Under-a-minute fast track &#8594;</button>
    <p class="rd-cred">Real imagery: star map NASA/Goddard SVS and ESA Gaia · Hubble (incl. Ultra Deep Field): NASA, ESA · Webb: NASA, ESA, CSA, STScI · Moon: NASA LRO colour and LOLA heights (NASA SVS) · planet maps: Solar System Scope (CC BY 4.0), from NASA mission data. Jupiter's clouds, the black hole, the cosmic web and the multiverse are simulations.</p></div>
    <button type="button" class="rd-x2" aria-label="Close">&#10005; Close</button></div>`;
   document.body.appendChild(el);
   const q = s => el.querySelector(s);
   ui = { el, cv: q('.rd-gl'), fb: q('.rd-fb'), cards: q('.rd-cards'), labs: q('.rd-labs'), cap: q('.rd-cap'), ch: q('.rd-ch'), loc: q('.rd-loc span'), cred: q('.rd-loc em'), snd: q('.rd-snd'), vo: q('.rd-vo'), cc: q('.rd-cc'), spd: q('.rd-spd'), d4: q('.rd-4d'), pp: q('.rd-pp'), x: q('.rd-x'),
     bar: q('.rd-bar'), hold: q('.rd-hold'), tip: q('.rd-tip'), count: q('.rd-count'), intro: q('.rd-intro'), go: q('.rd-go'), goT: q('.rd-go span'), goB: q('.rd-go i'), x2: q('.rd-x2'), bl: q('.rd-bl'), ok: q('.rd-ok'),
-    rec: q('.rd-rec'), recT: q('.rd-rec .rt'), game: q('.rd-game'), gB: q('.rd-game b'), gS: q('.rd-game .gs'), gC: q('.rd-game .gc'), gBar: q('.rd-game .gbar u'), gSkip: q('.rd-game .gskip'), hitfx: q('.rd-hitfx') };
+    rec: q('.rd-rec'), recT: q('.rd-rec .rt'), game: q('.rd-game'), gB: q('.rd-game b'), gS: q('.rd-game .gs'), gC: q('.rd-game .gc'), gBar: q('.rd-game .gbar u'), gSkip: q('.rd-game .gskip'), hitfx: q('.rd-hitfx'), go2: q('.rd-go2'), fast: q('.rd-fast'), fastB: q('.rd-fast button') };
   // chapter bar
   CH.forEach((c, i) => {
     const t1 = i < CH.length - 1 ? CH[i + 1].t : END, b = document.createElement('button'); b.type = 'button'; b.className = 'rd-seg'; b.style.flex = String(realDur(c.t, t1).toFixed(2));
@@ -312,12 +316,13 @@ function buildUI() {
   try { if (localStorage.getItem('rideVO') === '0') setVoice(false); if (localStorage.getItem('rideCC') === '0') setCC(false); } catch (e) {}
   ui.d4.onclick = () => head.on ? headStop() : headStart();
   ui.rec.onclick = () => REC.on ? recStop() : recStart(); ui.gSkip.onclick = () => gameEnd(false);
-  ui.go.onclick = launch;
+  ui.go.onclick = () => launch(S.fastPick); ui.go2.onclick = () => launch(true); ui.fastB.onclick = () => setFast(false);
   ui.cards.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.rd-card')) S.hold = true; });
   ui.cards.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.rd-card'))) S.hold = false; });
   ui.cards.addEventListener('click', e => {
     const pm = e.target.closest('[data-pm]'); if (pm && typeof window.openPM === 'function') { e.preventDefault(); e.stopPropagation(); openCase(pm.dataset.pm); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'pass') { const inp = ui.cards.querySelector('.rd-pass input'); boardingPass(inp ? inp.value : ''); return; }
     if (a.dataset.act === 'exit') close(); else { seek(-16); S.counted = false; }
   });
   addEventListener('keydown', onKey);
@@ -328,10 +333,11 @@ function buildUI() {
   buildCards();
 }
 function onKey(e) {
-  if (!S.on) return; const pm = document.getElementById('pm');
+  if (!S.on) return;
+  if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Enter' && e.target.closest('.rd-pass')) { e.preventDefault(); boardingPass(e.target.value); } else if (e.key === 'Escape') e.target.blur(); return; } const pm = document.getElementById('pm');
   if (S.pm || (pm && pm.classList.contains('open'))) return; // Esc there closes the case study first
   if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-  if (S.state !== 'play') { if ((e.key === 'Enter' || e.key === ' ') && !ui.go.disabled && document.activeElement !== ui.go) { e.preventDefault(); launch(); } return; }
+  if (S.state !== 'play') { if ((e.key === 'Enter' || e.key === ' ') && !ui.go.disabled && document.activeElement !== ui.go) { e.preventDefault(); launch(S.fastPick); } return; }
   if (G.on && GK[e.key]) { e.preventDefault(); G.keys[GK[e.key]] = 1; G.inT = performance.now(); return; }
   if (e.key === 'r' || e.key === 'R') { REC.on ? recStop() : recStart(); return; }
   if (e.key === ' ' || e.key === 'k') { if (e.target && e.target.closest && e.target.closest('a,button')) return; e.preventDefault(); setPause(!S.paused); }
@@ -354,12 +360,102 @@ function setSpeed(v) { S.spd = v; ui.spd.querySelectorAll('button').forEach(b =>
 function setVoice(on) { VO.on = on; ui.vo.classList.toggle('on', on); ui.vo.setAttribute('aria-pressed', String(on)); if (!on) hush(); try { localStorage.setItem('rideVO', on ? '1' : '0'); } catch (e) {} }
 function setCC(on) { S.cc = on; ui.cc.classList.toggle('on', on); ui.cc.setAttribute('aria-pressed', String(on)); try { localStorage.setItem('rideCC', on ? '1' : '0'); } catch (e) {} }
 const eyeIn = { x: 0, y: 0 }, eye = { x: 0, y: 0 }, head = { on: false, x: 0, y: 0 };
+// the recruiter's fast track: who I am, skills, projects, contact, in under a minute
+const FAST = [[-1.2, 19.4, 2.6], [78.6, 122.6, 2.8], [218.5, 284, 2.9], [368, 1e9, 1]];
+function setFast(on) { S.fast = !!on; if (ui) ui.el.classList.toggle('fast', S.fast); }
+function fastStep(dt) {
+  const seg = FAST.find(f => S.t < f[1]) || FAST[FAST.length - 1];
+  if (S.t < seg[0] - .01) { seek(seg[0], true); return; }
+  S.t += dt * S.rate * seg[2]; if (seg[0] >= 368) setFast(false);
+}
+
+// where the real ISS is right now (public tracker, called from the visitor's own browser; nothing about them is sent)
+const LIVE = { asked: false, iss: null }; let ISSLAB = null;
+const THE = new Set(['US', 'GB', 'AE', 'NL', 'PH', 'BS', 'DO', 'CF', 'CD', 'KM', 'MV', 'MH', 'SB', 'GM']);
+function ctry(cc) { if (!/^[A-Z]{2}$/.test(cc || '')) return ''; let n = cc; try { n = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) {} return (THE.has(cc) ? 'the ' : '') + n; }
+async function issLive() {
+  if (LIVE.asked) return; LIVE.asked = true;
+  const get = u => Promise.race([fetch(u, { mode: 'cors', credentials: 'omit' }).then(r => r.ok ? r.json() : null), new Promise(r => setTimeout(() => r(null), 15000))]).catch(() => null);
+  const p = await get('https://api.wheretheiss.at/v1/satellites/25544'); if (!p || !isFinite(p.latitude) || !isFinite(p.longitude)) return;
+  const c = await get('https://api.wheretheiss.at/v1/coordinates/' + (+p.latitude).toFixed(3) + ',' + (+p.longitude).toFixed(3));
+  const where = c ? ctry(c.country_code) || 'the ocean' : '', kmh = Math.round((+p.velocity || 27600) / 100) * 100;
+  const la = +p.latitude, lo = +p.longitude, at = Math.abs(la).toFixed(1) + '°' + (la < 0 ? 'S' : 'N') + ' ' + Math.abs(lo).toFixed(1) + '°' + (lo < 0 ? 'W' : 'E');
+  LIVE.iss = { where, kmh, at }; issApply();
+}
+function issApply() {
+  const L = LIVE.iss; if (!L) return;
+  const lo = LOC.find(l => l[0] === 0); if (lo) { lo[2] = 'Live: the real ISS is ' + (L.where ? 'over ' + L.where : 'at ' + L.at) + ' right now'; S.lastLoc = -1; }
+  if (ISSLAB) ISSLAB.el.querySelector('em').textContent = 'Live right now: ' + (L.where ? 'over ' + L.where : L.at) + ' · ' + L.kmh.toLocaleString('en') + ' km/h';
+  const n = NAR.find(n => n.t === .6);
+  if (n && L.where && !n.live && !(S.state === 'play' && S.t > .3)) { n.live = 1; n.s += ' The real one is over ' + L.where + ' right now.'; n.d = clamp(n.s.split(' ').length * .4 + 1.3, 3.4, 9) * paceAt(n.t); }
+}
+
+// the boarding pass: a ticket for this ride, drawn on the device and saved or shared as a picture
+function boardingPass(name) {
+  name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 26);
+  const who = name || (HOME.known ? 'Traveller from ' + HOME.short : 'Space traveller');
+  const W = 1800, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const rs = getComputedStyle(document.documentElement), v = (k, d) => (rs.getPropertyValue(k) || '').trim() || d;
+  const DISP = v('--disp', 'Impact, sans-serif'), MONO = v('--mono', 'monospace'), BODY = v('--body', 'system-ui, sans-serif'), A = v('--a', '#ff9a5c');
+  const r = rng((Date.now() / 1000) | 0), seat = (1 + Math.floor(r() * 38)) + 'ABCDEF'[Math.floor(r() * 6)];
+  const d = new Date(), date = d.getDate() + ' ' + ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()] + ' ' + d.getFullYear();
+  const P = 1290; // perforation
+  // ticket body with two notches
+  x.save(); x.beginPath(); if (x.roundRect) x.roundRect(30, 30, W - 60, H - 60, 34); else x.rect(30, 30, W - 60, H - 60); x.clip();
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0c0e16'); bg.addColorStop(.6, '#14101c'); bg.addColorStop(1, '#1d1210'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  let gl = x.createRadialGradient(980, 150, 10, 980, 150, 520); gl.addColorStop(0, 'rgba(120,80,255,.22)'); gl.addColorStop(1, 'rgba(120,80,255,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
+  gl = x.createRadialGradient(300, 700, 10, 300, 700, 600); gl.addColorStop(0, 'rgba(255,120,60,.16)'); gl.addColorStop(1, 'rgba(255,120,60,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 420; i++) { const sx = r() * W, sy = r() * H, sr = Math.pow(r(), 6) * 2.2 + .35; x.globalAlpha = .25 + r() * .7; x.fillStyle = r() < .15 ? '#ffd9b8' : r() < .3 ? '#b8ccff' : '#fff'; x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  // a ringed planet
+  const px = 1120, py = 170, pr = 70; x.save(); x.translate(px, py); x.rotate(-.35);
+  x.strokeStyle = 'rgba(255,200,150,.45)'; x.lineWidth = 7; x.beginPath(); x.ellipse(0, 0, pr * 1.9, pr * .42, 0, Math.PI, 2 * Math.PI); x.stroke();
+  const pg = x.createRadialGradient(-pr * .4, -pr * .4, pr * .1, 0, 0, pr); pg.addColorStop(0, '#ffd2a8'); pg.addColorStop(.55, A); pg.addColorStop(1, '#5a2410'); x.fillStyle = pg; x.beginPath(); x.arc(0, 0, pr, 0, 7); x.fill();
+  x.beginPath(); x.ellipse(0, 0, pr * 1.9, pr * .42, 0, 0, Math.PI); x.stroke(); x.restore();
+  x.restore();
+  x.globalCompositeOperation = 'destination-out'; [[P, 30], [P, H - 30]].forEach(([nx, ny]) => { x.beginPath(); x.arc(nx, ny, 30, 0, 7); x.fill(); }); x.globalCompositeOperation = 'source-over';
+  x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 3; x.setLineDash([4, 12]); x.beginPath(); x.moveTo(P, 70); x.lineTo(P, H - 70); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = 'rgba(255,154,92,.35)'; x.lineWidth = 2; x.beginPath(); if (x.roundRect) x.roundRect(31, 31, W - 62, H - 62, 33); else x.rect(31, 31, W - 62, H - 62); x.stroke();
+  const fit = (txt, font, size, max) => { let z = size; do { x.font = font.replace('#', z); z -= 2; } while (x.measureText(txt).width > max && z > 12); return x.measureText(txt).width; };
+  const lab = (t, X, Y) => { x.font = '600 19px ' + MONO; if ('letterSpacing' in x) x.letterSpacing = '4px'; x.fillStyle = '#8f887f'; x.fillText(t, X, Y); if ('letterSpacing' in x) x.letterSpacing = '0px'; };
+  const val = (t, X, Y, max, size) => { fit(t, '700 #px ' + BODY, size || 36, max); x.fillStyle = '#fff'; x.fillText(t, X, Y); };
+  x.textBaseline = 'alphabetic';
+  // header
+  x.font = '700 22px ' + MONO; if ('letterSpacing' in x) x.letterSpacing = '6px'; x.fillStyle = A; x.fillText('BOARDING PASS · VIEW MY WORKFLOW', 100, 118); if ('letterSpacing' in x) x.letterSpacing = '0px';
+  // route
+  x.fillStyle = '#fff'; const w1 = fit('EARTH', '900 #px ' + DISP, 132, 420); x.fillText('EARTH', 100, 290);
+  const ax = 100 + w1 + 34, ax2 = ax + 150; x.strokeStyle = A; x.lineWidth = 4; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(ax, 245); x.lineTo(ax2, 245); x.stroke(); x.setLineDash([]);
+  x.fillStyle = A; x.beginPath(); x.moveTo(ax2 + 22, 245); x.lineTo(ax2 - 4, 230); x.lineTo(ax2 - 4, 260); x.closePath(); x.fill();
+  x.fillStyle = '#fff'; fit('MULTIVERSE', '900 #px ' + DISP, 132, P - 90 - (ax2 + 50)); x.fillText('MULTIVERSE', ax2 + 50, 290);
+  lab('LOW EARTH ORBIT · 408 KM', 104, 336); lab('BEYOND THE OBSERVABLE UNIVERSE', ax2 + 54, 336);
+  // fields
+  lab('PASSENGER', 100, 430); val(who.toUpperCase(), 100, 478, 600, 42);
+  lab('DATE', 740, 430); val(date, 740, 478, 230); lab('SEAT', 1000, 430); val(seat, 1000, 478, 200);
+  const sc = G.score ? G.score[0] + ' / ' + G.score[1] : 'AUTOPILOT';
+  lab('CLASS', 100, 560); val('EXPLORER', 100, 606, 260); lab('ROCKS DODGED', 400, 560); val(sc, 400, 606, 300); lab('CAPTAIN', 740, 560); val('PRASHANT UPADHYAY', 740, 606, 460, 32);
+  // stub
+  const SX = P + 70; x.font = '700 20px ' + MONO; if ('letterSpacing' in x) x.letterSpacing = '5px'; x.fillStyle = A; x.fillText('FLIGHT PU 2026', SX, 118); if ('letterSpacing' in x) x.letterSpacing = '0px';
+  lab('PASSENGER', SX, 190); val(who.toUpperCase(), SX, 232, W - 100 - SX, 30);
+  lab('SEAT', SX, 300); x.fillStyle = '#fff'; fit(seat, '900 #px ' + DISP, 110, 220); x.fillText(seat, SX, 400);
+  lab('GATE', SX + 220, 300); val('LEO-408', SX + 220, 346, 170, 34);
+  // decorative bars (not a scannable code)
+  let bx = SX; const br = rng(seat.charCodeAt(0) * 97 + seat.length); x.fillStyle = 'rgba(255,255,255,.85)'; while (bx < W - 110) { const bw = 2 + Math.floor(br() * 6); x.fillRect(bx, 470, bw, 90); bx += bw + 3 + Math.floor(br() * 5); }
+  x.font = '600 18px ' + MONO; x.fillStyle = '#bdb6ac'; fit(location.host, '600 #px ' + MONO, 20, W - 110 - SX); x.fillText(location.host, SX, 610);
+  x.font = '500 17px ' + BODY; x.fillStyle = '#8f887f'; x.fillText('Full-Stack Developer · Backend & APIs', 100, 660);
+  c.toBlob(async b => {
+    if (!b) return; const fn = 'boarding-pass-' + (name ? name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'traveller' : 'traveller') + '.png';
+    try { const file = new File([b], fn, { type: 'image/png' }); if (mob && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'My ride through the universe', text: 'I just rode through the universe: ' + location.origin }); tipShow('Boarding pass ready.'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    tipShow('Saved ' + fn + '. Share it anywhere.');
+  }, 'image/png');
+}
+
 // the pilot moment: in the asteroid belt the visitor flies for twenty seconds (autopilot steps in if they do nothing)
 const G_AT = 76.6, G = { on: false, done: false, T: 0, dur: 20, px: 0, py: 0, tx: 0, ty: 0, inT: -1e9, keys: {}, hits: 0, dodged: 0, rt: 0 };
 const GK = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
 function gameIn(e) { G.tx = clamp((e.clientX / innerWidth - .5) * 2.3, -1, 1); G.ty = clamp(-(e.clientY / innerHeight - .5) * 2.3, -1, 1); G.inT = performance.now(); }
 function gameStart() {
-  G.on = true; G.T = 0; G.hits = 0; G.dodged = 0; G.tx = G.ty = 0; G.inT = -1e9; G.keys = {}; clearTimeout(G.rt);
+  if (S.fast) { G.done = true; return; } G.on = true; G.T = 0; G.hits = 0; G.dodged = 0; G.tx = G.ty = 0; G.inT = -1e9; G.keys = {}; clearTimeout(G.rt);
   ui.el.classList.remove('gres'); ui.el.classList.add('game'); ui.gB.textContent = 'You have the controls';
   ui.gS.textContent = mob ? 'Steer with your finger' : 'Steer with your mouse or arrow keys'; ui.gC.innerHTML = 'Dodged <i>0</i> · Hits <i>0</i>'; ui.gBar.style.width = '0';
   E && E.gameReset && E.gameReset(); ping(520, 1040, .4, .2); say('Captain here. You have the controls. Steer us through the rocks!');
@@ -367,7 +463,7 @@ function gameStart() {
 function gameEnd(quiet) {
   if (!G.on) return; G.on = false; G.done = true; ui.el.classList.remove('game'); G.keys = {};
   if (quiet) { E && E.gameReset && E.gameReset(); ui.el.classList.remove('gres'); return; }
-  const n = G.hits + G.dodged; ui.gB.textContent = G.hits ? 'Well flown, pilot' : 'Perfect flying';
+  const n = G.hits + G.dodged; G.score = [G.dodged, n]; ui.gB.textContent = G.hits ? 'Well flown, pilot' : 'Perfect flying';
   ui.gS.textContent = 'You dodged ' + G.dodged + ' of ' + n + ' rocks · autopilot back on'; ui.el.classList.add('gres');
   clearTimeout(G.rt); G.rt = setTimeout(() => ui.el.classList.remove('gres'), 3800);
   say(G.hits ? 'Well flown, pilot. Autopilot back on.' : 'Perfect flying. Not a single scratch. Autopilot back on.');
@@ -452,7 +548,7 @@ function recDraw() {
 }
 function chIndex(t) { let i = 0; CH.forEach((c, k) => { if (t >= c.t) i = k; }); return i; }
 function setPause(p) { if (p && !S.paused) hush(); S.paused = p; ui.pp.innerHTML = p ? '&#9654;<span class="hl"> Play</span>' : '&#10073;&#10073;<span class="hl"> Pause</span>'; ui.pp.classList.toggle('on', p); }
-function seek(t) { if (G.on) gameEnd(true); G.done = t >= G_AT - .5; S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
+function seek(t, keep) { if (!keep) setFast(false); if (G.on) gameEnd(true); G.done = t >= G_AT - .5; S.t = t; S.prevT = t; hush(); S.flash = Math.max(S.flash, .85); E && E.reset && E.reset(); EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } }); S.hold = false; if (t < 0) S.counted = false; }
 
 /* ============================== the captain's voice: the browser's own speech, subtitles always ============================== */
 const VO = { voice: null, ok: 'speechSynthesis' in window, on: true, busy: false, q: null, qt: 0, end: 0 };
@@ -462,7 +558,7 @@ function pickVoice() {
 }
 if (VO.ok) { pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickVoice); }
 function say(s) {
-  if (!VO.ok || !AU.want || !VO.on || !S.on || S.spd > 2) return;
+  if (!VO.ok || !AU.want || !VO.on || !S.on || S.spd > 2 || S.fast) return;
   if (VO.busy && performance.now() < VO.end) { VO.q = s; VO.qt = performance.now(); return; }
   speak(s);
 }
@@ -476,7 +572,7 @@ function chime() { ping(988, 986, 1.1, .16); setTimeout(() => ping(784, 783, 1.5
 export async function open(chId) {
   if (!ui) buildUI();
   S.on = true; window.RIDE_ON = true; document.documentElement.classList.add('ride-on'); ui.el.classList.add('on', 'intro');
-  const ci = Math.max(0, CH.findIndex(c => c.id === chId)); S.startAt = ci;
+  const ci = Math.max(0, CH.findIndex(c => c.id === chId)); S.startAt = ci; S.fastPick = chId === 'fast'; setFast(false); E && E.escReset && E.escReset(); issLive();
   S.state = 'intro'; S.t = -16; S.prevT = -99; S.paused = false; setPause(false); S.hold = false; S.counted = false;
   ui.intro.style.display = ''; ui.intro.style.opacity = '1'; ui.bl.setAttribute('transform', ''); ui.ok.setAttribute('opacity', '0');
   EV.forEach(v => { if (v.el) { v.el.remove(); v.el = null; } });
@@ -488,9 +584,9 @@ function close() {
   headStop(); auSet(0); hush(); recStop(); if (G.on) gameEnd(true); S.state = 'intro';
   const b = document.querySelector('[data-ride]'); if (b && b.focus) b.focus({ preventScroll: true });
 }
-function goReady() { ui.go.disabled = false; ui.goT.textContent = S.startAt ? 'Buckle up & jump to ' + CH[S.startAt].n : 'Buckle up & launch'; ui.goB.style.width = '0'; }
-function launch() {
-  if (ui.go.disabled || S.state !== 'intro') return;
+function goReady() { ui.go.disabled = false; ui.go2.disabled = false; ui.go2.style.display = S.fastPick || S.startAt ? 'none' : ''; ui.goT.textContent = S.fastPick ? 'Buckle up · fast track, under a minute' : S.startAt ? 'Buckle up & jump to ' + CH[S.startAt].n : 'Buckle up & launch'; ui.goB.style.width = '0'; }
+function launch(fast) {
+  if (ui.go.disabled || S.state !== 'intro') return; S.fastGo = !!fast;
   S.state = 'buckle'; auInit(); setSound(AU.want); auClick();
   const t0 = performance.now();
   (function f(n) {
@@ -502,7 +598,7 @@ function launch() {
       const t1 = performance.now();
       (function g(n2) { const a = clamp((n2 - t1) / 600, 0, 1); ui.intro.style.opacity = String(1 - a); if (a < 1) requestAnimationFrame(g); else ui.intro.style.display = 'none'; })(t1);
       S.state = 'play'; S.rate = 1; ui.el.classList.remove('intro');
-      if (S.startAt) { S.t = CH[S.startAt].t; S.counted = true; S.flash = 1; } else { S.t = -16; }
+      if (S.fastGo) { setFast(true); S.t = FAST[0][0]; S.counted = true; S.flash = 1; } else if (S.startAt) { S.t = CH[S.startAt].t; S.counted = true; S.flash = 1; } else { S.t = -16; }
       G.done = S.t >= G_AT - .5;
       S.prevT = S.t - .001;
     }, 380);
@@ -650,6 +746,7 @@ function step(dt) {
   S.rate += (target - S.rate) * (1 - Math.exp(-dt * (target ? 2.2 : 5)));
   if (S.state === 'play' && !G.on && !G.done && S.gl && S.spd <= 2 && S.t >= G_AT && S.t - G_AT < 1.5 && S.rate > .5) gameStart();
   if (G.on) { if (!S.paused && !S.pm) { G.T += dt; S.t = Math.min(S.t + dt * .11, G_AT + 2.3); } if (G.T >= G.dur) gameEnd(false); }
+  else if (S.state === 'play' && S.fast) fastStep(dt);
   else if (S.state === 'play') S.t += dt * S.rate * paceAt(S.t) * S.spd;
   if (S.t < G_AT - 3) G.done = false;
   if (S.t > END + 600) S.t = END + 600;
@@ -1484,7 +1581,7 @@ async function engine() {
   function lab(g0, g1, reg, pos, name, sub) { const el = document.createElement('div'); el.className = 'rd-lab'; el.innerHTML = '<i></i><span><b>' + esc(name) + '</b><em>' + esc(sub) + '</em></span>'; ui.labs.appendChild(el); LABS.push({ g0, g1, reg, pos, el, on: false }); }
   ui.labs.innerHTML = '';
   const lw = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)];
-  lab(-14.5, 4.5, 'A', () => kit.issW(lw[0]), 'International Space Station', '408 km above Earth · 109 m wide');
+  lab(-14.5, 4.5, 'A', () => kit.issW(lw[0]), 'International Space Station', '408 km above Earth · 109 m wide'); ISSLAB = LABS[LABS.length - 1]; issApply();
   lab(-12, -4, 'A', () => earth.localToWorld(lw[1].copy(INDIA).multiplyScalar(RE)), HOME.short, HOME.known && HOME.short !== 'India' ? 'Your part of the world, at night' : 'Night, just before sunrise');
   lab(5.2, 11.2, 'A', () => kit.evW(lw[2]), 'Spacewalk', 'Two astronauts outside the station');
   lab(12, 15.2, 'A', () => kit.hubW(curT, lw[3]), 'Hubble Space Telescope', 'In orbit since 1990');
@@ -1563,13 +1660,65 @@ async function engine() {
   const postScene = new T.Scene(); const postQ = new T.Mesh(new T.PlaneGeometry(2, 2), postM); postQ.frustumCulled = false; postScene.add(postQ);
 
   /* ---------- off-axis window camera (mouse, phone tilt or your head moves the eye) ---------- */
+  /* ---------- live escorts: other visitors on this ride right now fly beside you (the site's anonymous presence data) ---------- */
+  const escS = new T.Scene(), escC = new T.PerspectiveCamera(50, 1, .1, 400);
+  escS.add(new T.HemisphereLight(0xa8baff, 0x2a1c14, 1.1)); { const l = new T.DirectionalLight(0xfff1e0, 3); l.position.set(-3, 5, 2); escS.add(l); const l2 = new T.DirectionalLight(0x6f8cff, .8); l2.position.set(4, -2, -3); escS.add(l2); }
+  const ESC = [], escCols = [0xff9a5c, 0x7ee2a8, 0x7fb3ff, 0xff6b8a, 0xffd36b, 0xc49bff];
+  function makeShip(col) {
+    const g = new T.Group(), hullM = new T.MeshStandardMaterial({ color: 0xdfe3ea, metalness: .55, roughness: .32 }), darkM = new T.MeshStandardMaterial({ color: 0x24272e, metalness: .5, roughness: .45 }),
+      accM = new T.MeshStandardMaterial({ color: col, metalness: .3, roughness: .4, emissive: col, emissiveIntensity: .35 }), glassM = new T.MeshStandardMaterial({ color: 0x1b2a3a, metalness: .9, roughness: .08, emissive: 0x0b1d30 });
+    const body = new T.Mesh(new T.CylinderGeometry(.17, .3, 2.2, 20), hullM); body.rotation.x = -Math.PI / 2; g.add(body);
+    const nose = new T.Mesh(new T.ConeGeometry(.17, .85, 20), hullM); nose.rotation.x = -Math.PI / 2; nose.position.z = -1.52; g.add(nose);
+    const cab = new T.Mesh(new T.SphereGeometry(.16, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), glassM); cab.position.set(0, .12, -.7); cab.scale.set(1, .85, 2.4); g.add(cab);
+    const wing = new T.Shape(); wing.moveTo(0, -.55); wing.lineTo(1.35, .35); wing.lineTo(1.35, .62); wing.lineTo(0, .62); wing.closePath();
+    const wg = new T.ExtrudeGeometry(wing, { depth: .05, bevelEnabled: false }); wg.rotateX(Math.PI / 2); wg.translate(0, .03, .25);
+    const wL = new T.Mesh(wg, hullM), wR = new T.Mesh(wg, hullM); wR.scale.x = -1; g.add(wL, wR);
+    const st = new T.BoxGeometry(1.2, .055, .1); [-1, 1].forEach(sd => { const m = new T.Mesh(st, accM); m.position.set(sd * .72, .035, .62); g.add(m); });
+    const fin = new T.Mesh(new T.BoxGeometry(.05, .5, .55), accM); fin.position.set(0, .32, .75); fin.rotation.x = .35; g.add(fin);
+    const glow = [];
+    [-.36, .36].forEach(ex => {
+      const eng = new T.Mesh(new T.CylinderGeometry(.11, .13, .7, 14), darkM); eng.rotation.x = -Math.PI / 2; eng.position.set(ex, -.02, .95); g.add(eng);
+      const sp = new T.Sprite(addB(new T.SpriteMaterial({ map: glowTex, color: new T.Color(.9, .55, .3) }))); sp.position.set(ex, -.02, 1.36); sp.scale.setScalar(.3); g.add(sp); glow.push(sp);
+      const sp2 = new T.Sprite(addB(new T.SpriteMaterial({ map: glowTex, color: new T.Color(.25, .4, 1) }))); sp2.position.set(ex, -.02, 1.6); sp2.scale.set(.2, .2, 1); g.add(sp2); glow.push(sp2);
+    });
+    return { g, glow };
+  }
+  for (let i = 0; i < 6; i++) { const sh = makeShip(escCols[i]); sh.g.visible = false; escS.add(sh.g); const el = document.createElement('div'); el.className = 'rd-lab'; el.innerHTML = '<i></i><span><b>Another visitor</b><em></em></span>'; ui.labs.appendChild(el); ESC.push(Object.assign(sh, { el, k: '', a: 0, on: false })); }
+  let escSaid = false;
+  E.esc = ESC; E.escReset = () => { escSaid = false; ESC.forEach(e => { e.a = 0; e.g.visible = false; e.el.style.opacity = '0'; e.on = false; }); };
+  const escP = V(0, 0, 0);
+  // where each escort sits, as a share of the half-screen [x, y, depth row]: right of the cards on wide screens, above them on phones
+  const ESD = [[.42, -.42, 0], [.7, -.1, .4], [.62, -.66, 1], [.26, -.12, 1.3], [.82, -.5, 1.8], [.5, .14, 2.2]], ESP = [[-.42, .4, 0], [.44, .46, .4], [0, .36, 1], [-.55, .5, 1.4], [.56, .38, 1.8], [.16, .5, 2.2]];
+  function escorts(reg, t, tt, dt) {
+    const list = (window.PZ_OTHERS || []).filter(o => o && o.s === 'ride').slice(0, 6);
+    const okWin = S.state === 'play' && !G.on && !S.fast && ((reg === 'A' && t > 20 && t < 64) || (reg === 'B' && t < 44) || (reg === 'D' && t < 30));
+    let any = false; const port = escC.aspect < .8, sc = port ? .8 : 1.35;
+    ESC.forEach((e, i) => {
+      const o = list[i]; e.a += ((okWin && o ? 1 : 0) - e.a) * (1 - Math.exp(-dt * 1.1));
+      if (o && o.k !== e.k) { e.k = o.k; e.el.querySelector('em').textContent = (ctry(o.c) ? 'from ' + ctry(o.c) + ' · ' : '') + (port ? 'live' : 'riding live now'); }
+      const vis = e.a > .01; e.g.visible = vis; if (!vis) { if (e.on) { e.el.style.opacity = '0'; e.on = false; } return; }
+      any = true;
+      const sl = (port ? ESP : ESD)[i], z = -20 - sl[2] * 4, hhz = -z * Math.tan(escC.fov * Math.PI / 360), hwz = hhz * escC.aspect, side = sl[0] < 0 ? -1 : 1;
+      const bob = Math.sin(tt * .9 + i * 1.7) * .22, sway = Math.sin(tt * .53 + i) * .3;
+      e.g.position.set(sl[0] * hwz + sway, sl[1] * hhz + bob, z + (1 - e.a) * (1 - e.a) * 16);
+      e.g.rotation.set(Math.sin(tt * .7 + i) * .05, Math.sin(tt * .4 + i) * .06, -sway * .3 + side * .06); e.g.scale.setScalar(sc);
+      e.glow.forEach((g, k) => { g.material.opacity = e.a; const f = .85 + Math.random() * .3; g.scale.setScalar((k % 2 ? .2 : .3) * f); });
+      escP.copy(e.g.position).project(escC); const x = (escP.x * .5 + .5) * W, y = (-escP.y * .5 + .5) * H - 34 * sc;
+      if (!port && x > 20 && x < W - 60 && y > 60 && y < H - 40) { e.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; e.el.style.opacity = (e.a * .95).toFixed(3); e.on = true; } else if (e.on) { e.el.style.opacity = '0'; e.on = false; }
+    });
+    if (any && !escSaid && list.length) {
+      escSaid = true; const n = list.length, txt = n === 1 ? 'We have company. Another visitor is flying this ride with us, live, right now.' : 'We have company. ' + n + ' other visitors are flying this ride with us, live, right now.';
+      say(txt); tipShow(txt);
+    }
+    return any;
+  }
   let W = 1, H = 1, hh = 1, hw = 1, fovY = 50;
   function resize() {
     W = innerWidth; H = innerHeight; R.setPixelRatio(PR); R.setSize(W, H, false);
     const dw = Math.round(W * R.getPixelRatio()), dh = Math.round(H * R.getPixelRatio());
     rt.setSize(dw, dh); let bw = dw, bh2 = dh; BL.forEach(b => { bw = Math.max(2, bw >> 1); bh2 = Math.max(2, bh2 >> 1); b.setSize(bw, bh2); }); const bs = LOW ? .42 : .55; bhRT.setSize(Math.max(4, Math.round(dw * bs)), Math.max(4, Math.round(dh * bs)));
     const js = LOW ? .3 : .42; jRT.setSize(Math.max(4, Math.round(dw * js)), Math.max(4, Math.round(dh * js)));
-    fovY = W / H < .8 ? 64 : 48; postU.uA.value = W / H; postU.uBar.value = W / H < .8 ? .0 : .055;
+    fovY = W / H < .8 ? 64 : 48; escC.aspect = W / H; escC.fov = fovY; escC.updateProjectionMatrix(); postU.uA.value = W / H; postU.uBar.value = W / H < .8 ? .0 : .055;
     const sc = dh / 2 / Math.tan(fovY * Math.PI / 360); ptMats.forEach(u => u.uScale.value = sc); kit.coU.uScale.value = sc; kit.mtU.uRes.value.set(dw, dh); dustU.uScale.value = sc; tbU.uScale.value = sc;
   }
   const EYE = V(0, 0, 0), rgt = V(0, 0, 0), upv = V(0, 0, 0);
@@ -1724,6 +1873,7 @@ async function engine() {
     if (reg === 'J') { R.setRenderTarget(jRT); R.render(jScene, fsCam); }
     R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(scene, cam);
     if (issOn) kit.render(R);
+    if (escorts(reg, t, tt, dt)) { R.clearDepth(); R.render(escS, escC); }
     bloom(); R.setRenderTarget(null); R.clear(); R.render(postScene, fsCam);
     hud(dt);
     // labels that track planets and ships
@@ -1750,7 +1900,7 @@ async function engine() {
   window.RIDE = { S, E, seek, R, scene, cam, segAt, G, REC };
   // compile everything before the visitor launches
   await new Promise(r => setTimeout(r, 30));
-  frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(kit.scene, kit.issCam); R.compile(postScene, fsCam);
+  frustum(6); [GA, GB, GO, GD, GM].forEach(o => o.visible = true); R.compile(scene, cam); R.compile(bhScene, fsCam); R.compile(jScene, fsCam); R.compile(kit.scene, kit.issCam); R.compile(escS, escC); R.compile(postScene, fsCam);
   S.gl = true; shadersReady = true; progress();
   if (S.on) E.wake();
   clearTimeout(restTimer); Object.keys(TX).filter(k => !TX[k][2]).forEach(load);
