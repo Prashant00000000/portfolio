@@ -160,7 +160,7 @@ export async function open() {
       if ((wake -= dt) <= 0 && ride.play && !(document.activeElement !== box && box.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) box.classList.add('quiet');
       if (au && ride.play) ride.scrub != null ? ride.hush || (ride.hush = true, au.pause()) : (ride.hush && (ride.hush = false, au.start(ride.t)), au.sync(ride.t, sc.pace(ride.t)));
     } else return;
-    sc.update(ride.t, dt); sc.render(dt); E.watch(dt); ride.frames = (ride.frames || 0) + 1;
+    sc.update(ride.t, dt); sc.render(dt); E.top = ride.state === 'poster' || ride.t < 7 ? ride.test.top : max(E.tier, ride.test.tier); E.watch(dt); ride.frames = (ride.frames || 0) + 1;
   }
 
   /* load: code, then the scene in steps, then all shaders side by side, then a speed test that chooses the quality */
@@ -171,7 +171,7 @@ export async function open() {
       sc = ride.sc = await makeScene6(E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); if (window.OfflineAudioContext || window.webkitOfflineAudioContext) ride.snd.score6({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
       await E.prepare(sc.mats, sc.extra, p => progress(.50 + .38 * p)); if (closed) return; note('shaders');
       for (const [i, t] of [0, 12.2, 14.6, 17.2].entries()) { sc.settle(t); sc.update(t, 1 / 60); sc.render(1 / 60); progress(.88 + .02 * (i + 1)); await wait(0); if (closed) return; } note('warm');
-      const test = () => { sc.settle(12.6); let t = 12.6; return E.measure(() => { t += 1 / 60; sc.update(t, 1 / 60); sc.render(1 / 60); }, 5); }; let ms = test(); for (let i = 0; i < 3; i++) { await wait(60); if (closed) return; const m = test(), same = abs(m - ms) < ms * .07; ms = min(ms, m); if (same) break; } const top = touch ? 4 : 8, q = E.top = E.pick(ms, touch ? 24 : 14.6, top); ride.test = { ms, tier: q }; E.goal = touch ? 33.4 : 17.6; E.setTier(q); note('quality');
+      const test = () => { sc.settle(12.6); let t = 12.6; return E.measure(() => { t += 1 / 60; sc.update(t, 1 / 60); sc.render(1 / 60); }, 5); }; let ms = test(); for (let i = 0; i < 3; i++) { await wait(60); if (closed) return; const m = test(), same = abs(m - ms) < ms * .07; ms = min(ms, m); if (same) break; } const top = touch ? 4 : 8, q = E.top = E.pick(ms, touch ? 24 : 14.6, top); ride.test = { ms, tier: q, top: min(top, q + 2) }; E.goal = touch ? 33.4 : 17.6; E.setTier(q); note('quality');
       if (closed) return; new ResizeObserver(() => { if (!closed) { E.resize(); place(); } }).observe(cv); progress(1); load.hidden = true; ride.ready = true;
       if (ride.wanted != null) begin(ride.wanted); else { sc.poster = true; place(); sc.settle(1.3); ride.state = 'poster'; box.classList.add('lit'); say.textContent = 'Ready.'; } last = 0; raf = requestAnimationFrame(frame); note('ready');
     } catch (err) { if (closed || String(err && err.message) === 'closed') return; console.warn('Ride:', err); broken(); }
