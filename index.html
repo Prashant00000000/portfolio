@@ -1086,9 +1086,11 @@ function openRide(ch) {
 }
 // a link straight to the recruiter's fast track: ?ride=fast
 if (/[?&]ride=fast\b/.test(location.search)) addEventListener('load', () => setTimeout(() => openRide('fast'), 400));
+// preview of the new cinematic ride, which is built scene by scene: ?ride=new
+if (/[?&]ride=new\b/.test(location.search)) { rideMod = import('./assets/cine/main.js?v=1').then(m => { rideMod = null; return m.open(); }).catch(err => { rideMod = null; console.warn('Ride preview failed to load', err); }); }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-ride]'); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation(); openRide(t.dataset.ride || 'liftoff'); }, true);
 ['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) rideMod = import('./assets/ride.js?v=6'); }, { once: true, passive: true }); });
-addEventListener('load', () => setTimeout(() => { if (!rideMod) rideMod = import('./assets/ride.js?v=6'); }, 3500));
+addEventListener('load', () => setTimeout(() => { if (!rideMod && !window.RIDE_ON) rideMod = import('./assets/ride.js?v=6'); }, 3500));
 if (location.hash === '#workflow') setTimeout(() => openRide('liftoff'), 300);
 
 /* typewriter role */

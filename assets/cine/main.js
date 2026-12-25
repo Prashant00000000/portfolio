@@ -1,0 +1,180 @@
+// The new ride, built scene by scene. This file is the theatre: full-screen layer, start screen, loading, playback (by itself or by scrolling),
+// sound, pause, skip, a plain text version and the end card. Three.js, the shaders and the scene are fetched only when the ride is opened.
+const VENDOR = new URL('../vendor/', import.meta.url).href, NAME = ['Prashant', 'Upadhyay'], KEY = 'cine.sound';
+const DISP = '"Big Shoulders Display", Impact, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+const { min, max, abs, sin, cos, exp } = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), wait = ms => new Promise(r => setTimeout(r, ms));
+export const ride = { on: false, state: 'closed' };          // for the page and for tests
+
+/* ---------- small helpers ---------- */
+const el = (tag, a = {}, ...kids) => { const n = document.createElement(tag); for (const k in a) { const v = a[k]; if (v === false || v == null) continue; if (k === 'on') for (const e in v) n.addEventListener(e, v[e]); else if (k === 'text') n.textContent = v; else n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat(Infinity).filter(x => x != null && x !== false)); return n; };
+const script = src => new Promise((ok, no) => { if (window.gsap) return ok(); const s = el('script', { src }); s.onload = ok; s.onerror = no; document.head.append(s); });
+const webgl2 = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); const ok = !!g && !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); const l = g && g.getExtension('WEBGL_lose_context'); l && l.loseContext(); return ok; } catch { return false; } };
+
+const CSS = `
+#cine{position:fixed;inset:0;z-index:2147483100;background:#000;color:#f3e6d6;font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#cine,#cine *{cursor:default!important;box-sizing:border-box}
+#cine button,#cine a,#cine input,#cine label{cursor:pointer!important}
+#cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
+#cine.lit canvas{opacity:1}
+#cine [hidden]{display:none!important}
+#cine button{font:600 15px/1 Manrope,system-ui,sans-serif;color:inherit;background:none;border:0;border-radius:999px;min-height:44px;padding:0 20px;letter-spacing:0;text-transform:none}
+#cine:focus{outline:0}
+#cine :focus-visible{outline:2px solid #ffbf85;outline-offset:3px}
+#cine .cn-ghost{background:rgba(14,11,9,.62);border:1px solid rgba(255,191,133,.34)}
+#cine .cn-ghost:hover{border-color:#ffbf85;background:rgba(40,27,17,.8)}
+#cine .cn-main{background:#ffbf85;color:#1c0f05;padding:0 30px;min-height:52px;font-size:17px;font-weight:700}
+#cine .cn-main:hover{background:#ffd3a8}
+#cine .cn-top{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;gap:10px;z-index:4}
+#cine .cn-start{position:absolute;left:clamp(22px,7vw,120px);right:22px;bottom:clamp(34px,11vh,120px);z-index:2;max-width:820px}
+#cine .cn-start::before{content:"";position:absolute;inset:-60vh -60vw -40vh -60vw;z-index:-1;background:linear-gradient(24deg,rgba(0,0,0,.92) 30%,rgba(0,0,0,.55) 46%,rgba(0,0,0,0) 62%);pointer-events:none}
+#cine .cn-k{margin:0 0 10px;font-size:16px;font-weight:600;color:#ffbf85}
+#cine h2{margin:0;font:900 clamp(64px,10.2vw,190px)/.84 ${DISP.replace(/"/g, "'")};text-transform:uppercase;letter-spacing:-.01em;color:#fff1df}
+#cine .cn-d{margin:20px 0 26px;font-size:clamp(16px,1.3vw,19px);max-width:33em;color:#e9d9c6}
+#cine .cn-go{display:flex;flex-wrap:wrap;gap:12px}
+#cine .cn-go .cn-ghost{min-height:52px;font-size:16px;padding:0 24px}
+#cine .cn-n{margin:20px 0 0;font-size:15px;color:#cbb9a5;max-width:40em}
+#cine .cn-load{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;background:rgba(255,191,133,.12)}
+#cine .cn-load i{display:block;height:100%;width:100%;background:#ffbf85;transform-origin:0 0;transform:scaleX(0)}
+#cine .cn-bar{position:absolute;left:0;right:0;bottom:max(0px,env(safe-area-inset-bottom));height:clamp(56px,10.4vh,92px);z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 clamp(12px,13vw,230px)}
+#cine .cn-bar input{appearance:none;-webkit-appearance:none;flex:1;max-width:460px;height:44px;background:none;margin:0;min-width:70px}
+#cine .cn-bar input::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#ffbf85 var(--p,0%),rgba(255,191,133,.25) var(--p,0%))}
+#cine .cn-bar input::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#ffbf85 var(--p,0%),rgba(255,191,133,.25) var(--p,0%))}
+#cine .cn-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#ffbf85;margin-top:-6.5px;border:0}
+#cine .cn-bar input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ffbf85;border:0}
+#cine .cn-bar button{min-width:92px}
+#cine .cn-hint{position:absolute;left:50%;bottom:clamp(64px,13vh,118px);transform:translateX(-50%);z-index:3;margin:0;padding:9px 18px;border-radius:999px;background:rgba(8,6,5,.72);font-size:15px;white-space:nowrap}
+#cine.quiet .cn-bar,#cine.quiet .cn-top{opacity:0;pointer-events:none}
+#cine .cn-bar,#cine .cn-top{transition:opacity .35s}
+#cine .cn-end{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:26px}
+#cine .cn-end h2{font-size:clamp(44px,8vw,112px)}
+#cine .cn-text{position:absolute;inset:0;z-index:6;background:#0b0908;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;user-select:text;-webkit-user-select:text;padding:0 22px 80px}
+#cine .cn-text>div{max-width:720px;margin:0 auto}
+#cine .cn-text .cn-x{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;margin:0 -22px 14px;padding:max(12px,env(safe-area-inset-top)) 22px 12px;background:#0b0908;border-bottom:1px solid rgba(255,191,133,.16)}
+#cine .cn-text .cn-x button{background:#1c130c}
+#cine .cn-text h1{font:900 clamp(44px,9vw,84px)/.9 ${DISP.replace(/"/g, "'")};text-transform:uppercase;margin:6px 0 12px;color:#fff1df;letter-spacing:0}
+#cine .cn-text h3{font:700 22px/1.3 Manrope,system-ui,sans-serif;margin:38px 0 10px;color:#ffbf85;letter-spacing:0;text-transform:none}
+#cine .cn-text h4{font:700 18px/1.4 Manrope,system-ui,sans-serif;margin:22px 0 4px;color:#fff1df;letter-spacing:0;text-transform:none}
+#cine .cn-text p,#cine .cn-text li{margin:0 0 8px;color:#e4d5c3;font-size:16px}
+#cine .cn-text ul{margin:0;padding:0 0 0 20px}
+#cine .cn-text a{color:#ffbf85;text-decoration:underline;text-underline-offset:3px}
+#cine .cn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (orientation:portrait){#cine .cn-start::before{inset:-80px -60vw -60vh;background:linear-gradient(0deg,rgba(0,0,0,.9) 70%,rgba(0,0,0,0))}}
+@media (max-width:640px){#cine .cn-go{flex-direction:column;align-items:stretch}#cine .cn-top{gap:6px}#cine .cn-top button{padding:0 14px;font-size:14px}#cine .cn-bar{padding:0 12px;gap:8px}#cine .cn-bar button{min-width:78px;padding:0 12px;font-size:14px}#cine h2{font-size:clamp(64px,23vw,120px)}#cine .cn-end h2{font-size:clamp(44px,14vw,80px)}}
+@media (max-height:520px) and (orientation:landscape){#cine h2{font-size:clamp(48px,19vh,96px)}#cine .cn-start{bottom:18px}#cine .cn-d{margin:10px 0 14px;max-width:23em}#cine .cn-n{margin-top:10px}#cine .cn-bar{height:52px}}
+`;
+
+/* ---------- everything the ride says, as an ordinary page ---------- */
+function textVersion(close) {
+  const D = window.RIDE_DATA || {}, L = (D.CONFIG && D.CONFIG.links) || {}, link = (href, t) => href ? el('a', { href, target: '_blank', rel: 'noopener', text: t }) : null, row = (...a) => { const k = a.filter(Boolean); return k.length ? el('p', {}, k.flatMap((x, i) => i ? [' · ', x] : [x])) : null; };
+  const own = { stayora: [link(L.stayoraLive, 'Open Stayora'), link(L.stayoraRepo, 'Stayora code on GitHub')], nexaai: [link(L.nexaRepo, 'NexaAI code on GitHub')], prolink: [link(L.prolinkRepo, 'ProLink code on GitHub')] };
+  return el('section', { class: 'cn-text', hidden: true, 'aria-label': 'Text version', tabindex: '-1' }, el('div', {},
+    el('div', { class: 'cn-x' }, el('button', { type: 'button', class: 'cn-ghost', text: 'Close text version', on: { click: close } })),
+    el('h1', { text: NAME.join(' ') }), D.ROLES && el('p', { text: D.ROLES.join(', ').toLowerCase().replace(/(^|, )([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bapi\b/gi, 'API').replace(/\bmern\b/gi, 'MERN').replace(/\bsde\b/gi, 'SDE') }),
+    row(link(L.resume, 'Resume'), link(L.github, 'GitHub'), link(L.linkedin, 'LinkedIn'), link(L.leetcode, 'LeetCode'), link(L.codolio, 'Codolio')),
+    el('h3', { text: 'What scene 6 shows' }), el('p', { text: 'You sit in the cockpit of a small ship and drift towards a black hole. A disk of hot gas turns around it, brighter on the side that comes towards you. The name Prashant Upadhyay hangs behind the hole, and its light bends around it into a ring. Two clocks run on the windshield: one for the ship, one for Earth. The closer you get, the slower the ship clock runs.' }),
+    el('p', { text: 'Then the ship dives over the disk. Rocks fly past, ice cracks the glass twice, and the alarm sounds. The engines fail and everything goes quiet. You fall through the horizon, the ship clock stops, and the picture turns white.' }),
+    D.PROJECTS && [el('h3', { text: 'Projects' }), Object.entries(D.PROJECTS).map(([k, p]) => [el('h4', { text: p.name + (p.sub ? ', ' + p.sub.charAt(0).toLowerCase() + p.sub.slice(1) : '') }), p.built && el('p', { text: p.built }), row(...(own[k] || []))])],
+    D.SKILLS && [el('h3', { text: 'Skills' }), el('ul', {}, D.SKILLS.map(s => el('li', { text: s.t + ': ' + s.i.join(', ') })))],
+    D.JOURNEY && [el('h3', { text: 'Journey' }), el('ul', {}, D.JOURNEY.map(j => el('li', { text: j.y + ': ' + j.t + (j.s ? ', ' + j.s : '') })))],
+    D.CERTS && D.CERTS.length && [el('h3', { text: 'Certificates' }), el('ul', {}, D.CERTS.map(c => el('li', {}, c.t + ' ', link(c.v, 'See the certificate'))))]));
+}
+
+/* ---------- the ride ---------- */
+export async function open() {
+  if (ride.on) return ride; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, back = document.activeElement, touch = matchMedia('(pointer: coarse)').matches;
+  Object.assign(ride, { on: true, state: 'loading', t: 0, play: false, scrub: null, idle: 9, sound: localStorage.getItem(KEY) !== 'off', ready: false, wanted: null, fails: 0, loads: [] }); window.RIDE_ON = true;
+  const t0 = performance.now(), note = k => ride.loads.push([k, Math.round(performance.now() - t0)]);
+
+  /* the layer */
+  const css = el('style', { text: CSS }), cv = el('canvas', { 'aria-hidden': 'true' }), say = el('div', { class: 'cn-sr', 'aria-live': 'polite' }), fill = el('i'), load = el('div', { class: 'cn-load', role: 'progressbar', 'aria-label': 'Loading', 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
+  const btn = (c, t, f, more = {}) => el('button', { type: 'button', class: c, text: t, on: { click: f }, ...more });
+  const bFull = btn('cn-main', 'Start', () => want(false)), bCalm = btn('cn-ghost', 'Start with less movement', () => want(true)), bSnd = btn('cn-ghost', '', () => sound(!ride.sound)), bSnd2 = btn('cn-ghost', '', () => sound(!ride.sound)), bPlay = btn('cn-ghost', 'Pause', () => pause(ride.play)), bText = btn('cn-ghost', 'Text version', () => text(true)), bSkip = btn('cn-ghost', 'Skip ride', () => close());
+  const seek = el('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Place in the scene', on: { input: () => { ride.scrub = seek.value / 1000 * dur(); ride.idle = 0; ride.held = true; }, change: () => { ride.held = false; ride.idle = 0; } } });
+  const start = el('div', { class: 'cn-start' }, el('p', { class: 'cn-k', text: 'Scene 6 of 7' }), el('h2', { text: 'Black hole' }), el('p', { class: 'cn-d', text: 'A slow approach, a dive over the disk, and a fall through the horizon. It takes about 20 seconds.' }), el('div', { class: 'cn-go' }, bFull, bCalm), el('p', { class: 'cn-n', text: calm ? 'Your device asks for less movement, so choose the version you like. Sound starts when you press start.' : 'Sound starts when you press start. Headphones help.' }), el('p', { class: 'cn-n', style: 'margin-top:14px' }, bSnd));
+  const bar = el('div', { class: 'cn-bar', hidden: true }, bPlay, seek, bSnd2), hint = el('p', { class: 'cn-hint', hidden: true, text: touch ? 'Swipe up or down to move through time' : 'Scroll to move through time' });
+  const bAgain = btn('cn-main', 'Watch again', () => { end.hidden = true; begin(ride.gentle); }), end = el('div', { class: 'cn-end', hidden: true }, el('h2', { text: 'End of scene 6' }), el('div', { class: 'cn-go' }, bAgain, btn('cn-ghost', 'Back to the portfolio', () => close())));
+  const words = textVersion(() => text(false)), box = el('div', { id: 'cine', tabindex: '-1', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ride, scene 6: black hole' }, cv, start, end, hint, bar, load, el('div', { class: 'cn-top' }, bText, bSkip), words, say);
+  if (calm) { bFull.className = 'cn-ghost'; bFull.textContent = 'Start with full movement'; }
+  const others = [...document.body.children].filter(n => !n.inert && !/^(SCRIPT|STYLE|LINK)$/.test(n.tagName)); document.body.append(css, box); const seen = others.map(n => n.style.visibility); others.forEach(n => { n.inert = true; n.style.visibility = 'hidden'; });      // the page behind rests: it is not drawn while the ride is open
+  const oldOver = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+  bFull.focus({ preventScroll: true });
+
+  let E, sc, au, raf = 0, last = 0, wake = 0, poster = 0, closed = false; const dur = () => sc ? sc.dur : 1;
+  const progress = p => { ride.progress = p; fill.style.transform = `scaleX(${p})`; load.setAttribute('aria-valuenow', Math.round(p * 100)); if (ride.wanted != null) { const b = ride.wanted ? bCalm : bFull; b.textContent = 'Starting, ' + Math.round(p * 100) + '% loaded'; } };
+  const label = () => { const t = ride.sound ? 'Sound on' : 'Sound off'; for (const b of [bSnd, bSnd2]) { b.textContent = t; b.setAttribute('aria-pressed', ride.sound); } };
+  function sound(v) { ride.sound = v; try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch {} label(); if (au) au.mute(!v); stir(); }
+  label();
+
+  /* start, pause, end */
+  function want(g) {
+    if (!au && ride.snd) try { au = ride.au = ride.snd.makePlayer({ muted: !ride.sound }); if (au && ride.score) au.load(ride.score); } catch {}      // opened inside the click, as browsers demand
+    tiltOn(); if (ride.ready) begin(g); else { ride.wanted = g; progress(ride.progress || 0); say.textContent = 'Loading. The ride starts by itself.'; }
+  }
+  function begin(g) {
+    if (closed) return; ride.gentle = g; ride.wanted = null; start.hidden = true; load.hidden = true; end.hidden = true; bar.hidden = false; box.classList.remove('lit'); sc.begin(g); E.headK = g ? .5 : 1; if (!ride.tilt) E.want.x = E.want.y = 0; Object.assign(ride, { state: 'ride', t: 0, scrub: null, play: true }); label(); bPlay.textContent = 'Pause'; box.focus({ preventScroll: true });
+    if (au) au.start(0); box.classList.add('lit'); last = 0; stir(); say.textContent = 'The ride has started.'; clearTimeout(ride.ht); hint.hidden = true; ride.ht = setTimeout(() => { if (ride.state === 'ride' && !ride.used) { hint.hidden = false; ride.ht = setTimeout(() => { hint.hidden = true; }, 3200); } }, 2600);
+  }
+  function pause(p) { if (ride.state !== 'ride') return; ride.play = !p; if (!p) ride.scrub = null; bPlay.textContent = p ? 'Play' : 'Pause'; if (au) p ? au.pause() : au.start(ride.t); stir(); }
+  function finish() { ride.state = 'end'; ride.play = false; bar.hidden = true; hint.hidden = true; end.hidden = false; box.classList.remove('quiet', 'lit'); if (au) au.pause(); bAgain.focus({ preventScroll: true }); say.textContent = 'End of scene 6.'; }
+  function text(v) { words.hidden = !v; if (v) { ride.wasPlay = ride.play; pause(true); words.scrollTop = 0; words.querySelector('button').focus({ preventScroll: true }); } else { bText.focus({ preventScroll: true }); if (ride.wasPlay) pause(false); } }
+  function close() {
+    if (closed) return; closed = true; cancelAnimationFrame(raf); clearTimeout(ride.ht); ac.abort(); if (au) au.stop(); if (sc && sc.dispose) sc.dispose(); if (E) E.dispose();
+    box.remove(); css.remove(); others.forEach((n, i) => { n.inert = false; n.style.visibility = seen[i]; }); document.documentElement.style.overflow = oldOver; window.RIDE_ON = false; Object.assign(ride, { on: false, state: 'closed', E: null, sc: null, au: null, score: null }); if (back && back.focus) back.focus({ preventScroll: true });
+  }
+  ride.close = close; ride.begin = want; ride.pause = pause;
+
+  /* scrolling, keys, mouse, phone tilt */
+  const ac = new AbortController(), on = (n, e, f, o = {}) => n.addEventListener(e, f, { signal: ac.signal, ...o });
+  const stir = () => { wake = 2.4; box.classList.remove('quiet'); }, move = s => { if (ride.state !== 'ride') return; ride.used = true; hint.hidden = true; ride.scrub = clamp((ride.scrub ?? ride.t) + s, 0, dur()); ride.idle = 0; };
+  on(box, 'wheel', e => { if (!words.hidden) return; e.preventDefault(); move(clamp(e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 300 : 1), -420, 420) * .0042); }, { passive: false });
+  let ty = null, tx = 0; on(box, 'touchstart', e => { if (e.target.closest('button,input,.cn-text')) { ty = null; return; } ty = e.touches[0].clientY; tx = e.touches[0].clientX; stir(); }, { passive: true });
+  on(box, 'touchmove', e => { if (ty == null) return; const y = e.touches[0].clientY, x = e.touches[0].clientX; if (abs(y - ty) > 1) { move((ty - y) * .011); ty = y; } if (E && !ride.tilt) E.want.x = clamp(E.want.x + (x - tx) / innerWidth * 2.4, -1, 1); tx = x; }, { passive: true });
+  let mx = null, my = 0; on(box, 'pointermove', e => { stir(); if (E && e.pointerType === 'mouse') { if (mx != null) { E.want.x = clamp(E.want.x + (e.clientX - mx) / innerWidth * 2.2, -1, 1); E.want.y = clamp(E.want.y - (e.clientY - my) / innerHeight * 2.2, -1, 1); } mx = e.clientX; my = e.clientY; } });
+  on(window, 'keydown', e => {
+    e.stopPropagation(); const k = e.key, b = e.target && e.target.closest && e.target.closest('button,a,input'); stir();
+    if (k === 'Escape') { e.preventDefault(); if (!words.hidden) text(false); else close(); }
+    else if (k === 'Tab') { const f = [...(words.hidden ? box : words).querySelectorAll('button,a[href],input')].filter(n => n.offsetParent !== null || n.getClientRects().length); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    else if (words.hidden && !e.ctrlKey && !e.metaKey && !e.altKey) { if (k === 'm' || k === 'M') sound(!ride.sound); else if ((k === ' ' && !b) || k === 'k' || k === 'K') { e.preventDefault(); pause(ride.play); } else if (/^Arrow/.test(k) && !(b && b.tagName === 'INPUT')) { e.preventDefault(); move(k === 'ArrowRight' || k === 'ArrowDown' ? .6 : -.6); } }
+  }, { capture: true });
+  on(document, 'visibilitychange', () => { last = 0; if (au && ride.state === 'ride' && ride.play) document.hidden ? au.pause() : au.start(ride.t); });
+  on(cv, 'webglcontextlost', e => { e.preventDefault(); if (!closed) broken(); });
+  let zero = null; const tilt = e => { if (e.gamma == null || !E) return; const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0; let x = e.gamma, y = e.beta; if (a === 90) [x, y] = [e.beta, -e.gamma]; else if (a === 270 || a === -90) [x, y] = [-e.beta, e.gamma]; zero = zero || { x, y }; zero.x += (x - zero.x) * .004; zero.y += (y - zero.y) * .004; ride.tilt = true; E.want.x = clamp((x - zero.x) / 16, -1, 1); E.want.y = clamp((zero.y - y) / 16, -1, 1); };
+  function tiltOn() { if (!touch || ride.tiltAsked) return; ride.tiltAsked = true; const go = () => on(window, 'deviceorientation', tilt), D = window.DeviceOrientationEvent; if (D && D.requestPermission) D.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => {}); else if (D) go(); }
+  function place() {      // where the hole stands behind the start screen: beside the title, or above it on upright screens
+    if (!sc || start.hidden) return; const W = cv.clientWidth, H = cv.clientHeight, g = document.createRange(); g.selectNodeContents(start.querySelector('h2')); const edge = g.getBoundingClientRect().right, room = start.getBoundingClientRect().top - 62;
+    if (W < H) { sc.at.x = 0; sc.at.y = room > 90 ? 1 - 2 * (62 + room * .52) / H : .3; } else { sc.at.x = 2 * (edge + (W - edge) * .42) / W - 1; sc.at.y = .12; }
+  }
+  function broken() { ride.state = 'broken'; cancelAnimationFrame(raf); if (au) au.pause(); start.hidden = bar.hidden = load.hidden = end.hidden = hint.hidden = true; words.hidden = false; if (!words.querySelector('.cn-why')) words.querySelector('h1').before(el('p', { class: 'cn-why', text: 'This browser could not draw the 3D ride, so here is all of it as text.' })); }
+
+  /* one frame */
+  function frame(now) {
+    raf = requestAnimationFrame(frame); const dt = last ? min((now - last) / 1000, .1) : 1 / 60; last = now; if (document.hidden || !words.hidden) return;
+    if (!ride.tilt) { const k = exp(-dt / 5); E.want.x *= k; E.want.y *= k; }
+    if (ride.state === 'poster') { poster += dt; ride.t = 1.3 + (1 - cos(poster * .17)) * 1.15; }
+    else if (ride.state === 'ride') {
+      ride.idle += dt; if (ride.held) ride.idle = 0;
+      if (ride.scrub != null) { ride.t += (ride.scrub - ride.t) * (1 - exp(-dt * 8)); if (ride.play && ride.idle > .9) ride.scrub = null; }      // the hand has let go: the ride goes on from here
+      else if (ride.play) ride.t += dt * sc.pace(ride.t);
+      if (ride.t >= dur() - .02) { ride.t = dur(); if (ride.play || ride.scrub != null) finish(); }
+      if (!ride.held) seek.value = ride.t / dur() * 1000; seek.style.setProperty('--p', (ride.t / dur() * 100).toFixed(2) + '%');
+      if ((wake -= dt) <= 0 && ride.play && !(document.activeElement !== box && box.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) box.classList.add('quiet');
+      if (au && ride.play) ride.scrub != null ? ride.hush || (ride.hush = true, au.pause()) : (ride.hush && (ride.hush = false, au.start(ride.t)), au.sync(ride.t, sc.pace(ride.t)));
+    } else return;
+    sc.update(ride.t, dt); sc.render(dt); E.watch(dt); ride.frames = (ride.frames || 0) + 1;
+  }
+
+  /* load: code, then the scene in steps, then all shaders side by side, then a speed test that chooses the quality */
+  (async () => {
+    try {
+      if (!webgl2()) throw new Error('no WebGL 2'); progress(.02); const [{ Engine }, { makeScene6 }] = await Promise.all([import('./engine.js'), import('./scene6.js'), import('./audio.js').then(m => { ride.snd = m; }), script(VENDOR + 'gsap.min.js'), Promise.race([Promise.all([document.fonts.load('900 100px "Big Shoulders Display"', NAME.join('')), document.fonts.load('700 40px "JetBrains Mono"', 'AB01')]), wait(3500)])]); if (closed) return; note('code');
+      progress(.14); await wait(0); E = ride.E = new Engine(cv, { tier: touch ? 1 : 5, auto: true }); const step = async p => { progress(.14 + .36 * p); await wait(0); if (closed) throw new Error('closed'); };
+      sc = ride.sc = await makeScene6(E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); if (window.OfflineAudioContext || window.webkitOfflineAudioContext) ride.snd.score6({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
+      await E.prepare(sc.mats, sc.extra, p => progress(.50 + .38 * p)); if (closed) return; note('shaders');
+      for (const [i, t] of [0, 12.2, 14.6, 17.2].entries()) { sc.settle(t); sc.update(t, 1 / 60); sc.render(1 / 60); progress(.88 + .02 * (i + 1)); await wait(0); if (closed) return; } note('warm');
+      const test = () => { sc.settle(12.6); let t = 12.6; return E.measure(() => { t += 1 / 60; sc.update(t, 1 / 60); sc.render(1 / 60); }, 5); }; let ms = test(); for (let i = 0; i < 3; i++) { await wait(60); if (closed) return; const m = test(), same = abs(m - ms) < ms * .07; ms = min(ms, m); if (same) break; } const top = touch ? 4 : 8, q = E.top = E.pick(ms, touch ? 24 : 14.6, top); ride.test = { ms, tier: q }; E.goal = touch ? 33.4 : 17.6; E.setTier(q); note('quality');
+      if (closed) return; new ResizeObserver(() => { if (!closed) { E.resize(); place(); } }).observe(cv); progress(1); load.hidden = true; ride.ready = true;
+      if (ride.wanted != null) begin(ride.wanted); else { sc.poster = true; place(); sc.settle(1.3); ride.state = 'poster'; box.classList.add('lit'); say.textContent = 'Ready.'; } last = 0; raf = requestAnimationFrame(frame); note('ready');
+    } catch (err) { if (closed || String(err && err.message) === 'closed') return; console.warn('Ride:', err); broken(); }
+  })();
+  return ride;
+}
