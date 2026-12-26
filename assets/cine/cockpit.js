@@ -189,7 +189,7 @@ export async function makeCockpit(R, o) {
   const U = {
     tNm: { value: at.n }, tEm: { value: at.e }, tDisk: o.tDisk, tN: o.tN, tCr: { value: gt.crack }, tFr: gt.frost, tSc: { value: gt.scratch }, uKx: { value: 1 },
     uVPS: { value: new T.Matrix4() }, uEye: { value: V(0, 0, 0) }, uL: { value: V(0, 0, -1) }, uLC: { value: new T.Color(1, .7, .4) }, uAmb: { value: new T.Color(.012, .014, .02) },
-    uAl: { value: 0 }, uT: { value: 0 }, uPow: { value: 1 }, uFrost: { value: 0 }, uCrack: { value: 0 }, uOrb: { value: V(40, 0, 1) }, uTrail: { value: Array.from({ length: 24 }, () => new T.Vector2(99, 99)) }, uPulse: { value: new T.Vector2(0, 1) }, uIce: { value: 1 }, uHud: { value: 1 }, uAsc: { value: -1 }
+    uAl: { value: 0 }, uT: { value: 0 }, uPow: { value: 1 }, uFrost: { value: 0 }, uCrack: { value: 0 }, uOrb: { value: V(40, 0, 1) }, uTrail: { value: Array.from({ length: 24 }, () => new T.Vector2(99, 99)) }, uPulse: { value: new T.Vector2(0, 1) }, uIce: { value: 1 }, uHud: { value: 1 }, uAsc: { value: -1 }, uVel: { value: -1 }
   };
   const common = `precision highp float; precision highp sampler3D; ${GLASS_GL}
     uniform sampler2D tNm,tEm,tDisk; uniform mat4 uVPS; uniform vec3 uEye,uL,uLC,uAmb; uniform float uAl,uT,uPow,uHud;
@@ -199,11 +199,13 @@ export async function makeCockpit(R, o) {
   const solid = new T.Mesh(model(), new T.ShaderMaterial({
     uniforms: U, side: T.DoubleSide, vertexShader: `attribute float aM; varying vec3 vP,vN; varying vec2 vUv; varying float vM; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; vN=normalize(mat3(modelMatrix)*(normal/vec3(modelMatrix[0].x*modelMatrix[0].x,1.,1.))); vUv=uv; vM=aM; gl_Position=projectionMatrix*viewMatrix*p; }`,
     fragmentShader: common + `
-      uniform vec3 uOrb; uniform float uAsc; uniform vec2 uTrail[24],uPulse; varying vec3 vP,vN; varying vec2 vUv; varying float vM;
+      uniform vec3 uOrb; uniform float uAsc,uVel; uniform vec2 uTrail[24],uPulse; varying vec3 vP,vN; varying vec2 vUv; varying float vM;
       const vec2 ATL=vec2(${AW}.,${AH}.);
       float ln(float d, float w){ return smoothstep(w+fwidth(d),w,abs(d)); }
       vec3 screen(vec2 q, int k, float asp){    // live pictures on the three displays; q: 0..1, y up
         vec2 p=(q-.5)*vec2(asp,1.); vec3 c=vec3(.010,.008,.006); vec3 am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.);
+        if(k==0&&uAsc>1.5){ // Saturn and its rings from above, and the straight line across them
+          vec2 e=p*380.+vec2(62.,0.); float r=length(e), s=380.; c+=am*(.30*smoothstep(92.,93.,r)*smoothstep(118.,117.,r)+.14*smoothstep(74.5,76.,r)*step(r,92.)+.20*smoothstep(121.5,122.5,r)*smoothstep(137.4,136.5,r)); c+=am*(.10*step(r,60.)+.7*ln((r-60.)/s,.004)); vec2 q=vec2(e.x-uOrb.x,-e.y-uOrb.y); c+=ice*(.8*step(0.,q.y)+.22*step(.5,fract(e.y/16.)))*ln(q.x/s,.0035); float d=length(q)/s; c+=ice*(smoothstep(.030,.018,d)*1.8+ln(d-.03-.07*fract(uT*.8),.004)*(1.-fract(uT*.8))); return c; }
         if(k==0&&uAsc>=0.){ // near the Earth: the ground, the air, and the way up into orbit
           vec2 e=p-vec2(-.35,-2.62); float R=2.35, r=length(e), a=atan(e.x,e.y); c+=ice*(.55*ln(r-R,.006)+.10*exp(-max(r-R,0.)*16.)*step(R,r))+am*.03*step(r,R)*step(.5,fract(a*40.));
           float s=clamp((a+.32)/.80,0.,1.), hp=R+.64*(1.-pow(1.-s,2.6)), on=step(a,-.32+.80*uAsc); c+=(am*.9*on+am*.16*step(.5,fract(a*26.)))*ln(r-hp,.007)*step(-.32,a); float as=-.32+.80*uAsc, rs=R+.64*(1.-pow(1.-uAsc,2.6)), d=length(e-rs*vec2(sin(as),cos(as))); c+=ice*(smoothstep(.030,.018,d)*1.8+ln(d-.03-.07*fract(uT*.8),.004)*(1.-fract(uT*.8))); return c; }
@@ -211,6 +213,8 @@ export async function makeCockpit(R, o) {
           float s=max(uOrb.x*1.18,3.4)*2.05, r=length(p)*s; c+=am*(.05*smoothstep(3.,3.3,r)*smoothstep(13.5,12.,r)+.5*ln((r-3.)/s,.0035)+.25*ln((r-13.5)/s,.003)); c*=smoothstep(.97,1.05,r); c+=vec3(1.,.3,.15)*ln((r-1.)/s,.006);
           float dm=9.; for(int i=0;i<23;i++){ vec2 a=uTrail[i]/s, b=uTrail[i+1]/s; if(b.x>30./s*9.) break; vec2 e=b-a; dm=min(dm,length(p-a-e*clamp(dot(p-a,e)/max(dot(e,e),1e-6),0.,1.))+float(i)*.00015); } c+=ice*.7*smoothstep(.008,.003,dm);
           vec2 sh=uOrb.x*vec2(sin(uOrb.y),cos(uOrb.y))/s*vec2(1.,-1.); float d=length(p-sh); c+=ice*(smoothstep(.028,.018,d)*1.8+ln(d-.028-.05*fract(uT*.8),.003)*(1.-fract(uT*.8))); }
+        if(k==1&&uVel>=0.){ // time rate against speed: sqrt(1-v*v), a quarter of a circle
+          vec2 g=q*vec2(1.12,1.32)-vec2(.07,.12); float R=length(g); if(g.x>0.&&g.y>0.) c+=am*(ln(R-1.,.010)+.10*step(R,1.)); c+=am*.16*(ln(g.y,.004)+ln(g.x,.002)); c+=am*.05*(ln(fract(g.x*8.)-.5,.02)+ln(fract(g.y*4.)-.5,.02)); vec2 m=vec2(uVel,sqrt(max(1.-uVel*uVel,0.))); float d=length((g-m)*vec2(asp,1.)); c+=ice*(smoothstep(.055,.04,d)*2.2+.5*exp(-d*d*160.)); return c; }
         if(k==1){ // time rate against distance: sqrt(1-1/r), and where we are on it
           vec2 g=q*vec2(1.12,1.32)-vec2(.07,.12); float r=1.+g.x*g.x*24., y=sqrt(max(1.-1./r,0.)), sl=fwidth(y)+1e-4; if(g.x>0.&&g.x<1.) c+=am*(smoothstep(1.6,.6,abs(g.y-y)/max(sl,.012))+.10*step(g.y,y)*step(0.,g.y)); c+=am*.16*(ln(g.y,.004)+ln(g.x,.002)); c+=am*.05*(ln(fract(g.x*8.)-.5,.02)+ln(fract(g.y*4.)-.5,.02));
           vec2 m=vec2(sqrt(max(uOrb.x-1.,0.)/24.),uOrb.z); float d=length((g-m)*vec2(asp,1.)); c+=ice*(smoothstep(.055,.04,d)*2.2+.5*exp(-d*d*160.)); }

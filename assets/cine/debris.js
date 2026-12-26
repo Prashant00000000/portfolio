@@ -115,7 +115,7 @@ export function makeDebris(E, o) {
   const F = V(0, 0, -1), W1 = V(0, 0, 0), W2 = V(0, 0, 0), v = V(0, 0, 0), v2 = V(0, 0, 0), p0 = V(0, 0, 0), p1 = V(0, 0, 0), qr = new T.Quaternion(), m4 = new T.Matrix4(), act = []; let resX = 1, resY = 1, nT = 0;
   // speed of the grit along the flight (m/s) and the distance it has covered
   const spd = o.spd || (t => .8 + 5 * smooth(5.5, 8.5, t) + 34 * smooth(8.2, 13.5, t) - 36 * smooth(15.4, 16.2, t)), DS = 60, dist = [0]; for (let i = 1; i < 24 * DS; i++) dist[i] = dist[i - 1] + max(spd(i / DS), .5) / DS;
-  const place = (r, t, out) => { if (r.drift) { const k = (t - r.t0) / (r.t1 - r.t0); return out.set(mix(r.a[0], r.b[0], k) * (r.k === 1 ? o.ck.U.uKx.value : o.ck.U.uKx.value), mix(r.a[1], r.b[1], k) + sin(k * 3) * .03, mix(r.a[2], r.b[2], k)); }
+  const place = (r, t, out) => { if (r.drift) { let k = clamp((t - r.t0) / (r.t1 - r.t0)); if (r.e) k = 1 - (1 - k) ** r.e; return out.set(mix(r.a[0], r.b[0], k) * (r.k === 1 ? o.ck.U.uKx.value : o.ck.U.uKx.value), mix(r.a[1], r.b[1], k) + sin(k * 3) * .03, mix(r.a[2], r.b[2], k)); }
     const d = r.v * (r.t - t); if (r.hit) return out.set(r.hit.x * o.ck.U.uKx.value, -.205 + .8137 * r.hit.s, -1.12 + .5813 * r.hit.s).addScaledVector(F, max(d, 0) + r.s * .8); return out.set(r.x * (.55 + .45 * o.ck.U.uKx.value), r.y, -.9).addScaledVector(F, d); };
   const px = (cam, w, out) => { out.copy(w).applyMatrix4(cam.matrixWorldInverse); const z = -out.z; if (z < .06) return 0; const e = cam.projectionMatrix.elements; const x = (e[0] * out.x + e[8] * out.z) / z, y = (e[5] * out.y + e[9] * out.z) / z; out.set(x * resX / 2, y * resY / 2, z); return z; };
   const api = {

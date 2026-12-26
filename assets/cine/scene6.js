@@ -78,7 +78,7 @@ export async function makeScene6(E, o) {
     if (fall > .01) { const a = smooth(15.75, 16.3, t) * (1 - S.flash) * (opt.gentle ? 1 : (t < 16.15 ? (wob(t * 30, 5) > -.2 ? 1 : .3) : 1)), stop = t >= 17.7, h = .135, w = h * ADV * 8, d = t - 17.7, glow = stop ? 1.35 * exp(-d * .5) : 1; hud.text(3, 'SHIP CLOCK', 0, h * .90, h * .25, ICE, a * .9, .5); hud.text(3, fmt(at(clock, min(t, 17.7))), 0, 0, h, ICE, a * 1.15 * glow, .5); hud.line(3, -w / 2, -h * .72, -w / 2 + w * clamp(rt), -h * .72, .005, ICE, a * 1.2); hud.line(3, -w / 2, -h * .72, w / 2, -h * .72, .0022, ICE, a * .3);
       hud.text(3, stop ? 'TIME HAS STOPPED, SEEN FROM EARTH' : '1 s HERE = ' + (f < 100 ? f.toFixed(1) : f.toFixed(0)) + ' s ON EARTH', 0, -h * 1.08, h * .23, ICE, a * .9, .5); }
     // the computed shadow edge: light aimed closer than 2.598 r_s never comes back
-    const ra = smooth(3.6, 5.0, t) * (1 - smooth(9.6, 11.0, t)); hud.rU.uA.value = ra * on * .8; hud.ring.visible = ra > .01; if (ra > .01 && !port) { const s = 'SHADOW EDGE  b = 2.598 r'; const e = hud.text(2, s, 0, 0, .0150, AM, ra * .95); hud.text(2, 's', e + .001, -.004, .0105, AM, ra * .95); hud.line(2, -.034, -.022, -.006, -.002, .0011, AM, ra * .8); }
+    const ra = smooth(3.6, 5.0, t) * (1 - smooth(9.6, 11.0, t)); hud.rU.uA.value = ra * on * .8; hud.ring.visible = ra > .01; if (ra > .01 && !port) { const s = 'SHADOW EDGE  b = 2.598 r'; const n = base.n, e = hud.text(2, s, 0, 0, .0150 * n, AM, ra * .95); hud.text(2, 's', e + .001, -.004 * n, .0105 * n, AM, ra * .95); hud.line(2, -.034 * n, -.022 * n, -.006 * n, -.002, .0011, AM, ra * .8); }
     // words on the film frame, there to be flown over
     const a = E.asp, yb = -(1 + E.pic.y) / 2, fs = min(.034, (1 - E.pic.y) * .30) * (port ? .62 : 1), xb = E.pic.x * (port ? .94 : .985), cA = api.poster || !base.cap ? 0 : .42 * S.fade * (1 - smooth(17.6, 18.2, t)); hud.text(4, 'SCENE 6 OF 7', -xb, yb, fs, AM, cA, 0, 1 / a); hud.text(4, 'BLACK HOLE', xb, yb, fs, AM, cA, 1, 1 / a);
     hud.end();
@@ -93,9 +93,9 @@ export async function makeScene6(E, o) {
     pace(t) { if (opt.gentle) return 1; let k = 1; for (const h of HITS) { const x = t - h.t; k *= 1 - .70 * smooth(-.015, .02, x) * (1 - smooth(.10, .46, x)); } return k; },
     layout() {
       const a = E.asp; port = a < 1; const px = a > 2.2 * .96 / .985 ? 2.2 * .96 / a : port ? .955 : .985, py = port ? .87 : min(.96, a * px / 2.2); E.setBars(px, py); base.cap = !port && min(.034, (1 - py) * .30) * E.cv.clientHeight / 2 >= 6.5;
-      base.k = clamp(1.05 / a, 1, 1.95); base.x = clamp(.466 * base.k * a * px / (.466 * 1.778 * .985), .40, 1); ck.group.scale.set(base.x, 1, 1); ck.U.uKx.value = base.x; bh.comp.uKx.value = base.x; base.L = 0; base.hs = port ? .86 : 1;
+      base.k = clamp(1.05 / a, 1, 1.95); base.x = clamp(.466 * base.k * a * px / (.466 * 1.778 * .985), .40, 1); ck.group.scale.set(base.x, 1, 1); ck.U.uKx.value = base.x; bh.comp.uKx.value = base.x; base.L = 0; base.hs = port ? .86 : 1; const n = base.n = min(base.x, 1);
       const w = .040 * ADV * 8, put = (i, x, y, z, ry, s) => { hud.U.uM.value[i].compose(v.set(x, y, z), qe.setFromEuler(eu.set(0, ry, 0)), P2.set(s, s, s)); };
-      if (port) { const q = .305 * a * px / (.462 * .955); put(0, -q, .47, -.93, 0, .78); put(1, q - w * .78, .47, -.93, 0, .78); } else { const e = min(.655, .80 * base.x) * .93 * .829; put(0, -e - .03, .012, -.97, .36, 1); put(1, e + .03 - w * .936, .012, -.97 + w * .352, -.36, 1); }
+      if (port) { const q = .305 * a * px / (.462 * .955); put(0, -q, .47, -.93, 0, .78); put(1, q - w * .78, .47, -.93, 0, .78); } else { put(0, -.535 * n, .012, -.97, .36, n); put(1, (.535 - w * .936) * n, .012, -.97 + w * .352 * n, -.36, n); }
     },
     resize(W, H, q) { bh.resize(W, H, q); bh.setStars(q.stars); ck.dust.uPxH.value = H; db.resize(W, H, q); api.layout(); base.H = H; base.march = q.march; },
     // jump: put all springs at rest for time t (scrubbing, tests)
@@ -122,7 +122,7 @@ export async function makeScene6(E, o) {
       push.set(-.035 * t - st.turn * .06, .012 * t + smooth(15.4, 18.5, t) * .22, .03 * t + clamp(st.rush, 0, 2) * .05); ck.dust.uPush.value.copy(push);
       // ring on the edge of the shadow
       st.theta = PI - bh.psiC; ax.copy(P).normalize().negate().applyQuaternion(qi); hud.rU.uAx.value.copy(ax); hud.rU.uTh.value = st.theta; hud.rU.uVPS.value.copy(U.uVPS.value);
-      { const u = v.crossVectors(up, ax).normalize(), th = st.theta, f = -.62, w = P2.crossVectors(ax, u), d = V3.copy(ax).multiplyScalar(cos(th)).addScaledVector(u, -sin(th) * cos(f) * 1.0).addScaledVector(w, sin(th) * sin(f)); d.multiplyScalar(.97 / max(-d.z, .2)); hud.U.uM.value[2].makeTranslation(d.x + .036, d.y + .020, d.z); }
+      { const u = v.crossVectors(up, ax).normalize(), th = st.theta, f = -.62, w = P2.crossVectors(ax, u), d = V3.copy(ax).multiplyScalar(cos(th)).addScaledVector(u, -sin(th) * cos(f) * 1.0).addScaledVector(w, sin(th) * sin(f)); d.multiplyScalar(.97 / max(-d.z, .2)); hud.U.uM.value[2].makeTranslation(d.x + .036 * base.n, d.y + .020 * base.n, d.z); }
       v.copy(ax).multiplyScalar(1.0); v.y += .015; hud.U.uM.value[3].makeTranslation(v.x, v.y, v.z);
       drawHud(t);
       // picture area still to be drawn: above the dashboard, inside the film frame

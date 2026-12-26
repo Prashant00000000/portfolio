@@ -82,8 +82,10 @@ function space(A, s) {         // what comes from outside, placed around the hea
 async function mixdown(s, fs, o) {
   const t0 = performance.now(), took = [], parts = await Promise.all(fs.map(async f => { const A = studio(s.dur, RATE); f(A, s); await breathe(); const b = await A.done(); took.push(f.name + ' ' + Math.round(performance.now() - t0)); return b; }));
   const c = new OAC(2, Math.ceil(s.dur * RATE), RATE), cabin = c.createBiquadFilter(), lim = c.createDynamicsCompressor(), out = c.createGain(); cabin.type = 'lowpass'; cabin.Q.value = .3; cabin.frequency.setValueAtTime(15500, 0); o.air(cabin.frequency);
-  lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 9; lim.attack.value = .003; lim.release.value = .22; out.gain.setValueAtTime(.8, 0); out.gain.setValueAtTime(.8, o.end); out.gain.linearRampToValueAtTime(0, o.end + .1);              // and then nothing at all
-  for (const b of parts) { const q = c.createBufferSource(); q.buffer = b; q.connect(cabin); q.start(0); } cabin.connect(lim); lim.connect(out); out.connect(c.destination); const b = await c.startRendering(); mixdown.took = [...took, 'mix ' + Math.round(performance.now() - t0)].join(', '); return b;
+  lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 9; lim.attack.value = .003; lim.release.value = .22; out.gain.setValueAtTime(.8, 0); if (o.mute) { const [a, b] = o.mute; out.gain.setValueAtTime(.8, a); out.gain.linearRampToValueAtTime(0, a + .008); out.gain.setValueAtTime(0, b); out.gain.linearRampToValueAtTime(.8, b + .04); } out.gain.setValueAtTime(.8, o.end); out.gain.linearRampToValueAtTime(0, o.end + .1);              // and then nothing at all
+  for (const b of parts) { const q = c.createBufferSource(); q.buffer = b; q.connect(cabin); q.start(0); } cabin.connect(lim); lim.connect(out); out.connect(c.destination); const b = await c.startRendering();
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > .74) d[i] = Math.sign(d[i]) * (.74 + .2 * Math.tanh((a - .74) / .2)); } }      // the last peaks are rounded off below full scale
+  mixdown.took = [...took, 'mix ' + Math.round(performance.now() - t0)].join(', '); return b;
 }
 export const score6 = s => mixdown(s, [beds, body, space], { end: 19.4, air: f => f.setTargetAtTime(900, 15.4, .03) });      // weightless: only what comes through the bones
 
@@ -127,17 +129,56 @@ function space1(A, s) {
 }
 export const score1 = s => mixdown(s, [beds1, body1, space1], { end: s.dur - .5, air: f => { f.setTargetAtTime(700, s.cut, .02); f.setTargetAtTime(9000, s.cut + .9, .5); } });
 
+/* ---------- soundtrack of scene 2: the rings, the drive that winds up, the tunnel, and then nothing at all ---------- */
+function beds2(A, s) {
+  const { G, F, loop, osc, set, bb, nb } = A;
+  const hum = G(0); osc('sine', 50, hum); osc('triangle', 100, G(.18, hum), 4); const air = G(0); loop(nb, F('highpass', 2600, .4, air), .7);
+  const deep = G(0), dl = F('lowpass', 420, .5, deep); for (const [f, v, d] of [[41.2, .8, 0], [61.7, .5, 5], [82.4, .35, -6], [123.5, .16, 4], [164.8, .10, -5]]) osc(f < 60 ? 'sine' : 'triangle', f, G(v, dl), d);      // the giant planet: a chord that is felt more than heard
+  const sub = G(0), s1 = osc('sine', 30, sub), s2 = osc('sine', 45, G(.55, sub)); const roar = G(0), rf = F('lowpass', 200, .6, roar); loop(bb, rf, 1.1); const roar2 = G(0), r2 = F('bandpass', 600, .6, roar2); loop(bb, r2, 2);
+  const ice = G(0), ic = F('bandpass', 1900, 1.4, ice); loop(nb, ic, .6);                                                                                      // grains of the rings on the hull
+  const rise = G(0), rl = F('lowpass', 900, 1.2, rise), ro = [0, 7, 12].map((n, i) => ({ k: pow(2, n / 12), o: osc('sawtooth', 40, G([1, .6, .4][i], rl), i * 5 - 5) }));      // the warp drive winds up
+  const tun = G(0), tf = F('bandpass', 500, .7, tun), to = [110, 164.8, 220, 277.2, 329.6, 440].map((f, i) => { const g = G(0, tf); osc('sawtooth', f, g, i * 4 - 9); osc('sawtooth', f, g, 8 - i * 3); return g; });      // the tunnel sings
+  const shim = G(0), sf = F('bandpass', 4200, 1.1, shim); loop(nb, sf, 1.2); const suck = G(0), uf = F('bandpass', 400, 1.6, suck); loop(nb, uf, .9);
+  for (let n = 0, t = 0; t < s.dur; t = ++n / 20) {
+    A.to(t); const on = t < s.stop - .02 ? 1 : 0, wake = smooth(.3, 1.6, t), ch = smooth(s.charge, s.jump, t), run = ch * ch, w = smooth(s.jump - .03, s.jump + .12, t) * on, c = smooth(s.close, s.stop, t), late = smooth(s.back, s.back + 1.4, t) * (1 - smooth(s.dur - 1.3, s.dur - .6, t));
+    set(hum.gain, .085 * wake * on * (1 - ch * .7), .1); set(air.gain, .006 * wake * on, .15); set(deep.gain, (.30 * wake * (1 - .6 * ch) * (1 - w)) * on + .13 * late, on ? .15 : late > 0 ? .3 : .01);
+    set(sub.gain, (.55 * run + .50 * w + .25 * c * w) * on, .05); set(s1.frequency, 30 + 16 * run - 8 * w + 18 * c, .1); set(s2.frequency, 45 + 26 * run - 12 * w + 30 * c, .1);
+    set(roar.gain, (1.1 * run + .85 * w) * on, .05); set(rf.frequency, 150 + 700 * run - 330 * w, .1); set(roar2.gain, (.65 * run * (1 - w) + .30 * w) * on, .05); set(r2.frequency, 420 + 900 * run + 260 * sin(t * 2.1) * w, .1);
+    const g0 = smooth(s.charge + .5, 5.2, t) * (1 - smooth(s.jump - .7, s.jump - .2, t)); set(ice.gain, .34 * g0 * (random() < .5 ? 1.5 : .3), .012); set(ic.frequency, 1500 + 1700 * ch, .08);
+    const p = 38 * pow(2, 3.1 * pow(clamp((t - s.charge) / (s.jump - s.charge)), 1.5)); set(rise.gain, .075 * smooth(s.charge, s.jump, t) * (1 - w), .05); for (const q of ro) set(q.o.frequency, p * q.k, .04); set(rl.frequency, 260 + p * 4, .05);
+    set(tun.gain, .20 * w * (1 - .5 * c), .10); set(tf.frequency, 420 + 260 * sin(t * 1.3) + 1500 * c, .1); to.forEach((g, i) => set(g.gain, .5 + .5 * sin(t * (.7 + i * .23) + i * 2.1), .1)); set(shim.gain, (.045 * w + .10 * c * w) * (.6 + .4 * sin(t * 11)), .04); set(sf.frequency, 3600 + 1500 * sin(t * .9) + 2500 * c, .1);
+    set(suck.gain, .55 * c * c * on, .04); set(uf.frequency, 300 * pow(2, 4.6 * c), .04);
+  }
+}
+function body2(A, s) {
+  const { play, G, F, tone, env, shot, nb, bb, room, now } = A, on = cue(A, s);
+  for (let n = 1, b = s.beat(0); n < s.dur * 200; n++) { const t = n / 200, b1 = s.beat(t); if (floor(b1 + .62) > floor(b + .62) && !(t > s.stop && t < s.back - .1)) on(t, () => play.beat(t > s.stop ? .95 : t < s.charge ? .55 : t < s.jump ? .55 : .35)); b = b1; }
+  const relay = v => { const g = G(0), g2 = G(0); shot(nb, F('bandpass', 2300, 3, g), .05); env(g, [[0, .9 * v], [.03, .0001]]); shot(bb, F('lowpass', 260, 1, g2), .12); env(g2, [[0, 1.6 * v], [.09, .0001]]); g.connect(room()); };
+  on(1.0, () => relay(.5)); on(s.charge, () => { relay(1); play.power(); });
+  for (let t = s.charge + .5, k = 0; t < s.jump - .08; k++) { const x = (t - s.charge) / (s.jump - s.charge); on(t, () => play.tick(.5 + 1.1 * x, k % 2 === 0)); t += .42 * (1 - x) + .055; }      // the drive counts, faster and faster
+  // the jump: a blow that falls into the deep
+  on(s.jump - .01, () => { const t = now(), g = G(0), o = tone('sine', g, t, t + 1.8); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(23, t + .9); env(g, [[0, 1.7], [.35, 1.0], [1.7, .0001]]); const g2 = G(0); shot(bb, F('lowpass', 1500, .6, g2), 1.2, 1.6); env(g2, [[0, 5], [.12, 2.2], [1.1, .0001]]); const g3 = G(0); shot(nb, F('highpass', 1800, .5, g3), .4); env(g3, [[0, .5], [.3, .0001]]); g3.connect(room()); });
+}
+function space2(A, s) {
+  const { play, G, F, shot, env, nb, bb, pan, tone, now } = A, on = cue(A, s);
+  // the other ship leaves: a thin rip, far away, and then its thunder
+  on(s.esc - .10, () => { const p = pan(-1.6, .5, -5), g = G(0, p), f = F('bandpass', 700, 1.5, g), t = now(); shot(nb, f, .5); f.frequency.setValueAtTime(600, t); f.frequency.exponentialRampToValueAtTime(5200, t + .14); f.frequency.exponentialRampToValueAtTime(900, t + .45); env(g, [[0, .0001], [.12, 3.2], [.42, .0001]]); if (p.positionX) p.positionX.linearRampToValueAtTime(0, t + .2); });
+  on(s.esc + .10, () => { const p = pan(-.3, .2, -4), g = G(0, p), t = now(), o = tone('sine', g, t, t + 1); o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(30, t + .5); env(g, [[0, 2.6], [.9, .0001]]); });
+  for (const p of s.passes) if (p.t < s.jump) on(p.t - clamp(16 / p.v, .32, 1.1), () => play.whoosh(p.x, p.y, p.s, p.v)); for (const b of s.big) on(b.t - .32, () => play.whoosh(b.x * .7, b.y * .5, .75, 60)); for (let t = s.charge + 1; t < s.stop - .5; t += .4 + random() * .8) on(t, () => play.creak(.45));
+}
+export const score2 = s => mixdown(s, [beds2, body2, space2], { end: s.dur - .4, mute: [s.stop - .004, s.back - .05], air: f => f.setValueAtTime(900, s.stop + .2) });      // the stop: not quiet, but no sound at all
+
 /* ---------- the player: one buffer, kept in step with the picture ---------- */
 export function makePlayer(o) {
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const c = new AC({ latencyHint: 'balanced' }), out = c.createGain(); out.gain.value = 0; out.connect(c.destination); c.resume && c.resume();
-  let buf = null, src = null, pos = 0, from = 0, rate = 1, live = false, muted = !!o.muted; const here = () => src ? pos + (c.currentTime - from) * rate : pos;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const c = new AC({ latencyHint: 'balanced' }), out = c.createGain(); out.gain.value = 0; out.connect(c.destination); if (c.suspend) c.suspend().catch(() => {});
+  let buf = null, src = null, pos = 0, from = 0, rate = 1, live = false, fresh = false, muted = !!o.muted; const here = () => src ? pos + (c.currentTime - from) * rate : pos;
   const vol = () => { out.gain.cancelScheduledValues(c.currentTime); out.gain.setTargetAtTime(live && !muted ? 1 : 0, c.currentTime, .025); }, kill = () => { if (src) { try { src.stop(c.currentTime + .08); } catch {} src = null; } };
   const play = t => { kill(); pos = max(t, 0); if (!buf || pos >= buf.duration - .05) return; const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(out); s.start(0, pos); from = c.currentTime; src = s; s.onended = () => { if (src === s) { pos = here(); src = null; } }; };
   return {
-    ctx: c, get muted() { return muted; }, get ready() { return !!buf; }, here, load(b) { buf = b; }, mute(m) { muted = m; vol(); },
-    start(t) { live = true; c.resume && c.resume(); if (buf) play(t); vol(); }, pause() { live = false; pos = here(); kill(); vol(); },
+    ctx: c, get muted() { return muted; }, get ready() { return !!buf; }, here, load(b) { buf = b; }, wake() { if (c.resume) c.resume().catch(() => {}); }, mute(m) { muted = m; vol(); },
+    start(t) { live = fresh = true; this.wake(); if (buf) play(t); vol(); }, pause() { live = false; pos = here(); kill(); vol(); },
     // every frame: t = time in the scene, k = how fast it runs now. Small drifts are pulled in by a hair of speed, jumps start the sound afresh
-    sync(t, k) { if (!live || !buf) return; const d = t - here(); if (!src || abs(d) > .16) { if (t < buf.duration - .1) play(t); return; } const r = k * (1 + clamp(d * 2.2, -.09, .09)); if (abs(r - rate) > .006) { pos = here(); from = c.currentTime; rate = r; src.playbackRate.setTargetAtTime(r, c.currentTime, .012); } },
+    sync(t, k) { if (!live || !buf || c.state !== 'running') return; const d = t - here(), far = abs(d) > (fresh ? .03 : .16); fresh = false; if (!src || far) { if (t < buf.duration - .1) play(t); return; } const r = k * (1 + clamp(d * 2.2, -.09, .09)); if (abs(r - rate) > .006) { pos = here(); from = c.currentTime; rate = r; src.playbackRate.setTargetAtTime(r, c.currentTime, .012); } },
     stop() { live = false; vol(); setTimeout(() => { kill(); c.close && c.close().catch(() => {}); }, 200); }
   };
 }

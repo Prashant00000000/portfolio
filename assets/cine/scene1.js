@@ -1,13 +1,13 @@
 // Scene 1, ignition. Black, one heartbeat, the cockpit wakes (calm) > countdown, the doors open, engines (tension) > launch through the clouds (release)
 // > the engines stop above the air, the nose tips over, and the sun comes up over the Earth (silence). Every value can be asked for at any time t.
 import * as T from '../vendor/three.module.min.js';
-import { makeAscent, sunAt, SHAFT, SUN_EL } from './ascent.js';
+import { makeAscent, sunAt, SHAFT } from './ascent.js';
 import { makeCockpit } from './cockpit.js';
 import { makeHud, ADV } from './hud.js';
 import { makeDebris } from './debris.js';
 import { Spring, clamp, mix, smooth, wob } from './engine.js';
 
-const { PI, sin, cos, tan, exp, log, sqrt, min, max, abs, floor, ceil, atan, pow } = Math, RAD = PI / 180;
+const { PI, sin, tan, exp, log, sqrt, min, max, abs, floor, ceil, atan, pow } = Math, RAD = PI / 180;
 export const DUR = 19.2;
 const COUNT = [5.0, 6.0, 7.0, 8.0], DOOR = 6.15, IGN = 7.35, GO = 8.0, CUT = 14.0, SYS = [2.9, 3.35, 3.8, 4.25];
 
@@ -71,14 +71,14 @@ export async function makeScene1(E, o) {
   }
 
   const api = {
-    dur: DUR, S, st, bh: w, w, ck, hud, db, hits: [], name: 'Ignition', poster: false, at: { x: .5, y: .1 }, heavy: 10.45, warm: [2.6, 7.2, 10.5, 17], posterT: [6.55, 0], mats: [...w.materials], extra: [[E.scene, E.cam], db.scene],
+    dur: DUR, S, st, bh: w, w, ck, hud, db, hits: [], name: 'Ignition', poster: false, at: { x: .5, y: .1 }, heavy: 9.15, warm: [2.6, 7.2, 10.5, 17], posterT: [6.55, 0], mats: [...w.materials], extra: [[E.scene, E.cam], db.scene],
     beatAt: t => at(beat, t), clockAt: t => t, score: { ign: IGN, go: GO, cut: CUT, out: OUT, door: DOOR, count: COUNT, systems: SYS, rings: Array.from({ length: 9 }, (_, i) => ({ t: GO + sqrt(2 * max(i * 10 - 2, .5) / ACC) })) },
     begin(g) { opt.gentle = !!g; api.poster = false; build(); api.settle(0); }, pace: () => 1,
     layout() {
       const a = E.asp; port = a < 1; const px = a > 2.2 * .96 / .985 ? 2.2 * .96 / a : port ? .955 : .985, py = port ? .87 : min(.96, a * px / 2.2); E.setBars(px, py); base.cap = !port && min(.034, (1 - py) * .30) * E.cv.clientHeight / 2 >= 6.5;
       base.k = clamp(1.05 / a, 1, 1.95); base.x = clamp(.466 * base.k * a * px / (.466 * 1.778 * .985), .40, 1); ck.group.scale.set(base.x, 1, 1); ck.U.uKx.value = base.x;
       const ww = .040 * ADV * 8, put = (i, x, y, z, ry, s) => { hud.U.uM.value[i].compose(v.set(x, y, z), qe.setFromEuler(eu.set(0, ry, 0)), P2.set(s, s, s)); };
-      if (port) { const q = .305 * a * px / (.462 * .955); put(0, -q, .47, -.93, 0, .78); put(1, q - ww * .78, .47, -.93, 0, .78); } else { const e = min(.655, .80 * base.x) * .93 * .829; put(0, -e - .03, .012, -.97, .36, 1); put(1, e + .03 - ww * .936, .012, -.97 + ww * .352, -.36, 1); } put(3, 0, .005, -.98, 0, port ? .8 : 1);
+      if (port) { const q = .305 * a * px / (.462 * .955); put(0, -q, .47, -.93, 0, .78); put(1, q - ww * .78, .47, -.93, 0, .78); } else { const n = min(base.x, 1); put(0, -.535 * n, .012, -.97, .36, n); put(1, (.535 - ww * .936) * n, .012, -.97 + ww * .352 * n, -.36, n); } put(3, 0, .005, -.98, 0, port ? .8 : 1);
     },
     resize(W, H_, q) { w.resize(W, H_); ck.dust.uPxH.value = H_; db.resize(W, H_, q); api.layout(); },
     settle(t) { last = -1; kick = 0; w.reset(); api.update(t, 0, true); },

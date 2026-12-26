@@ -2,8 +2,10 @@
 // sound, pause, skip, a plain text version and the end card. Three.js, the shaders and the scene are fetched only when the ride is opened.
 // the scenes that are finished: ?ride=new opens the first one, ?ride=new&scene=6 that one
 const SCENES = {
-  1: { file: './scene1.js', make: 'makeScene1', score: 'score1', name: 'Ignition', next: 6, about: 'The ship wakes up in the dark, the doors open, and you launch through the clouds into the sunrise. It takes about 19 seconds.',
+  1: { file: './scene1.js', make: 'makeScene1', score: 'score1', name: 'Ignition', next: 2, about: 'The ship wakes up in the dark, the doors open, and you launch through the clouds into the sunrise. It takes about 19 seconds.',
     text: ['The screen is black. There is one heartbeat. Then the lamps of a small cockpit come on, and through the frosted windshield you see that the ship stands at the bottom of a launch shaft. Power, air, engines and guidance report ready.', 'With every number of the countdown three more rings of lamps light up, the doors at the top slide open, and the engines start. The ship shoots out of the shaft and through the clouds, and ice breaks off the hull. As the air gets thinner, the sky turns black and the stars appear.', 'At a height of about 100 kilometres the engines stop and everything goes quiet. The nose tips over, and the sun rises over India and the curved edge of the Earth.'] },
+  2: { file: './scene2.js', make: 'makeScene2', score: 'score2', name: 'Warp', next: 6, about: 'A run over the rings of Saturn, a jump close to the speed of light, and a sudden stop in total silence. It takes about 16 seconds.',
+    text: ['You drift over the rings of Saturn, behind a small ship that looks like a grain of dust in front of the planet. The other ship jumps first and leaves a line of light. Then your own drive winds up. You race low over the rings, ice flies past the windows, and the stars begin to bend: the faster you go, the more of the sky crowds together ahead of you. In front its light turns blue, behind you it turns red.', 'Then the jump. Gas and stars stream past in a tunnel, blue in the middle and deep red at the sides. The read-outs show the speed as a percentage of the speed of light, with one more nine after the other, and the distance from home grows from billions of kilometres to millions of light years. At the end all the light of the sky shrinks to a single point.', 'The ship stops, and there is no sound at all. In front of you hangs the Whirlpool Galaxy with its small companion, 31 million light years from home. Eleven seconds have passed on the ship clock. On Earth it was 31 million years.'] },
   6: { file: './scene6.js', make: 'makeScene6', score: 'score6', name: 'Black hole', next: 1, about: 'A slow approach, a dive over the disk, and a fall through the horizon. It takes about 20 seconds.',
     text: ['You sit in the cockpit of a small ship and drift towards a black hole. A disk of hot gas turns around it, brighter on the side that comes towards you. The name Prashant Upadhyay hangs behind the hole, and its light bends around it into a ring. Two clocks run on the windshield: one for the ship, one for Earth. The closer you get, the slower the ship clock runs.', 'Then the ship dives over the disk. Rocks fly past, ice cracks the glass twice, and the alarm sounds. The engines fail and everything goes quiet. You fall through the horizon, the ship clock stops, and the picture turns white.'] }
 };
@@ -83,7 +85,7 @@ function textVersion(close, no, SC) {
     D.SKILLS && [el('h3', { text: 'Skills' }), el('ul', {}, D.SKILLS.map(s => el('li', { text: s.t + ': ' + s.i.join(', ') })))],
     D.JOURNEY && [el('h3', { text: 'Journey' }), el('ul', {}, D.JOURNEY.map(j => el('li', { text: j.y + ': ' + j.t + (j.s ? ', ' + j.s : '') })))],
     D.CERTS && D.CERTS.length && [el('h3', { text: 'Certificates' }), el('ul', {}, D.CERTS.map(c => el('li', {}, c.t + ' ', link(c.v, 'See the certificate'))))],
-    el('h3', { text: 'Pictures used in the ride' }), el('p', { text: 'Maps of the Earth and the Moon: Solar System Scope (CC BY 4.0), based on NASA data.' })));
+    el('h3', { text: 'Pictures used in the ride' }), el('p', { text: 'Maps of the Earth, the Moon and Saturn: Solar System Scope (CC BY 4.0), based on NASA data. Whirlpool Galaxy: NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA).' })));
 }
 
 /* ---------- the ride ---------- */
@@ -114,8 +116,9 @@ export async function open() {
   label();
 
   /* start, pause, end */
+  const ear = () => { if (!au && ride.snd && !closed) try { au = ride.au = ride.snd.makePlayer({ muted: !ride.sound }); if (au && ride.score) au.load(ride.score); } catch {} };      // opening the sound device can take half a second, so it happens while the ride loads
   function want(g) {
-    if (!au && ride.snd) try { au = ride.au = ride.snd.makePlayer({ muted: !ride.sound }); if (au && ride.score) au.load(ride.score); } catch {}      // opened inside the click, as browsers demand
+    ear(); if (au) au.wake();      // woken inside the click, as browsers demand
     tiltOn(); if (ride.ready) begin(g); else { ride.wanted = g; progress(ride.progress || 0); say.textContent = 'Loading. The ride starts by itself.'; }
   }
   function begin(g) {
@@ -174,7 +177,7 @@ export async function open() {
   /* load: code, then the scene in steps, then all shaders side by side, then a speed test that chooses the quality */
   (async () => {
     try {
-      if (!webgl2()) throw new Error('no WebGL 2'); progress(.02); const [{ Engine }, mod] = await Promise.all([import('./engine.js'), import(SC.file), import('./audio.js').then(m => { ride.snd = m; }), script(VENDOR + 'gsap.min.js'), Promise.race([Promise.all([document.fonts.load('900 100px "Big Shoulders Display"', NAME.join('')), document.fonts.load('700 40px "JetBrains Mono"', 'AB01')]), wait(3500)])]); if (closed) return; note('code');
+      if (!webgl2()) throw new Error('no WebGL 2'); progress(.02); const [{ Engine }, mod] = await Promise.all([import('./engine.js'), import(SC.file), import('./audio.js').then(m => { ride.snd = m; setTimeout(ear, 0); }), script(VENDOR + 'gsap.min.js'), Promise.race([Promise.all([document.fonts.load('900 100px "Big Shoulders Display"', NAME.join('')), document.fonts.load('700 40px "JetBrains Mono"', 'AB01')]), wait(3500)])]); if (closed) return; note('code');
       progress(.14); await wait(0); E = ride.E = new Engine(cv, { tier: touch ? 1 : 5, auto: true }); const step = async p => { progress(.14 + .36 * p); await wait(0); if (closed) throw new Error('closed'); };
       sc = ride.sc = await mod[SC.make](E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); if (window.OfflineAudioContext || window.webkitOfflineAudioContext) ride.snd[SC.score]({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits, ...sc.score }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
       await E.prepare(sc.mats, sc.extra, p => progress(.50 + .38 * p)); if (closed) return; note('shaders');

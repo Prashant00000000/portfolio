@@ -1,7 +1,8 @@
 // The black hole: a hot disk ray-marched at reduced resolution (cleaned up over time), and a full-resolution sky
 // (real star positions, the Milky Way, the name) bent by the same light paths.
 import * as T from '../vendor/three.module.min.js';
-import { GR, LENS, DEFLECT_FS, shadowPsi, blackbodyTable } from './gr.js';
+import { GR, LENS, DEFLECT_FS, shadowPsi } from './gr.js';
+import { bbTexture, milkyCube } from './sky.js';
 import { sdfTexture } from './sdf.js';
 
 export const R_IN = 3, R_OUT = 13.5;
@@ -43,12 +44,8 @@ function nameField(rows, font) {
 
 export async function makeBlackHole(R, o) {
   const V = (x, y, z) => new T.Vector3(x, y, z), half = T.HalfFloatType;
-  const bb = new T.DataTexture(blackbodyTable(), 256, 1, T.RGBAFormat, T.FloatType); bb.minFilter = bb.magFilter = T.LinearFilter;
-  { const h = new Uint16Array(1024), f = bb.image.data; for (let i = 0; i < 1024; i++) h[i] = T.DataUtils.toHalfFloat(Math.max(-60, Math.min(60000, f[i]))); bb.image = { data: h, width: 256, height: 1 }; bb.type = half; bb.needsUpdate = true; }
-  const load = n => new Promise(r => new T.TextureLoader().load(BASE + n, r, undefined, () => r(null)));
-  const [glow, stars] = await Promise.all([load('milkyway.jpg'), fetch(BASE + 'stars.bin').then(r => r.arrayBuffer())]);
-  // the Milky Way as a cube map: cheap to look up in any direction
-  const cube = new T.WebGLCubeRenderTarget(512, { type: half, generateMipmaps: false }); if (glow) { glow.colorSpace = T.SRGBColorSpace; glow.flipY = false; glow.wrapS = T.RepeatWrapping; glow.generateMipmaps = false; glow.minFilter = T.LinearFilter; glow.needsUpdate = true; cube.fromEquirectangularTexture(R, glow); glow.dispose(); }
+  const bb = bbTexture();
+  const [cube, stars] = await Promise.all([milkyCube(R), fetch(BASE + 'stars.bin').then(r => r.arrayBuffer())]);
   const nm = nameField(o.name.map(s => s.toUpperCase()), o.font);
 
   // shared by every shader here
