@@ -1,11 +1,15 @@
 // The new ride, built scene by scene. This file is the theatre: full-screen layer, start screen, loading, playback (by itself or by scrolling),
 // sound, pause, skip, a plain text version and the end card. Three.js, the shaders and the scene are fetched only when the ride is opened.
+import { chart } from './chart.js';
+
 // the scenes that are finished: ?ride=new opens the first one, ?ride=new&scene=6 that one
 const SCENES = {
   1: { file: './scene1.js', make: 'makeScene1', score: 'score1', name: 'Ignition', next: 2, about: 'The ship wakes up in the dark, the doors open, and you launch through the clouds into the sunrise. It takes about 19 seconds.',
     text: ['The screen is black. There is one heartbeat. Then the lamps of a small cockpit come on, and through the frosted windshield you see that the ship stands at the bottom of a launch shaft. Power, air, engines and guidance report ready.', 'With every number of the countdown three more rings of lamps light up, the doors at the top slide open, and the engines start. The ship shoots out of the shaft and through the clouds, and ice breaks off the hull. As the air gets thinner, the sky turns black and the stars appear.', 'At a height of about 100 kilometres the engines stop and everything goes quiet. The nose tips over, and the sun rises over India and the curved edge of the Earth.'] },
-  2: { file: './scene2.js', make: 'makeScene2', score: 'score2', name: 'Warp', next: 6, about: 'A run over the rings of Saturn, a jump close to the speed of light, and a sudden stop in total silence. It takes about 16 seconds.',
+  2: { file: './scene2.js', make: 'makeScene2', score: 'score2', name: 'Warp', next: 3, about: 'A run over the rings of Saturn, a jump close to the speed of light, and a sudden stop in total silence. It takes about 16 seconds.',
     text: ['You drift over the rings of Saturn, behind a small ship that looks like a grain of dust in front of the planet. The other ship jumps first and leaves a line of light. Then your own drive winds up. You race low over the rings, ice flies past the windows, and the stars begin to bend: the faster you go, the more of the sky crowds together ahead of you. In front its light turns blue, behind you it turns red.', 'Then the jump. Gas and stars stream past in a tunnel, blue in the middle and deep red at the sides. The read-outs show the speed as a percentage of the speed of light, with one more nine after the other, and the distance from home grows from billions of kilometres to millions of light years. At the end all the light of the sky shrinks to a single point.', 'The ship stops, and there is no sound at all. In front of you hangs the Whirlpool Galaxy with its small companion, 31 million light years from home. Eleven seconds have passed on the ship clock. On Earth it was 31 million years.'] },
+  3: { file: './scene3.js', make: 'makeScene3', score: 'score3', name: 'Skills Galaxy', next: 6, about: 'A red giant falls in on itself and explodes, and gravity pulls every skill into its constellation. Point at a star, or tap it, to see where the skill was used. It takes about 18 seconds.',
+    text: ['A giant red star fills the window. Every skill on this page circles it as a small star, and a tiny ship hangs in front of it. Then the giant begins to tremble. It gets hotter, the small stars spiral inwards, and a countdown runs.', 'The giant falls in on itself, and there is no sound at all. The light comes first. Then the shock wave hits the ship, glowing rocks fly over the edge of the picture, and you race into threads of rose and teal gas. The blast has thrown the small stars far out, and gravity pulls them together again: category by category they fall into place, form constellations and fly past the windows.', 'The ship stops, and all constellations hang side by side in silence. The more projects use a skill, the bigger and bluer its star is. When you point at a star it flares, and a card shows where the skill was used. The same details are in the list of skills below.'] },
   6: { file: './scene6.js', make: 'makeScene6', score: 'score6', name: 'Black hole', next: 1, about: 'A slow approach, a dive over the disk, and a fall through the horizon. It takes about 20 seconds.',
     text: ['You sit in the cockpit of a small ship and drift towards a black hole. A disk of hot gas turns around it, brighter on the side that comes towards you. The name Prashant Upadhyay hangs behind the hole, and its light bends around it into a ring. Two clocks run on the windshield: one for the ship, one for Earth. The closer you get, the slower the ship clock runs.', 'Then the ship dives over the disk. Rocks fly past, ice cracks the glass twice, and the alarm sounds. The engines fail and everything goes quiet. You fall through the horizon, the ship clock stops, and the picture turns white.'] }
 };
@@ -23,6 +27,7 @@ const CSS = `
 #cine{position:fixed;inset:0;z-index:2147483100;background:#000;color:#f3e6d6;font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #cine,#cine *{cursor:default!important;box-sizing:border-box}
 #cine button,#cine a,#cine input,#cine label{cursor:pointer!important}
+#cine.star,#cine.star canvas{cursor:pointer!important}
 #cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
 #cine.lit canvas{opacity:1}
 #cine [hidden]{display:none!important}
@@ -36,9 +41,9 @@ const CSS = `
 #cine .cn-top{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;gap:10px;z-index:4}
 #cine .cn-start{position:absolute;left:clamp(22px,7vw,120px);right:22px;bottom:clamp(34px,11vh,120px);z-index:2;max-width:820px}
 #cine .cn-start::before{content:"";position:absolute;inset:-60vh -60vw -40vh -60vw;z-index:-1;background:linear-gradient(24deg,rgba(0,0,0,.92) 30%,rgba(0,0,0,.55) 46%,rgba(0,0,0,0) 62%);pointer-events:none}
-#cine .cn-k{margin:0 0 10px;font-size:16px;font-weight:600;color:#ffbf85}
+#cine .cn-k{margin:0 0 10px;font-size:16px;font-weight:600;color:#ffbf85;text-shadow:0 0 14px #000,0 0 5px rgba(0,0,0,.7)}
 #cine h2{margin:0;font:900 clamp(64px,10.2vw,190px)/.84 ${DISP.replace(/"/g, "'")};text-transform:uppercase;letter-spacing:-.01em;color:#fff1df}
-#cine .cn-d{margin:20px 0 26px;font-size:clamp(16px,1.3vw,19px);max-width:33em;color:#e9d9c6}
+#cine .cn-d{margin:20px 0 26px;font-size:clamp(16px,1.3vw,19px);max-width:33em;color:#e9d9c6;text-shadow:0 0 12px rgba(0,0,0,.8)}
 #cine .cn-go{display:flex;flex-wrap:wrap;gap:12px}
 #cine .cn-go .cn-ghost{min-height:52px;font-size:16px;padding:0 24px}
 #cine .cn-n{margin:20px 0 0;font-size:15px;color:#cbb9a5;max-width:40em}
@@ -69,6 +74,7 @@ const CSS = `
 #cine .cn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (orientation:portrait){#cine .cn-start::before{inset:-80px -60vw -60vh;background:linear-gradient(0deg,rgba(0,0,0,.9) 70%,rgba(0,0,0,0))}}
 @media (max-width:640px){#cine .cn-go{flex-direction:column;align-items:stretch}#cine .cn-top{gap:6px}#cine .cn-top button{padding:0 14px;font-size:14px}#cine .cn-bar{padding:0 12px;gap:8px}#cine .cn-bar button{min-width:78px;padding:0 12px;font-size:14px}#cine h2{font-size:clamp(64px,23vw,120px)}#cine .cn-end h2{font-size:clamp(44px,14vw,80px)}}
+@media (max-height:740px) and (max-width:640px) and (orientation:portrait){#cine h2{font-size:clamp(44px,15vw,84px)}#cine .cn-start{bottom:max(20px,env(safe-area-inset-bottom))}#cine .cn-d{margin:14px 0 18px}#cine .cn-n{margin-top:14px}}
 @media (max-height:520px) and (orientation:landscape){#cine h2{font-size:clamp(48px,19vh,96px)}#cine .cn-start{bottom:18px}#cine .cn-d{margin:10px 0 14px;max-width:23em}#cine .cn-n{margin-top:10px}#cine .cn-bar{height:52px}}
 `;
 
@@ -82,7 +88,7 @@ function textVersion(close, no, SC) {
     row(link(L.resume, 'Resume'), link(L.github, 'GitHub'), link(L.linkedin, 'LinkedIn'), link(L.leetcode, 'LeetCode'), link(L.codolio, 'Codolio')),
     el('h3', { text: `What scene ${no} shows` }), SC.text.map(t => el('p', { text: t })),
     D.PROJECTS && [el('h3', { text: 'Projects' }), Object.entries(D.PROJECTS).map(([k, p]) => [el('h4', { text: p.name + (p.sub ? ', ' + p.sub.charAt(0).toLowerCase() + p.sub.slice(1) : '') }), p.built && el('p', { text: p.built }), row(...(own[k] || []))])],
-    D.SKILLS && [el('h3', { text: 'Skills' }), el('ul', {}, D.SKILLS.map(s => el('li', { text: s.t + ': ' + s.i.join(', ') })))],
+    D.SKILLS && [el('h3', { text: 'Skills' }), chart(D).map(c => [el('h4', { text: c.name }), el('ul', {}, c.stars.map(s => el('li', { text: s.name + (s.more ? ' (' + s.more + ')' : '') + (s.used.length ? ': used in ' + s.used.join(', ') + '.' : '') + (s.say ? ' ' + (s.from && s.used.length > 1 ? s.from + ': ' : '') + s.say + (/[.!?]$/.test(s.say) ? '' : '.') : '') })))])],
     D.JOURNEY && [el('h3', { text: 'Journey' }), el('ul', {}, D.JOURNEY.map(j => el('li', { text: j.y + ': ' + j.t + (j.s ? ', ' + j.s : '') })))],
     D.CERTS && D.CERTS.length && [el('h3', { text: 'Certificates' }), el('ul', {}, D.CERTS.map(c => el('li', {}, c.t + ' ', link(c.v, 'See the certificate'))))],
     el('h3', { text: 'Pictures used in the ride' }), el('p', { text: 'Maps of the Earth, the Moon and Saturn: Solar System Scope (CC BY 4.0), based on NASA data. Whirlpool Galaxy: NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA).' })));
@@ -91,7 +97,7 @@ function textVersion(close, no, SC) {
 /* ---------- the ride ---------- */
 export async function open() {
   if (ride.on) return ride; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, back = document.activeElement, touch = matchMedia('(pointer: coarse)').matches;
-  Object.assign(ride, { on: true, state: 'loading', t: 0, play: false, scrub: null, idle: 9, sound: localStorage.getItem(KEY) !== 'off', ready: false, wanted: null, fails: 0, loads: [] }); window.RIDE_ON = true;
+  Object.assign(ride, { on: true, state: 'loading', t: 0, play: false, scrub: null, idle: 9, sound: localStorage.getItem(KEY) !== 'off', ready: false, wanted: null, fails: 0, loads: [], hot: -1, safe: null }); window.RIDE_ON = true;
   const no = +(new URLSearchParams(location.search).get('scene')) in SCENES ? +new URLSearchParams(location.search).get('scene') : 1, SC = SCENES[no]; ride.no = no;
   const t0 = performance.now(), note = k => ride.loads.push([k, Math.round(performance.now() - t0)]);
 
@@ -122,7 +128,7 @@ export async function open() {
     tiltOn(); if (ride.ready) begin(g); else { ride.wanted = g; progress(ride.progress || 0); say.textContent = 'Loading. The ride starts by itself.'; }
   }
   function begin(g) {
-    if (closed) return; ride.gentle = g; ride.wanted = null; start.hidden = true; load.hidden = true; end.hidden = true; bar.hidden = false; box.classList.remove('lit'); sc.begin(g); E.headK = g ? .5 : 1; if (!ride.tilt) E.want.x = E.want.y = 0; Object.assign(ride, { state: 'ride', t: 0, scrub: null, play: true }); label(); bPlay.textContent = 'Pause'; box.focus({ preventScroll: true });
+    if (closed) return; ride.gentle = g; ride.wanted = null; start.hidden = true; load.hidden = true; end.hidden = true; bar.hidden = false; box.classList.remove('lit'); if (ride.safe != null) E.setTier(min(E.tier, ride.safe)); sc.begin(g); E.headK = g ? .5 : 1; if (!ride.tilt) E.want.x = E.want.y = 0; Object.assign(ride, { state: 'ride', t: 0, scrub: null, play: true }); label(); bPlay.textContent = 'Pause'; box.focus({ preventScroll: true });
     if (au) au.start(0); box.classList.add('lit'); last = 0; stir(); say.textContent = 'The ride has started.'; clearTimeout(ride.ht); hint.hidden = true; ride.ht = setTimeout(() => { if (ride.state === 'ride' && !ride.used) { hint.hidden = false; ride.ht = setTimeout(() => { hint.hidden = true; }, 3200); } }, 2600);
   }
   function pause(p) { if (ride.state !== 'ride') return; ride.play = !p; if (!p) ride.scrub = null; bPlay.textContent = p ? 'Play' : 'Pause'; if (au) p ? au.pause() : au.start(ride.t); stir(); }
@@ -138,9 +144,15 @@ export async function open() {
   const ac = new AbortController(), on = (n, e, f, o = {}) => n.addEventListener(e, f, { signal: ac.signal, ...o });
   const stir = () => { wake = 2.4; box.classList.remove('quiet'); }, move = s => { if (ride.state !== 'ride') return; ride.used = true; hint.hidden = true; ride.scrub = clamp((ride.scrub ?? ride.t) + s, 0, dur()); ride.idle = 0; };
   on(box, 'wheel', e => { if (!words.hidden) return; e.preventDefault(); move(clamp(e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 300 : 1), -420, 420) * .0042); }, { passive: false });
-  let ty = null, tx = 0; on(box, 'touchstart', e => { if (e.target.closest('button,input,.cn-text')) { ty = null; return; } ty = e.touches[0].clientY; tx = e.touches[0].clientX; stir(); }, { passive: true });
+  let ty = null, tx = 0, rest = false; on(box, 'touchstart', e => { rest = box.classList.contains('quiet'); if (e.target.closest('button,input,.cn-text')) { ty = null; return; } ty = e.touches[0].clientY; tx = e.touches[0].clientX; if (!rest) stir(); }, { passive: true });
   on(box, 'touchmove', e => { if (ty == null) return; const y = e.touches[0].clientY, x = e.touches[0].clientX; if (abs(y - ty) > 1) { move((ty - y) * .011); ty = y; } if (E && !ride.tilt) E.want.x = clamp(E.want.x + (x - tx) / innerWidth * 2.4, -1, 1); tx = x; }, { passive: true });
-  let mx = null, my = 0; on(box, 'pointermove', e => { stir(); if (E && e.pointerType === 'mouse') { if (mx != null) { E.want.x = clamp(E.want.x + (e.clientX - mx) / innerWidth * 2.2, -1, 1); E.want.y = clamp(E.want.y - (e.clientY - my) / innerHeight * 2.2, -1, 1); } mx = e.clientX; my = e.clientY; } });
+  let mx = null, my = 0; on(box, 'pointermove', e => { stir(); if (E && e.pointerType === 'mouse') { if (mx != null) { E.want.x = clamp(E.want.x + (e.clientX - mx) / innerWidth * 2.2, -1, 1); E.want.y = clamp(E.want.y - (e.clientY - my) / innerHeight * 2.2, -1, 1); } mx = e.clientX; my = e.clientY; aim(e.target === cv ? e : null); } });
+  // pointing at something in the scene: with the mouse, or with a tap
+  let finger = false; const aim = e => { if (sc && sc.point && ride.state === 'ride') e ? sc.point(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2) : sc.point(null); }; on(box, 'pointerleave', () => aim(null)); on(box, 'pointerdown', e => { finger = e.pointerType !== 'mouse'; });
+  on(box, 'click', e => {
+    if (!finger || ride.state !== 'ride' || !words.hidden) return; const b = e.target.closest('button,input,a'); if (b && !rest) return; if (b) { e.preventDefault(); e.stopPropagation(); }
+    if (!(sc && sc.tap && sc.tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2))) stir(); rest = false;
+  }, { capture: true });
   on(window, 'keydown', e => {
     e.stopPropagation(); const k = e.key, b = e.target && e.target.closest && e.target.closest('button,a,input'); stir();
     if (k === 'Escape') { e.preventDefault(); if (!words.hidden) text(false); else close(); }
@@ -157,6 +169,9 @@ export async function open() {
   }
   function broken() { ride.state = 'broken'; cancelAnimationFrame(raf); if (au) au.pause(); start.hidden = bar.hidden = load.hidden = end.hidden = hint.hidden = true; words.hidden = false; if (!words.querySelector('.cn-why')) words.querySelector('h1').before(el('p', { class: 'cn-why', text: 'This browser could not draw the 3D ride, so here is all of it as text.' })); }
 
+  // when the picture may get sharper: on the start screen, in the first seconds, and again once the heaviest moment is over
+  function quality() { const p = ride.state === 'poster', late = !p && ride.t > (sc.heavy || 12.6) + 1; if (!late) ride.safe = E.tier; E.climb = p || late || ride.t < 7; E.heavy = late ? 1.15 : ride.heavy; E.aim = ride.aim * (p ? 1 : .82); }
+
   /* one frame */
   function frame(now) {
     raf = requestAnimationFrame(frame); const dt = last ? min((now - last) / 1000, .1) : 1 / 60; last = now; if (document.hidden || !words.hidden) return;
@@ -171,7 +186,7 @@ export async function open() {
       if ((wake -= dt) <= 0 && ride.play && !(document.activeElement !== box && box.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) box.classList.add('quiet');
       if (au && ride.play) ride.scrub != null ? ride.hush || (ride.hush = true, au.pause()) : (ride.hush && (ride.hush = false, au.start(ride.t)), au.sync(ride.t, sc.pace(ride.t)));
     } else return;
-    sc.update(ride.t, dt); sc.render(dt); E.top = ride.state === 'poster' || ride.t < 7 ? ride.test.top : max(E.tier, ride.test.tier); E.watch(dt); ride.frames = (ride.frames || 0) + 1;
+    sc.update(ride.t, dt); sc.render(dt); if (sc.point && sc.hot !== ride.hot) { ride.hot = sc.hot; box.classList.toggle('star', sc.hot >= 0); if (sc.hot >= 0 && au && ride.state === 'ride') au.ping(sc.hotStar.c); } quality(); E.watch(dt); ride.frames = (ride.frames || 0) + 1;
   }
 
   /* load: code, then the scene in steps, then all shaders side by side, then a speed test that chooses the quality */
@@ -179,10 +194,11 @@ export async function open() {
     try {
       if (!webgl2()) throw new Error('no WebGL 2'); progress(.02); const [{ Engine }, mod] = await Promise.all([import('./engine.js'), import(SC.file), import('./audio.js').then(m => { ride.snd = m; setTimeout(ear, 0); }), script(VENDOR + 'gsap.min.js'), Promise.race([Promise.all([document.fonts.load('900 100px "Big Shoulders Display"', NAME.join('')), document.fonts.load('700 40px "JetBrains Mono"', 'AB01')]), wait(3500)])]); if (closed) return; note('code');
       progress(.14); await wait(0); E = ride.E = new Engine(cv, { tier: touch ? 1 : 5, auto: true }); const step = async p => { progress(.14 + .36 * p); await wait(0); if (closed) throw new Error('closed'); };
-      sc = ride.sc = await mod[SC.make](E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); if (window.OfflineAudioContext || window.webkitOfflineAudioContext) ride.snd[SC.score]({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits, ...sc.score }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
+      sc = ride.sc = await mod[SC.make](E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step, touch, data: window.RIDE_DATA }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); if (window.OfflineAudioContext || window.webkitOfflineAudioContext) ride.snd[SC.score]({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits, ...sc.score }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
       await E.prepare(sc.mats, sc.extra, p => progress(.50 + .38 * p)); if (closed) return; note('shaders');
       for (const [i, t] of (sc.warm || [0, 12.2, 14.6, 17.2]).entries()) { sc.settle(t); sc.update(t, 1 / 60); sc.render(1 / 60); progress(.88 + .02 * (i + 1)); await wait(0); if (closed) return; } note('warm');
-      const test = () => { let t = sc.heavy || 12.6; sc.settle(t); return E.measure(() => { t += 1 / 60; sc.update(t, 1 / 60); sc.render(1 / 60); }, 5); }; let ms = test(); for (let i = 0; i < 3; i++) { await wait(60); if (closed) return; const m = test(), same = abs(m - ms) < ms * .07; ms = min(ms, m); if (same) break; } const top = touch ? 4 : 8, q = E.top = E.pick(ms, touch ? 24 : 14.6, top); ride.test = { ms, tier: q, top: min(top, q + 2) }; E.goal = touch ? 33.4 : 17.6; E.setTier(q); note('quality');
+      const test = (t = sc.heavy || 12.6) => { sc.settle(t); return E.measure(() => { t += 1 / 60; sc.update(t, 1 / 60); sc.render(1 / 60); }, 5); }; // the heaviest moment and the start screen by turns: the chip may wake up in between, and only their ratio tells how heavy the scene is
+      let ms = 1e4; const ratio = []; for (let i = 0; i < 4; i++) { const m = test(), same = abs(m - ms) < ms * .07; sc.poster = true; ratio.push(m / test(sc.posterT ? sc.posterT[0] : 1.3)); sc.poster = false; ms = min(ms, m); if (same) break; await wait(60); if (closed) return; } ratio.sort((a, b) => a - b); const top = touch ? 4 : 8, q = E.pick(ms, E.aim = ride.aim = touch ? 24 : 12.8, top); ride.test = { ms, tier: q }; E.top = top; E.learn(ms); E.heavy = ride.heavy = clamp(ratio[ratio.length >> 1], 1, 4); E.goal = touch ? 33.4 : 17.6; E.setTier(q); note('quality');
       if (closed) return; new ResizeObserver(() => { if (!closed) { E.resize(); place(); } }).observe(cv); progress(1); load.hidden = true; ride.ready = true;
       if (ride.wanted != null) begin(ride.wanted); else { sc.poster = true; place(); sc.settle(sc.posterT ? sc.posterT[0] : 1.3); ride.state = 'poster'; box.classList.add('lit'); say.textContent = 'Ready.'; } last = 0; raf = requestAnimationFrame(frame); note('ready');
     } catch (err) { if (closed || String(err && err.message) === 'closed') return; console.warn('Ride:', err); broken(); }

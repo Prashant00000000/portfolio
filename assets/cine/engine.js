@@ -67,7 +67,7 @@ export class Engine {
     this.cv = canvas; const R = this.R = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
     R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.SRGBColorSpace; R.setPixelRatio(1); R.info.autoReset = false; R.debug.checkShaderErrors = !!o.debug;
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(50, 1.78, .05, 400); this.cam.matrixAutoUpdate = true; this.wcam = new T.PerspectiveCamera(); this.wcam.matrixAutoUpdate = false;
-    this.fov = 50; this.eye = { x: new Spring(0, 5), y: new Spring(0, 5) }; this.want = { x: 0, y: 0 }; this.shakeQ = new T.Quaternion(); this.eyeOff = new T.Vector3(); this.D = .82; this.pic = { x: 1, y: 1 };
+    this.fov = 50; this.eye = { x: new Spring(0, 5), y: new Spring(0, 5) }; this.want = { x: 0, y: 0 }; this.shakeQ = new T.Quaternion(); this.eyeOff = new T.Vector3(); this.seat = new T.Vector3(); this.D = .82; this.pic = { x: 1, y: 1 };
     const c = this.comp = new EffectComposer(R, { frameBufferType: T.HalfFloatType, multisampling: 0, depthBuffer: true, stencilBuffer: false }); this.rp = new RenderPass(this.scene, this.cam); c.addPass(this.rp);
     this.lens = new LensEffect(); this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1, luminanceSmoothing: .3, intensity: 1, radius: .74, levels: 7 }); this.tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }); this.grade = new GradeEffect();
     this.fx = new EffectPass(this.cam, this.lens, this.bloom, this.tone, this.grade); c.addPass(this.fx);
@@ -94,25 +94,27 @@ export class Engine {
     if (this.sizeCb) this.sizeCb(W, H, q);
   }
   setTier(i) { i = clamp(i, 0, TIERS.length - 1); if (i === this.tier && this.W) return; this.tier = i; this.resize(); this.meter.wait = 1.1; this.meter.hist.length = 0; }
-  // watch the real frame time. Slow: go to the step that the measured load of the graphics chip asks for. Room to spare for a while: one step up,
-  // but not above the step found by the speed test at the heaviest moment, so that the picture does not change back and forth
+  // watch the real frame time. Slow: go to the step that the measured load of the graphics chip asks for. Room to spare: up again, as far as the heaviest
+  // moment of the scene allows. A laptop on battery keeps its graphics chip half asleep and wakes it only under load, so the speed test while loading can be
+  // far too careful: the fastest pace seen so far decides. heavy = how much longer than the start screen the heaviest moment takes, aim = the time a frame may take
   watch(dt) {
     const m = this.meter; if (dt > .25) return; if (m.wait > 0) { m.wait -= dt; return; } m.hist.push(dt * 1000); if (m.hist.length < 40) return;
-    const s = m.hist.slice().sort((a, b) => a - b), med = s[20], hi = s[34], gpu = this.q.ms, goal = this.goal || 17.6; m.hist.length = 0; this.med = med; if (!this.auto) return;
+    const s = m.hist.slice().sort((a, b) => a - b), med = s[20], hi = s[34], gpu = this.q.ms, goal = this.goal || 17.6; m.hist.length = 0; this.med = med; if (!this.auto) return; let up = this.tier; if (gpu > 0 && this.climb) { this.learn(gpu * (this.heavy || 1.4)); up = this.best(this.aim || goal * .83); }
     if (med > goal * 1.16 || (hi > goal * 1.5 && gpu > goal * .84)) {
       m.good = 0; let to = this.tier - 1; if (gpu > 0) { if (gpu < goal * .60) { if (++m.odd < 4) return; } else to = min(to, this.pick(gpu, goal * .80, this.tier)); } else if (med > goal * 1.9) to--;      // odd: slow, but not because of the picture
-      m.odd = 0; m.cap = max(to, 0); this.setTier(max(to, 0));
-    } else if (gpu > 0 && gpu < goal * .56 && hi < goal * 1.15 && this.tier < (this.top ?? TIERS.length - 1)) { if (++m.good >= (this.tier >= m.cap ? 8 : 3)) { m.good = 0; this.setTier(this.tier + 1); m.cap = max(m.cap, this.tier); } } else m.good = 0;
+      m.odd = 0; m.cap = max(to, 0); this.pace = 0; this.setTier(max(to, 0));
+    } else if (up > this.tier && hi < goal * 1.15) { if (++m.good >= (this.tier >= m.cap ? 8 : 2)) { m.good = 0; this.setTier(min(this.tier + 2, up)); m.cap = max(m.cap, this.tier); } } else m.good = 0;
   }
   gpuBegin() { const q = this.q, gl = this.R.getContext(); if (!this.tq) return; while (q.wait.length && gl.getQueryParameter(q.wait[0], gl.QUERY_RESULT_AVAILABLE)) { const a = q.wait.shift(); if (!gl.getParameter(this.tq.GPU_DISJOINT_EXT)) q.ms = mix(q.ms || gl.getQueryParameter(a, gl.QUERY_RESULT) / 1e6, gl.getQueryParameter(a, gl.QUERY_RESULT) / 1e6, .12); gl.deleteQuery(a); } if (q.wait.length < 5) { q.on = gl.createQuery(); gl.beginQuery(this.tq.TIME_ELAPSED_EXT, q.on); } }
   gpuEnd() { const q = this.q, gl = this.R.getContext(); if (q.on) { gl.endQuery(this.tq.TIME_ELAPSED_EXT); q.wait.push(q.on); q.on = null; } }
 
   /* ---------- the screen is a window ----------
      The window is a fixed rectangle at distance D in front of the resting eye. When the head (mouse, finger, phone tilt) moves,
-     the frustum is rebuilt so that it still passes through the same rectangle: an off-axis projection. */
+     the frustum is rebuilt so that it still passes through the same rectangle: an off-axis projection.
+     seat moves the pilot together with that window, so the picture keeps its shape. */
   view(dt, fov, look, shake) {
     const e = this.eye, k = this.headK ?? 1, ex = e.x.step(this.want.x * .115 * k, dt) + this.eyeOff.x, ey = e.y.step(this.want.y * .060 * k, dt) + this.eyeOff.y, ez = this.eyeOff.z, D = this.D, hh = D * tan(fov * PI / 360), hw = hh * this.asp, n = .05, f = 400, s = n / (D + ez), c = this.cam;
-    c.position.set(ex, ey, ez); c.quaternion.copy(look); if (shake) c.quaternion.multiply(shake); c.projectionMatrix.makePerspective((-hw - ex) * s, (hw - ex) * s, (hh - ey) * s, (-hh - ey) * s, n, f); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld(true); this.fov = fov;
+    c.position.set(ex, ey, ez).add(this.seat); c.quaternion.copy(look); if (shake) c.quaternion.multiply(shake); c.projectionMatrix.makePerspective((-hw - ex) * s, (hw - ex) * s, (hh - ey) * s, (-hh - ey) * s, n, f); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld(true); this.fov = fov;
   }
   // the same view, but outside: ship position p (in r_s) and heading q
   world(p, q) { const w = this.wcam, c = this.cam; this._q = this._q || new T.Quaternion(); this._s = this._s || new T.Vector3(1, 1, 1); this._q.copy(q).multiply(c.quaternion); w.matrixWorld.compose(p, this._q, this._s); w.matrixWorldInverse.copy(w.matrixWorld).invert(); w.projectionMatrix.copy(c.projectionMatrix); w.projectionMatrixInverse.copy(c.projectionMatrixInverse); return w; }
@@ -125,8 +127,11 @@ export class Engine {
   }
   // time of one frame with the graphics chip fully awaited (ms)
   measure(draw, n = 4) { const gl = this.R.getContext(), px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); draw(); sync(); const t = performance.now(); for (let i = 0; i < n; i++) draw(); sync(); return (performance.now() - t) / n; }
-  // the best quality step that this chip can draw in "goal" ms, judged from one measurement at the present step
-  pick(ms, goal, top = TIERS.length - 1) { const cost = q => q.px * (.62 + 1.9 * q.march * q.march * q.steps / 90), c = cost(TIERS[this.tier]); let k = 0; for (let i = 0; i <= top; i++) if (ms * (.12 + .88 * cost(TIERS[i]) / c) <= goal) k = i; return k; }
+  // the best quality step that this chip can draw in "goal" ms, judged from one measurement at the present step, or from the fastest pace seen so far
+  work(i) { const f = q => q.px * (.62 + 1.9 * q.march * q.march * q.steps / 90); return .12 * f(TIERS[5]) + .88 * f(TIERS[i]); }
+  learn(ms) { const p = ms / this.work(this.tier); this.pace = this.pace ? min(this.pace, p) : p; }
+  best(goal, p = this.pace, top = this.top ?? TIERS.length - 1) { let k = 0; for (let i = 0; i <= top; i++) if (p * this.work(i) <= goal) k = i; return k; }
+  pick(ms, goal, top) { return this.best(goal, ms / this.work(this.tier), top); }
   render(dt) { this.R.info.reset(); this.comp.render(dt); }
   dispose() { this.comp.dispose(); this.R.dispose(); this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { for (const k in m.uniforms || {}) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); this.R.forceContextLoss && this.R.forceContextLoss(); }
 }

@@ -204,6 +204,10 @@ export async function makeCockpit(R, o) {
       float ln(float d, float w){ return smoothstep(w+fwidth(d),w,abs(d)); }
       vec3 screen(vec2 q, int k, float asp){    // live pictures on the three displays; q: 0..1, y up
         vec2 p=(q-.5)*vec2(asp,1.); vec3 c=vec3(.010,.008,.006); vec3 am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.);
+        if(k==0&&uAsc>2.5){ // the giant star and the skills that circle it; later the shock ring and what it leaves behind
+          float r=length(p), fr=fwidth(r); vec3 ro=vec3(1.,.26,.30); if(uOrb.z<=0.){ c+=ro*(smoothstep(uOrb.x+.006,uOrb.x-.006,r)*(.50+.9*smoothstep(uOrb.x*.6,uOrb.x,r))+.20*exp(-max(r-uOrb.x,0.)*22.)); for(int i=0;i<5;i++){ float f=float(i), a=.205+.055*f, w=uOrb.y*pow(.205/a,1.5)+f*2.4; c+=am*.16*smoothstep(.0026+fr,.0026,abs(r-a)); for(int j=0;j<3;j++){ float v=w+float(j)*2.0944; c+=ice*smoothstep(.016,.007,length(p-a*vec2(cos(v),sin(v))))*1.5; } } }
+          else { float R=.16*pow(uOrb.z,.4)*1.35; c+=ro*(.9*ln(r-R*1.5,.007)+.35*ln(r-R*1.1,.004)+.18*exp(-abs(r-R*1.5)*14.)*step(r,R*1.5)); c+=ice*smoothstep(.016,.006,r)*1.8; for(int i=0;i<8;i++){ float v=float(i)*.785398+.4+.05*uOrb.z; c+=ice*smoothstep(.014,.006,length(p-R*vec2(cos(v)*1.9,sin(v)*.92)))*smoothstep(1.3,2.2,uOrb.z)*1.3; } }
+          float d=length(p-vec2(-.62,0.)); c+=ice*(smoothstep(.024,.014,d)*1.6+ln(d-.028-.06*fract(uT*.8),.004)*(1.-fract(uT*.8))); return c; }
         if(k==0&&uAsc>1.5){ // Saturn and its rings from above, and the straight line across them
           vec2 e=p*380.+vec2(62.,0.); float r=length(e), s=380.; c+=am*(.30*smoothstep(92.,93.,r)*smoothstep(118.,117.,r)+.14*smoothstep(74.5,76.,r)*step(r,92.)+.20*smoothstep(121.5,122.5,r)*smoothstep(137.4,136.5,r)); c+=am*(.10*step(r,60.)+.7*ln((r-60.)/s,.004)); vec2 q=vec2(e.x-uOrb.x,-e.y-uOrb.y); c+=ice*(.8*step(0.,q.y)+.22*step(.5,fract(e.y/16.)))*ln(q.x/s,.0035); float d=length(q)/s; c+=ice*(smoothstep(.030,.018,d)*1.8+ln(d-.03-.07*fract(uT*.8),.004)*(1.-fract(uT*.8))); return c; }
         if(k==0&&uAsc>=0.){ // near the Earth: the ground, the air, and the way up into orbit

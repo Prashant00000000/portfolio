@@ -25,6 +25,13 @@ const RING = `uniform sampler2D tRing,tBand; uniform vec3 uP; const float EQ=${S
   float tau(float a){ return -log(1.-min(a,1.)*.985); }`;
 const EYE = `uniform mat4 uInvP,uCamW; varying vec2 vU; vec3 eye(vec2 u){ vec4 p=uInvP*vec4(u*2.-1.,1.,1.); return normalize(mat3(uCamW)*(p.xyz/p.w)); }`;
 
+export const ESCORT = `float band(float x, float h, float w){ return clamp((min(x+w*.5,h)-max(x-w*.5,-h))/max(w,1e-4),0.,1.); }
+    // a small ship that flies ahead of us, seen from behind; then the line of light it leaves
+    vec4 escort(vec3 v){ if(v.z>-.2) return vec4(0.); vec2 g=v.xy/-v.z; vec4 c=vec4(0.);
+      if(uEsc.z>0.){ vec2 p=(g-uEsc.xy)/uEsc.z; if(abs(p.x)<2.6&&abs(p.y)<2.6){ float w=uPix/uEsc.z*1.4, x=abs(p.x), hull=1.-smoothstep(.17-w,.17+w,length(p*vec2(1.,1.3))), wing=band(p.y+.20*x-.02,.045*(1.-x*.72),w)*step(x,1.), fin=band(x-.30-p.y*.40,.030,w)*step(-.02,p.y)*step(p.y,.46), a=clamp(hull+wing+fin,0.,1.); vec3 b=vec3(.60,.66,.74)*(.05+.85*smoothstep(-.8,1.1,p.x+p.y*.8));
+        float r=length(vec2(x-.095,p.y+.01)), bl=step(.82,fract(uT*1.1)); c=vec4(b*uGain*a,a); c.rgb+=vec3(.45,.72,1.)*(exp(-r*r*330.)*9.+exp(-r*r*(30.-22.*uEsc.w))*(.55+3.2*uEsc.w)); r=length(vec2(x-1.,p.y+.19)); c.rgb+=(p.x<0.?vec3(1.,.08,.04):vec3(.1,1.,.35))*exp(-r*r*500.)*bl*5.; } }
+      if(uEscL>0.){ vec2 a=uEsc.xy, b=mix(uEscV,a,.06), e=b-a; float k=clamp(dot(g-a,e)/dot(e,e),0.,1.), r=length(g-a-e*k), w=.0011+uPix*.6; c.rgb+=vec3(.55,.78,1.)*exp(-r*r/(w*w))*uEscL*(1.-k*.55)*7.; r=length(g-b); c.rgb+=vec3(.6,.8,1.)*(exp(-r*r*9e3)*9.+exp(-r*42.)*.5)*uEscL; } return c; }`;
+
 // one row of values -> a texture with exactly averaged smaller copies, so that any blur along the radius costs a single look-up
 function rowTexture(data, n, wrap) {
   const mips = []; let d = data, w = n; for (;;) { const h = new Uint16Array(w * 4); for (let i = 0; i < w * 4; i++) h[i] = T.DataUtils.toHalfFloat(d[i]); mips.push({ data: h, width: w, height: 1 }); if (w === 1) break; const m = w >> 1, e = new Float32Array(m * 4); for (let i = 0; i < m * 4; i++) { const c = i & 3, k = (i >> 2) * 8 + c; e[i] = (d[k] + d[k + 4]) / 2; } d = e; w = m; }
@@ -50,9 +57,8 @@ export async function makeVoyage(R, o) {
     vec3 milky(vec3 d){ vec3 c=textureLod(tMw,uSky*d,0.).rgb; return mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8); }`;
 
   /* ---------- 1. Saturn ---------- */
-  const nU = { ...U, uPic: PIC, tSat: { value: tex(satI, true) }, uS: { value: V(.84, .24, -.48).normalize() }, uSs: { value: V(0, 0, 1) }, uSsC: { value: new T.Color(1, 1, 1) }, uEsc: { value: new T.Vector4(0, 0, 0, 0) }, uEscL: { value: 0 }, uBl: { value: 0 }, uIris: { value: 0 }, uGain: { value: 1 } };
-  const nearM = fsMat(nU, `${HEAD} ${RING} uniform sampler2D tSat,tGas; uniform vec3 uS,uSs,uSsC; uniform vec4 uEsc; uniform float uEscL,uBl,uIris,uGain;
-    float band(float x, float h, float w){ return clamp((min(x+w*.5,h)-max(x-w*.5,-h))/max(w,1e-4),0.,1.); }
+  const nU = { ...U, uPic: PIC, tSat: { value: tex(satI, true) }, uS: { value: V(.84, .24, -.48).normalize() }, uSs: { value: V(0, 0, 1) }, uSsC: { value: new T.Color(1, 1, 1) }, uEsc: { value: new T.Vector4(0, 0, 0, 0) }, uEscL: { value: 0 }, uEscV: { value: new T.Vector2(0, 0) }, uBl: { value: 0 }, uIris: { value: 0 }, uGain: { value: 1 } };
+  const nearM = fsMat(nU, `${HEAD} ${RING} uniform sampler2D tSat,tGas; uniform vec3 uS,uSs,uSsC; uniform vec4 uEsc; uniform vec2 uEscV; uniform float uEscL,uBl,uIris,uGain;
     // colour (times density) and density of the rings at radius r, averaged over a width w
     vec4 prof(float r, float w){ float x=(r-RI)/RW; if(x<0.||x>1.) return vec4(0.); vec4 c=textureLod(tRing,vec2(x,.5),log2(max(w*${(RN / SAT.wide).toFixed(2)},1.)));
       float a=textureLod(tBand,vec2(r*.385,.5),log2(max(w*788.,1.))).r-.5, b=textureLod(tBand,vec2(r*2.71,.5),log2(max(w*5550.,1.))).g-.5; float k=clamp(1.+a*1.1+b*.9,.12,1.9); return vec4(c.rgb*mix(1.,k,.75),c.a*mix(1.,min(k,1.35),.45)); }
@@ -70,11 +76,7 @@ export async function makeVoyage(R, o) {
       float la=asin(clamp(p.y/(OB*EQ),-1.,1.)), lo=atan(p.z,p.x), fp=px/.185; vec4 q=textureLod(tN,vec3(lo*1.9,la*9.,.2),1.), q2=textureLod(tN,vec3(lo*5.,la*31.,.6),log2(max(fp*2.,1.))); vec3 c=textureLod(tSat,vec2(lo*.15915494+.5,la*.31830989+.5+(q.r-.5)*.010),log2(max(fp,1.))).rgb; c=pow(c,vec3(1.35))*(1.+(q2.r-.5)*.28+(q.g-.5)*.12);
       float ts=-p.y/uS.y, sh=1.; if(ts>0.){ vec2 s=p.xz+uS.xz*ts; sh=exp(-tau(prof(length(s),.25).a)/uS.y); }      // the shadow of the rings
       float li=smoothstep(-.10,.55,nl)*(.35+.65*max(nl,0.)); vec3 lc=mix(vec3(1.,.55,.28),vec3(1.),smoothstep(-.05,.35,nl)); return vec4((c*lc*li*sh*(.40+.60*pow(nv,.45))*1.15+vec3(.55,.62,.80)*pow(1.-nv,4.)*smoothstep(-.1,.4,nl)*.30+c*.006*(1.+n.y))*uGain,max(cov,air*air*.35*smoothstep(-.1,.4,nl))); }
-    // a small ship that flies ahead of us, seen from behind; then the line of light it leaves
-    vec4 escort(vec3 v){ if(v.z>-.2) return vec4(0.); vec2 g=v.xy/-v.z; vec4 c=vec4(0.);
-      if(uEsc.z>0.){ vec2 p=(g-uEsc.xy)/uEsc.z; if(abs(p.x)<2.6&&abs(p.y)<2.6){ float w=uPix/uEsc.z*1.4, x=abs(p.x), hull=1.-smoothstep(.17-w,.17+w,length(p*vec2(1.,1.3))), wing=band(p.y+.20*x-.02,.045*(1.-x*.72),w)*step(x,1.), fin=band(x-.30-p.y*.40,.030,w)*step(-.02,p.y)*step(p.y,.46), a=clamp(hull+wing+fin,0.,1.); vec3 b=vec3(.60,.66,.74)*(.05+.85*smoothstep(-.8,1.1,p.x+p.y*.8));
-        float r=length(vec2(x-.095,p.y+.01)), bl=step(.82,fract(uT*1.1)); c=vec4(b*uGain*a,a); c.rgb+=vec3(.45,.72,1.)*(exp(-r*r*330.)*9.+exp(-r*r*(30.-22.*uEsc.w))*(.55+3.2*uEsc.w)); r=length(vec2(x-1.,p.y+.19)); c.rgb+=(p.x<0.?vec3(1.,.08,.04):vec3(.1,1.,.35))*exp(-r*r*500.)*bl*5.; } }
-      if(uEscL>0.){ vec2 a=uEsc.xy, b=a*.06, e=b-a; float k=clamp(dot(g-a,e)/dot(e,e),0.,1.), r=length(g-a-e*k), w=.0011+uPix*.6; c.rgb+=vec3(.55,.78,1.)*exp(-r*r/(w*w))*uEscL*(1.-k*.55)*7.; r=length(g-b); c.rgb+=vec3(.6,.8,1.)*(exp(-r*r*9e3)*9.+exp(-r*42.)*.5)*uEscL; } return c; }
+    ${ESCORT}
     void main(){ vec3 v=eye(vU); float D, tp; vec3 d=rest(v,D); float nz=fract(52.9829189*fract(dot(gl_FragCoord.xy+fract(uT*7.)*vec2(31.,17.),vec2(.06711056,.00583715))));
       vec3 c=milky(d); vec4 P=planet(d,D,tp), G=vec4(0.); float tr=d.y*uP.y<0.?-uP.y/d.y:-1.; if(tr>0.&&!(P.a>.99&&tp>0.&&tp<tr)) G=rings(d,D,tr,nz);
       if(P.a>0.&&tr>tp){ c=c*(1.-G.a)+G.rgb; c=c*(1.-P.a)+P.rgb*P.a; } else { c=c*(1.-P.a)+P.rgb*P.a; c=c*(1.-G.a)+G.rgb; }

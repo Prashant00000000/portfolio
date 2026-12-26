@@ -2,10 +2,11 @@
 import * as T from '../vendor/three.module.min.js';
 import { sdfTexture } from './sdf.js';
 
-const CW = 60, CH = 88, COLS = 16, ROWS = 7, EXTRA = '×·°→∞–', MAX = 460;
+const CW = 60, CH = 88, COLS = 16, ROWS = 7, EXTRA = '×·°→∞–';
 export const ADV = .6;                                       // width of one letter, as a part of its size
 
 export function makeHud(o) {
+  const MAX = o.max || 460;
   const c = document.createElement('canvas'); c.width = CW * COLS; c.height = CH * ROWS; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `700 64px ${o.mono}`;
   const idx = {}; let k = 0; for (let i = 33; i < 127; i++) idx[String.fromCharCode(i)] = k++; for (const e of EXTRA) idx[e] = k++; const solid = k;
   for (const e in idx) { const i = idx[e]; x.fillText(e, (i % COLS + .5) * CW, (Math.floor(i / COLS) + 1) * CH - 24); } x.fillRect((solid % COLS) * CW + 12, Math.floor(solid / COLS) * CH + 12, CW - 24, CH - 24);
@@ -22,7 +23,7 @@ export function makeHud(o) {
         if(uGl>0.&&p!=4){ float t=floor(uT*24.), b=floor(w.y*46.); w.x+=(h(b+t*3.1)-.5)*.10*uGl*step(.72,h(b*1.7+t)); }
         vF=aB.xy+q*aB.zw; vQ=q; vC=aC; vK=aD.w; gl_Position=${bars ? 'vec4(w,1.,1.)' : 'projectionMatrix*viewMatrix*uM[p]*vec4(w,0.,1.)'}; }`,
     fragmentShader: `precision highp float; uniform sampler2D tF; uniform float uT,uBlur,uOn,uGl; varying vec2 vF,vQ; varying vec4 vC; varying float vK;
-      void main(){ float a; if(vK>1.5){ vec2 e=vQ*2.-1.; float r=max(1.-dot(e,e),0.); gl_FragColor=vec4(0.,0.,0.,r*r*(3.-2.*r)*vC.a); return; } if(vK>.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); a=min(clamp(e.y*1.2,0.,1.),1.); } else { float d=texture2D(tF,vF).r, w=max(fwidth(d)*.75,.012)+uBlur*.42; a=smoothstep(.5-w,.5+w,d-uBlur*.06)+smoothstep(.12,.55,d)*.20*(1.-uBlur); }
+      void main(){ float a; if(vK>2.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); float s=smoothstep(0.,5.,min(e.x,e.y)); gl_FragColor=vec4(vC.rgb*s,vC.a*s); return; } if(vK>1.5){ vec2 e=vQ*2.-1.; float r=max(1.-dot(e,e),0.); gl_FragColor=vec4(0.,0.,0.,r*r*(3.-2.*r)*vC.a); return; } if(vK>.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); a=min(clamp(e.y*1.2,0.,1.),1.); } else { float d=texture2D(tF,vF).r, w=max(fwidth(d)*.75,.012)+uBlur*.42; a=smoothstep(.5-w,.5+w,d-uBlur*.06)+smoothstep(.12,.55,d)*.20*(1.-uBlur); }
         float line=${bars ? '1.' : '.94+.06*sin(gl_FragCoord.y*1.6-uT*9.)'}, fl=${bars ? '1.' : '(.94+.06*sin(uT*47.)*sin(uT*31.))'}; a*=vC.a*line*fl${bars ? '' : '*uOn'}*(1.-uBlur*.45); if(a<.002) discard; gl_FragColor=vec4(vC.rgb*a,0.); }`
   });
   const holo = new T.Mesh(g, mk(false)), cap = new T.Mesh(g, mk(true)); holo.renderOrder = 20; cap.renderOrder = 41; holo.frustumCulled = cap.frustumCulled = false;
@@ -35,7 +36,7 @@ export function makeHud(o) {
     fragmentShader: `precision highp float; uniform float uA,uT,uBlur; uniform vec3 uCol; varying vec2 vQ; void main(){ float y=abs(vQ.y-.5)*2., d=smoothstep(1.,.15,y)*(.55+.45*smoothstep(.40,.30,y)), k=fract(vQ.x*72.), dash=smoothstep(.0,.06,k)*smoothstep(.62,.56,k), big=step(.94,fract(vQ.x*4.+.03)); gl_FragColor=vec4(uCol*d*max(dash,big)*uA*(1.-uBlur*.6),0.); }` }));
   ring.renderOrder = 19; ring.frustumCulled = false;
 
-  let n = 0; const put = (p, x, y, w, h, u, v, du, dv, col, a, ang, kind) => { if (n >= MAX) return; const i = n++ * 4; A.set([x, y, w, h], i); B.set([u, v, du, dv], i); C.set([col[0], col[1], col[2], a], i); D.set([p, ang, 0, kind], i); };
+  let n = 0; const put = (p, x, y, w, h, u, v, du, dv, col, a, ang, kind) => { if (n >= MAX) return; const i = n++ * 4; A[i] = x; A[i + 1] = y; A[i + 2] = w; A[i + 3] = h; B[i] = u; B[i + 1] = v; B[i + 2] = du; B[i + 3] = dv; C[i] = col[0]; C[i + 1] = col[1]; C[i + 2] = col[2]; C[i + 3] = a; D[i] = p; D[i + 1] = ang; D[i + 2] = 0; D[i + 3] = kind; };
   return {
     holo, cap, ring, U, rU,
     begin() { n = 0; },
@@ -44,6 +45,8 @@ export function makeHud(o) {
     line(p, x0, y0, x1, y1, w, col, a = 1) { put(p, x0, y0, Math.hypot(x1 - x0, y1 - y0), w, 0, 0, 0, 0, col, a, Math.atan2(y1 - y0, x1 - x0), 1); },
     // a soft dark patch behind the text
     shade(p, x, y, w, h, a) { if (a > .004) put(p, x, y, w, h, 0, 0, 0, 0, [0, 0, 0], a, 0, 2); },
+    // a flat panel of dark glass
+    panel(p, x, y, w, h, col, a) { if (a > .004) put(p, x, y, w, h, 0, 0, 0, 0, col, a, 0, 3); },
     end() { g.instanceCount = n; for (const b of at) { b.clearUpdateRanges && b.clearUpdateRanges(); b.addUpdateRange ? b.addUpdateRange(0, n * 4) : 0; b.needsUpdate = true; } }
   };
 }
