@@ -6,14 +6,9 @@ import { ESCORT } from './voyage.js';
 
 const { PI, sin, cos, sqrt, acos, max, min } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
-export async function makeGlobes(C) {
-  const { U, HEAD, SKYV, done, inst, rng, small, ADD, fsMat, R } = C, [cube, list] = await Promise.all([milkyCube(R), starList()]), rnd = rng(23);
-  const G = { ...U, tMw: { value: cube.texture }, uMw: { value: .5 }, uSky: { value: new T.Matrix3() }, uSkyI: { value: new T.Matrix3() }, uGb: { value: [0, 1, 2].map(i => new T.Vector4(i * 3 - 3, 0, -9, 1)) }, uHot: { value: [0, 0, 0] }, uSunD: { value: V(.90, .34, .20).normalize() }, uSpin: { value: 0 }, uGain: { value: 1 }, uEsc: { value: new T.Vector4(0, 0, 0, 0) }, uEscV: { value: new T.Vector2(0, 0) }, uEscL: { value: 0 }, uStar: { value: 1 }, uVP0: { value: new T.Matrix4() }, uRun: { value: 0 } };
-  { const q = new T.Quaternion().setFromEuler(new T.Euler(.35, 2.2, .9)), m = new T.Matrix4().makeRotationFromQuaternion(q); G.uSky.value.setFromMatrix4(m); G.uSkyI.value.copy(G.uSky.value).transpose(); }
-  const COL = `const vec3 ICE=vec3(.20,.78,1.), AMB=vec3(1.,.50,.13);`;
-  const sky = fsMat(G, `${HEAD} ${COL} uniform mat4 uInvP,uCamW; uniform samplerCube tMw; uniform mat3 uSky; uniform float uMw,uSpin,uEscL,uRun; uniform vec4 uGb[3],uEsc; uniform vec2 uEscV; uniform float uHot[3]; uniform vec3 uSunD; varying vec2 vU;
-    ${ESCORT}
-    vec3 soft(vec3 p){ p=p*64.+.5; vec3 i=floor(p), k=p-i; k=k*k*(3.-2.*k); return (i+k-.5)/64.; }
+const COL = `const vec3 ICE=vec3(.20,.78,1.), AMB=vec3(1.,.50,.13);`;
+/* the ground of the three planets. n0 = place on the globe, d = line of sight, px = size of a pixel there, hot = the pointer is on it. Needs tN, uT, uSpin, uSunD */
+const SURF = `vec3 soft(vec3 p){ p=p*64.+.5; vec3 i=floor(p), k=p-i; k=k*k*(3.-2.*k); return (i+k-.5)/64.; }
     vec3 spin(vec3 n, float a, float t){ float c=cos(t), s=sin(t); n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z); c=cos(a); s=sin(a); return vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c); }
     // Stayora: a sea full of islands, clouds in long swirls, and the lamps of the towns on the night side
     vec3 isles(vec3 n0, vec3 d, float px, float mu, float hot){ vec3 n=spin(n0,uSpin*.9+4.2,.36); float l=log2(max(px*64.,1e-4)); vec4 A=textureLod(tN,soft(n*.47+.13),max(l-1.,0.)), B=textureLod(tN,soft(n*1.55+A.gar*.16),max(l+.6,0.)), D=textureLod(tN,n*5.1+B.rga*.15,max(l+2.3,0.)), F=textureLod(tN,n*15.7+.4,max(l+4.,0.));
@@ -31,7 +26,16 @@ export async function makeGlobes(C) {
       c+=mix(ICE,AMB,side)*vein*run*(1.15-.80*k)*(1.7+1.6*hot)+mix(ICE,AMB,side)*smoothstep(.45,.95,v.b)*.045*(1.-k); vec4 z=textureLod(tN,soft(n*.9+floor(uT*1.4)*.37),2.); float tt=fract(uT*1.4); c+=vec3(.55,.68,1.)*smoothstep(.66,.80,z.r)*exp(-tt*7.)*(.4+k)*1.1; return c; }
     // ProLink: a quiet world of cream-coloured clouds; the links between its people are drawn above it
     vec3 cream(vec3 n0, vec3 d, float px, float mu, float hot){ vec3 n=spin(n0,uSpin*.7+1.9,.18); float l=log2(max(px*64.,1e-4)); vec4 A=textureLod(tN,soft(n*vec3(.50,1.5,.50)+.77),max(l,0.)), B=textureLod(tN,soft(n*vec3(1.5,3.4,1.5)+(A.rga-.5)*.55+vec3(uT*.002,0.,0.)),max(l+1.6,0.)), D=textureLod(tN,n*vec3(5.,8.,5.)+(B.rga-.5)*.45,max(l+3.,0.));
-      float k=A.r*.42+B.r*.44+D.r*.22, nl=dot(n0,uSunD), day=max(nl*1.2+.05,0.); vec3 c=mix(vec3(.50,.40,.44),vec3(1.,.90,.74),smoothstep(.36,.68,k)); c=mix(c,vec3(.80,.56,.42),smoothstep(.56,.40,A.g*.6+B.a*.4)*.45); c*=day*1.12*(.62+.70*D.r); c*=mix(vec3(1.),vec3(1.5,.74,.45),smoothstep(.34,.0,nl)); c+=vec3(1.,.62,.30)*smoothstep(.62,.80,B.g*.6+D.g*.45)*smoothstep(.10,-.22,nl)*(.45+.5*hot); return c; }
+      float k=A.r*.42+B.r*.44+D.r*.22, nl=dot(n0,uSunD), day=max(nl*1.2+.05,0.); vec3 c=mix(vec3(.50,.40,.44),vec3(1.,.90,.74),smoothstep(.36,.68,k)); c=mix(c,vec3(.80,.56,.42),smoothstep(.56,.40,A.g*.6+B.a*.4)*.45); c*=day*1.12*(.62+.70*D.r); c*=mix(vec3(1.),vec3(1.5,.74,.45),smoothstep(.34,.0,nl)); c+=vec3(1.,.62,.30)*smoothstep(.62,.80,B.g*.6+D.g*.45)*smoothstep(.10,-.22,nl)*(.45+.5*hot); return c; }`;
+export const GROUND3 = COL + SURF;
+
+export async function makeGlobes(C) {
+  const { U, HEAD, SKYV, done, inst, rng, small, ADD, fsMat, R } = C, [cube, list] = await Promise.all([milkyCube(R), starList()]), rnd = rng(23);
+  const G = { ...U, tMw: { value: cube.texture }, uMw: { value: .5 }, uSky: { value: new T.Matrix3() }, uSkyI: { value: new T.Matrix3() }, uGb: { value: [0, 1, 2].map(i => new T.Vector4(i * 3 - 3, 0, -9, 1)) }, uHot: { value: [0, 0, 0] }, uSunD: { value: V(.90, .34, .20).normalize() }, uSpin: { value: 0 }, uGain: { value: 1 }, uEsc: { value: new T.Vector4(0, 0, 0, 0) }, uEscV: { value: new T.Vector2(0, 0) }, uEscL: { value: 0 }, uStar: { value: 1 }, uVP0: { value: new T.Matrix4() }, uRun: { value: 0 } };
+  { const q = new T.Quaternion().setFromEuler(new T.Euler(.35, 2.2, .9)), m = new T.Matrix4().makeRotationFromQuaternion(q); G.uSky.value.setFromMatrix4(m); G.uSkyI.value.copy(G.uSky.value).transpose(); }
+  const sky = fsMat(G, `${HEAD} ${COL} uniform mat4 uInvP,uCamW; uniform samplerCube tMw; uniform mat3 uSky; uniform float uMw,uSpin,uEscL,uRun; uniform vec4 uGb[3],uEsc; uniform vec2 uEscV; uniform float uHot[3]; uniform vec3 uSunD; varying vec2 vU;
+    ${ESCORT}
+    ${SURF}
     vec4 globe(int i, vec3 d){ vec4 g=uGb[i]; if(g.w<=0.) return vec4(0.); float b=dot(g.xyz,d), cc=dot(g.xyz,g.xyz), R=g.w, h2=b>0.?max(cc-b*b,0.):cc, h=sqrt(h2), dim=b>0.?1.:exp(b/R*3.); if(h>R*1.5) return vec4(0.);
       float px=max(b,.01*R)*uPix, z=sqrt(max(R*R-h2,0.)), mu=z/R, a=b>0.?smoothstep(R+px,R-px,h):0., x=max(h-R,0.)/R; vec3 n=normalize(d*(b-z)-g.xyz), s=normalize(d*max(b,0.)-g.xyz), c=vec3(0.);
       if(a>0.) c=(i==0?isles(n,d,px/R/max(mu,.08),mu,uHot[0]):i==1?storm(n,d,px/R/max(mu,.08),mu,uHot[1]):cream(n,d,px/R/max(mu,.08),mu,uHot[2]))*a;

@@ -29,15 +29,18 @@ export const TIERS = [
   { n: 'ultra', px: 2560 * 1440, march: .75, steps: 130, sub: 6, stars: 1, bloom: 8, aa: 1 }
 ];
 
-/* ---------- lens: edge smoothing, colour fringe at the borders, zoom blur ---------- */
+/* ---------- lens: edge smoothing, colour fringe at the borders, zoom blur, and a picture that breaks (scene 5) ---------- */
 class LensEffect extends Effect {
   constructor() {
-    super('LensEffect', `uniform float uZoom,uFringe,uAA; uniform vec2 uCtr,uPicY;
+    super('LensEffect', `uniform float uZoom,uFringe,uAA,uGlt,uGSd; uniform vec2 uCtr,uPicY;
       vec3 tm(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 it(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)),.004); } vec3 tx(vec2 u){ return tm(texture2D(inputBuffer,u).rgb); } vec4 ta(vec2 u){ vec4 c=texture2D(inputBuffer,u); return vec4(tm(c.rgb),c.a); }
-      float lu(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+      float lu(vec3 c){ return dot(c,vec3(.299,.587,.114)); } float rn(float n){ return fract(sin(n*91.7)*43758.5453); }
+      // strips and blocks of the picture slip sideways, and its three colours come apart
+      vec3 broken(vec2 u){ float a=rn(floor(u.y*9.+uGSd*1.7)+uGSd*3.1), b=rn(floor(u.y*43.)+uGSd*7.7), p=step(1.-.55*uGlt,a), q=step(1.-.40*uGlt,b); vec2 g=u, k=floor(u*vec2(8.*aspect,8.)); g.x+=((rn(a*57.)-.5)*.17*p+(rn(b*91.)-.5)*.07*q)*uGlt; float c=rn(dot(k,vec2(17.3,91.7))+uGSd*2.3); if(c>1.-.15*uGlt) g+=(vec2(rn(c*71.),rn(c*131.))-.5)*vec2(.24,.18)*uGlt; float o=(.0012+.009*p+.011*q)*uGlt; return vec3(tx(vec2(g.x+o,g.y)).r,tx(g).g,tx(vec2(g.x-o,g.y)).b); }
       void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){
         vec3 c=tm(inputColor.rgb);
-        if(uZoom>.001){ vec2 d=(uv-uCtr); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 s=c; for(int i=1;i<9;i++) s+=tx(uv-d*uZoom*(float(i)-j)/8.); c=s/9.; }
+        if(uGlt>.004) c=broken(uv);
+        else if(uZoom>.001){ vec2 d=(uv-uCtr); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 s=c; for(int i=1;i<9;i++) s+=tx(uv-d*uZoom*(float(i)-j)/8.); c=s/9.; }
         else if(uAA>.5){
           // only the ship's own edges need this: alpha jumps where one surface ends. Letters, stars and sky are drawn smooth already
           vec4 A=ta(uv+vec2(-1.,1.)*texelSize), B=ta(uv+vec2(1.,1.)*texelSize), C=ta(uv+vec2(-1.,-1.)*texelSize), D=ta(uv+vec2(1.,-1.)*texelSize); float jump=max(inputColor.a,max(max(A.a,B.a),max(C.a,D.a)))-min(inputColor.a,min(min(A.a,B.a),min(C.a,D.a))), m=lu(c), a=lu(A.rgb), b=lu(B.rgb), e=lu(C.rgb), f=lu(D.rgb), mn=min(m,min(min(a,b),min(e,f))), mx=max(m,max(max(a,b),max(e,f)));
@@ -45,7 +48,7 @@ class LensEffect extends Effect {
         }
         if(uFringe>0.){ vec2 d=(uv-.5)*vec2(aspect,1.); float r=dot(d,d); if(r>.16&&uv.y>uPicY.x&&uv.y<uPicY.y){ vec2 o=(uv-.5)*(r-.16)*uFringe; c.r=mix(c.r,tx(uv+o).r,.85); c.b=mix(c.b,tx(uv-o).b,.85); } }
         outputColor=vec4(it(c),inputColor.a);
-      }`, { blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map([['uZoom', new T.Uniform(0)], ['uFringe', new T.Uniform(0)], ['uPicY', new T.Uniform(new T.Vector2(0, 1))], ['uAA', new T.Uniform(1)], ['uCtr', new T.Uniform(new T.Vector2(.5, .5))]]) });
+      }`, { blendFunction: BlendFunction.SRC, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map([['uZoom', new T.Uniform(0)], ['uGlt', new T.Uniform(0)], ['uGSd', new T.Uniform(0)], ['uFringe', new T.Uniform(0)], ['uPicY', new T.Uniform(new T.Vector2(0, 1))], ['uAA', new T.Uniform(1)], ['uCtr', new T.Uniform(new T.Vector2(.5, .5))]]) });
   }
 }
 /* ---------- grade: after tone mapping. Contrast, vignette, film grain, white flash, fade ---------- */

@@ -210,6 +210,9 @@ export async function makeCockpit(R, o) {
       vec3 ahead(vec2 q, float asp){ vec3 c=vec3(.010,.008,.006), am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.); float u=clamp(q.x,0.,1.)*21.98+clamp(uVel,0.,1.), f=fract(u), w=fwidth(q.y)+1e-4; int i=int(u); vec2 a=uTrail[i], b=uTrail[i+1], h=mix(a,b,f); float sl=(b.x-a.x)*22./asp, d=(q.y-h.x)/sqrt(1.+sl*sl);
         c+=am*(.09+.34*exp(d*8.))*step(d,0.)+am*1.25*smoothstep(.012+w,.010,abs(d))+am*.07*(ln(fract(q.x*8.)-.5,.02)+ln(fract(q.y*4.)-.5,.02));
         c+=ice*.75*smoothstep(.008+w,.006,abs(q.y-h.y))*step(.45,fract(q.x*16.-uT*1.5)); float s=length((q-vec2(.035,uTrail[0].y))*vec2(asp,1.)); return c+ice*(smoothstep(.060,.042,s)*2.+.4*exp(-s*s*150.)); }
+      // the report of a test run: one square for every test. uOrb: part that is done, the test that fails, how far the damage has spread
+      vec3 report(vec2 q, float asp){ vec3 c=vec3(.010,.008,.006); vec2 g=(q-vec2(.035,.075))/vec2(.93,.85)*vec2(18.,7.), id=floor(g), f=abs(fract(g)-.5); if(min(id.x,id.y)<0.||id.x>17.||id.y>6.) return c; float n=(6.-id.y)*18.+id.x, sq=smoothstep(.37,.29,max(f.x,f.y)), on=step(n+.5,uOrb.x*126.), bad=uOrb.z>0.?step(length((id-vec2(mod(uOrb.y,18.),6.-floor(uOrb.y/18.)))*vec2(1.,1.3)),uOrb.z):0.;
+        vec3 k=mix(vec3(1.,.55,.20)*.09,vec3(.09,.90,.33)*(.50+1.3*smoothstep(9.,0.,uOrb.x*126.-n)*step(uOrb.x,.995)),on); return c+mix(k,vec3(1.,.07,.04)*(1.05+.35*sin(uT*5.+n*2.4)),bad)*sq; }
       vec3 screen(vec2 q, int k, float asp){    // live pictures on the three displays; q: 0..1, y up
         vec2 p=(q-.5)*vec2(asp,1.); vec3 c=vec3(.010,.008,.006); vec3 am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.);
         if(k==0&&uAsc>2.5){ // the giant star and the skills that circle it; later the shock ring and what it leaves behind
@@ -253,7 +256,7 @@ export async function makeCockpit(R, o) {
         if(vM>1.5&&vM<2.5){ float v=vUv.y*ATL.y/383.*.3726; c+=alb*warm*uPow*(1.9*exp(-v*15.)+.30*exp(-v*4.))*(.35+.65*max(N.y+.25,0.)); }
         // backlit labels, lamps and displays
         float blink=step(.5,fract(uT*1.7)); vec3 e=em.rgb*em.rgb*uPow; float lamp=smoothstep(.05,.5,nm.a)*(1.-.94*smoothstep(.64,.92,nm.a)); e=mix(e,vec3(1.,.07,.03)*(lamp*(.10+1.9*blink)+nm.a*.06),uAl*step(.02,nm.a)); c+=e*1.25;
-        if(vM>1.5&&vM<2.5){ vec2 m=vec2(vUv.x*${AM}-${AM / 2},vUv.y*ATL.y/${PX.toFixed(3)}); ${MFD.map((k, i) => `{ vec2 s=(m-vec2(${k[0].toFixed(3)},${k[1].toFixed(3)}))/vec2(${k[2].toFixed(3)},${k[3].toFixed(3)}); if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) ${i > 1 ? '' : `if(uAsc>3.5) c+=${i ? 'ahead' : 'level'}(vec2(s.x,1.-s.y),${(k[2] / k[3]).toFixed(3)})*uPow-e*1.25; else `}c+=screen(vec2(s.x,1.-s.y),${i},${(k[2] / k[3]).toFixed(3)})*uPow; }`).join(' ')} }
+        if(vM>1.5&&vM<2.5){ vec2 m=vec2(vUv.x*${AM}-${AM / 2},vUv.y*ATL.y/${PX.toFixed(3)}); ${MFD.map((k, i) => `{ vec2 s=(m-vec2(${k[0].toFixed(3)},${k[1].toFixed(3)}))/vec2(${k[2].toFixed(3)},${k[3].toFixed(3)}); if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) ${i > 1 ? '' : `if(uAsc>3.5) c+=${['(uAsc>4.5?report(A_):level(A_))', 'ahead(A_)'][i].replace(/A_/g, `vec2(s.x,1.-s.y),${(k[2] / k[3]).toFixed(3)}`)}*uPow-e*1.25; else `}c+=screen(vec2(s.x,1.-s.y),${i},${(k[2] / k[3]).toFixed(3)})*uPow; }`).join(' ')} }
         if(vM<.5) c*=smoothstep(.02,.13,dot(Ng,V));
         gl_FragColor=vec4(c,mark);
       }`

@@ -263,6 +263,74 @@ export async function score4(s) {
   const [b, p] = await Promise.all([mixdown(s, [beds4, body4, space4], { end: s.dur - .5, mute: [s.top - .03, s.top + .92], air: f => { f.setTargetAtTime(1500, s.in3 - .5, .12); f.setTargetAtTime(15500, s.in3 + .05, .25); f.setTargetAtTime(2400, s.climb + .6, .3); f.setTargetAtTime(9000, s.top + .5, .1); } }), (async () => { const A = studio(1.5, RATE); A.to(.002); bell(A, A.room(), 660, .22, 1.2); bell(A, A.G(.5), 660, .22, 1.2); return A.done(); })()]); b.ping = p; return b;
 }
 
+/* ---------- soundtrack of scene 5: a test run that ticks along, a chord that gets stuck, the break. Then all is heard backwards: the heart, the notes, the breath of a cymbal,
+   while six small feet run over the glass. A click, a zip, nothing at all; and a wave that puts everything in tune again ---------- */
+function beds5(A, s) {
+  const { G, F, loop, osc, set, bb, nb } = A, chord = (to, L) => { for (const [f, v, d] of L) osc(f < 90 ? 'sine' : 'sawtooth', f, G(v, to), d); };
+  const hum = G(0); osc('sine', 50, hum); osc('triangle', 100, G(.18, hum), 4); const air = G(0); loop(nb, F('highpass', 2600, .4, air), .7);
+  const sub = G(0), s1 = osc('sine', 34, sub), s2 = osc('sine', 51, G(.5, sub)); const roar = G(0), rf = F('lowpass', 240, .6, roar); loop(bb, rf, 1.2); const wind = G(0), wf = F('bandpass', 700, .7, wind); loop(nb, wf, .5);
+  // three chords: everything is fine, something is wrong, everything is fine and wide open
+  const w1 = G(0), l1 = F('lowpass', 600, .6, w1); chord(l1, [[73.4, .7, 0], [110, .46, -6], [146.8, .36, 6], [220, .30, -5], [277.2, .20, 6], [329.6, .15, -8]]);
+  const w2 = G(0), l2 = F('lowpass', 300, 1.1, w2); chord(l2, [[36.7, .9, 0], [55, .5, 4], [58.3, .42, -5], [110, .24, 6], [116.5, .22, -6], [155.6, .15, 5]]);
+  const w3 = G(0), l3 = F('lowpass', 900, .5, w3); chord(l3, [[73.4, .7, 0], [146.8, .42, 7], [146.8, .42, -7], [220, .32, 6], [293.7, .30, -6], [370, .26, 7], [440, .20, -9], [587.3, .12, 8]]);
+  const on = (a, b, f, g, t) => smooth(a, b, t) * (1 - smooth(f, g, t));
+  for (let n = 0, t = 0; t < s.dur; t = ++n / 20) {
+    A.to(t); const wake = smooth(.2, 1.3, t), hang = t >= s.stop - .02 && t < s.brk - .02 ? 0 : 1, wild = on(s.brk - .02, s.brk + .03, s.leap, s.land + 1.2, t), hunt = on(s.brk + .8, s.land + .6, s.fix - .02, s.fix + .10, t), ten = smooth(9.2, s.fix, t), wave = on(s.wave - .05, s.wave + .03, s.wave + .5, s.wave + 2.4, t), late = on(s.wave, s.wave + .5, s.end - .3, s.end + .5, t), pulse = .5 + .5 * sin(t * 2 * PI * .9);
+    set(hum.gain, .080 * wake * hang * (1 - .5 * hunt), hang ? .1 : .008); set(air.gain, .006 * wake * hang, .05); set(w1.gain, .125 * on(.3, 1.5, s.stop - .03, s.stop - .02, t), hang ? .15 : .006); set(l1.frequency, 420 + 420 * smooth(.6, s.stop, t), .2);
+    set(sub.gain, .50 * wild * exp(-max(t - s.brk, 0) * .55) + hunt * (.13 + .15 * pulse + .16 * ten) + .75 * wave, .05); set(s1.frequency, 34 - 5 * hunt + 10 * wave, .1); set(s2.frequency, 51 - 7 * hunt + 15 * wave, .1);
+    set(roar.gain, 1.5 * wild * exp(-max(t - s.brk, 0) * 1.1) + .10 * hunt + 1.0 * wave, .05); set(rf.frequency, 200 + 1100 * wild * exp(-max(t - s.brk, 0) * 1.6) + 900 * wave, .06); set(wind.gain, .10 * wild + .030 * hunt * (1 + .4 * sin(t * 1.9)) + .10 * wave, .08); set(wf.frequency, 600 + 700 * wild * sin(t * 2.7) * sin(t * 1.1) + 900 * wave, .08);
+    set(w2.gain, .20 * hunt * (.45 + .55 * pulse) * (1 + .5 * ten), .05); set(l2.frequency, 220 + 160 * pulse + 520 * ten * ten, .06); set(w3.gain, .155 * late * (1 - .40 * smooth(s.pass + 1.4, s.end, t)), .12); set(l3.frequency, 500 + 2700 * on(s.wave, s.wave + .8, s.pass + .6, s.end, t), .15);
+  }
+}
+function body5(A, s) {
+  const { c, play, G, F, tone, env, shot, nb, bb, room, now } = A, on = cue(A, s), relay = v => { const g = G(0), g2 = G(0); shot(nb, F('bandpass', 2300, 3, g), .05); env(g, [[0, .9 * v], [.03, .0001]]); shot(bb, F('lowpass', 260, 1, g2), .12); env(g2, [[0, 1.6 * v], [.09, .0001]]); g.connect(room()); };
+  const thump = (f, v, d) => { const t = now(), g = G(0), o = tone('sine', g, t, t + d + .1); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(24, t + d * .6); env(g, [[0, v], [d * .3, v * .6], [d, .0001]]); const g2 = G(0); shot(bb, F('lowpass', 1500, .6, g2), d, 1.6); env(g2, [[0, v * 2.8], [.12, v * 1.3], [d * .9, .0001]]); };
+  // noise made of steps, as if there were too few numbers left to describe a sound
+  const len = RATE * 4, sb = c.createBuffer(1, len, RATE), d = sb.getChannelData(0); for (let i = 0; i < len;) { const v = random() * 2 - 1, n = 5 + floor(random() * random() * 180); for (let k = 0; k < n && i < len; k++) d[i++] = v; }
+  // backwards: it swells and stops short
+  const swell = (to, f0, f1, len_, v) => { const t = now(), g = G(0, to), o = tone('triangle', g, t, t + len_ + .03); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len_); env(g, [[0, .0001], [len_, v], [len_ + .012, .0001]]); };
+  const back = t => t > s.brk + .3 && t < s.fix; for (let n = 1, b = s.beat(0); n < s.dur * 200; n++) { const t = n / 200, b1 = s.beat(t); if (floor(b1 + .62) > floor(b + .62) && !(t > s.stop && t < s.brk) && !(t > s.fix && t < s.wave)) on(t, () => { if (back(t)) for (const [q, f, a] of [[0, 54, .45], [.17, 66, .75]]) { A.to(t + q); swell(undefined, 30, f, .16, a * .8); } else play.beat(t < s.stop ? .5 : .36); }); b = b1; }
+  // the test run: a click for the squares, a note for every feature that passes
+  for (let i = 0; i < 60; i += 2) { const t = .8 + i / 60 * 2.6; if (t < s.stop - .03) on(t, () => { const g = G(0); shot(nb, F('highpass', 4300, .7, g), .02); env(g, [[0, .13], [.012, .0001]]); }); } on(.8, () => relay(.5));
+  s.ticks.forEach((m, i) => on(m, () => { play.tick(.9, true); const g = G(0, room()), t = now(); tone('triangle', g, t, t + .4).frequency.value = [587.3, 740, 880, 1108.7][i % 4]; env(g, [[0, .0001], [.006, .17], [.34, .0001]]); }));
+  // it hangs: the same thirteenth of a second again and again
+  for (let k = 0; k < 4; k++) on(s.stop + k / 13, () => { const g = G(0), f = F('lowpass', 1500, .7, g), t = now(); for (const [q, v] of [[146.8, .5], [220, .4], [277.2, .35], [329.6, .3]]) tone('sawtooth', G(v, f), t, t + .062).frequency.value = q; shot(sb, G(.10, f), .06, .8); g.gain.setValueAtTime(.17, t); g.gain.setValueAtTime(.17, t + .050); g.gain.linearRampToValueAtTime(0, t + .056); });
+  for (const [t, a, len_] of s.jerks) on(t, () => { const g = G(0), f = F('bandpass', 700 + random() * 1700, .5, g); shot(sb, f, len_ + .12, .45 + random() * .6); env(g, [[0, .75 * a], [len_ * .5, .4 * a], [len_ + .1, .0001]]); });
+  // it breaks: a blow, then the sound of a wrong answer
+  on(s.brk, () => { thump(150, 1.9, 1.7); play.down(); }); on(s.torn[1], () => thump(96, .7, 1.0)); on(s.torn[2], () => thump(74, .55, 1.1));
+  for (const [q, l] of [[.12, .20], [.40, .55]]) on(s.brk + q, () => { const g = G(0), f = F('lowpass', 1300, 1, g), t = now(); for (const x of [110, 116.5, 155.6]) tone('square', G(.34, f), t, t + l + .02).frequency.value = x; g.connect(room()); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.30, t + .008); g.gain.setValueAtTime(.30, t + l); g.gain.linearRampToValueAtTime(0, t + l + .015); });
+  for (let t = s.brk + 1.1; t < s.leap - .25; t += .46) on(t, () => play.alarm(.85)); for (let t = s.land + 1.3; t < s.fix - .25; t += 1 / .9) on(t, () => play.alarm(.34));
+  [1108.7, 880, 740, 587.3].forEach((f, i) => on(s.brk + .95 + i * .36, () => swell(room(), f * .995, f, .32, .20)));
+  for (const [t, l, v] of [[s.brk + 1.62, .6, .22], [s.leap, .8, .26], [9.15, .9, .13], [10.6, 1.0, .15], [s.fix - .06, 1.2, .18]]) on(t - l, () => { const g = G(0), f = F('highpass', 2600, .5, g), t = now(); shot(nb, f, l + .03); f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(1900, t + l); env(g, [[0, .0001], [l, v], [l + .012, .0001]]); });
+  on(s.land, () => thump(112, 1.6, .9));
+  // caught: two clear clicks, then it is pulled together to one point
+  on(s.fix, () => { relay(1.2); for (const [q, f] of [[0, 1174.7], [.07, 1760]]) { const t = now() + q, g = G(0, room()); tone('square', F('lowpass', 3200, .7, g), t, t + .06).frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.12, t + .004); g.gain.setValueAtTime(.12, t + .040); g.gain.linearRampToValueAtTime(0, t + .055); } });
+  on(s.fix + .06, () => { const l = s.pop - s.fix - .06, t = now(), g = G(0), f = F('bandpass', 400, 1.4, g), o = tone('sawtooth', f, t, t + l + .02), g2 = G(0), f2 = F('bandpass', 600, .8, g2); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(3200, t + l); f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(5200, t + l); env(g, [[0, .02], [l * .97, .55], [l + .005, .0001]]); shot(nb, f2, l + .02); f2.frequency.setValueAtTime(500, t); f2.frequency.exponentialRampToValueAtTime(8000, t + l); env(g2, [[0, .01], [l * .97, .7], [l + .005, .0001]]); });
+  on(s.pop, () => { const t = now(), g = G(0); tone('sine', g, t, t + .05).frequency.value = 2637; env(g, [[0, .5], [.035, .0001]]); });
+  // the wave
+  on(s.wave, () => { const t = now(), g = G(0), o = tone('sine', g, t, t + 3.2); o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(29, t + 1.5); env(g, [[0, 1.7], [.5, 1.1], [3.0, .0001]]); thump(130, 1.2, 1.5); });
+  [293.7, 440, 587.3, 740, 880, 1174.7, 1480].forEach((f, i) => on(s.wave + .10 + i * .082, () => bell(A, room(), f, .13 + .016 * i, 1.5)));
+  on(s.pass, () => { relay(.7); bell(A, room(), 880, .40, 1.8); bell(A, G(.45), 880, .40, 1.8); }); on(s.pass + .13, () => { bell(A, room(), 1174.7, .46, 2.6); bell(A, G(.5), 1174.7, .46, 2.6); });
+}
+function space5(A, s) {
+  const { c, play, G, F, shot, env, nb, bb, pan, tone, now, room } = A, on = cue(A, s);
+  // six feet: on the planet far away, then on the glass right in front of the face
+  let p = null, due = 0; for (let n = 1; n < s.fix * 200; n++) { const t = n / 200, q = s.bug(t); if (!q.go || (t > s.leap - .05 && t < s.land)) { p = null; continue; } if (t < due) continue; due = t + (q.far ? .046 : .034) * (.7 + random() * .6); on(t, () => { if (!p) { p = pan(q.x * 1.6, .35, q.far ? -3.2 : -1.1); p.connect(room()); } const g = G(0, p); shot(nb, F('bandpass', (q.far ? 3200 : 2500) + random() * 2600, 9, g), .03); env(g, [[0, (q.far ? 1.5 : 3.4) * (.5 + random() * .5)], [.016, .0001]]); }); }
+  // it chirps while it sits and looks
+  for (const t of [6.72, 8.42, 8.60, 9.36, 10.16, 11.05]) on(t, () => { const P = pan(s.bug(t).x * 1.6, .35, -1.1); P.connect(room()); for (let i = 0; i < 4; i++) { const a = now() + i * .034, g = G(0, P), o = tone('triangle', g, a, a + .03); o.frequency.setValueAtTime(2500 + i * 170, a); o.frequency.exponentialRampToValueAtTime(3500 + i * 120, a + .022); g.gain.setValueAtTime(.0001, a); g.gain.linearRampToValueAtTime(.16, a + .006); g.gain.linearRampToValueAtTime(.0001, a + .026); } });
+  // the leap: wings that buzz louder and higher as they come, and fold away on the glass
+  on(s.leap - .08, () => { const P = pan(-.5, .3, -7), t = now(), l = s.land - s.leap + .08, v = G(0, P), am = c.createGain(), g = G(.5, v), f = F('bandpass', 700, .8, g); am.gain.value = .5; am.connect(g.gain); tone('square', am, t, t + l + .6).frequency.value = 43; for (const x of [1, 1.043]) { const o = tone('sawtooth', f, t, t + l + .6); o.frequency.setValueAtTime(150 * x, t); o.frequency.exponentialRampToValueAtTime(236 * x, t + l); o.frequency.exponentialRampToValueAtTime(128 * x, t + l + .45); } f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(1500, t + l); env(v, [[0, .02], [l * .6, .5], [l, 3.0], [l + .16, 1.3], [l + .5, .0001]]); if (P.positionX) { P.positionX.linearRampToValueAtTime(.4, t + l); P.positionY.linearRampToValueAtTime(.4, t + l); P.positionZ.linearRampToValueAtTime(-1.1, t + l); } });
+  for (const h of s.hits) on(h.t, () => play.crack(h.x, .3, 1.35)); on(s.land + .12, () => play.creak(.9)); for (const x of [-.4, .4]) on(s.brk + .02, () => play.crack(x, .2, .8)); for (let t = s.brk + .4; t < s.leap; t += .4 + random() * .6) on(t, () => play.creak(.7)); for (let t = s.land + 1.4; t < s.fix - .4; t += 1.3 + random()) on(t, () => play.creak(.35));
+  for (const q of s.passes) { const v = abs(q.v), d = clamp(16 / v, .32, 1.1), t = q.t - d; if (!(q.t > s.fix - .2 && t < s.wave)) on(t, () => play.whoosh(q.x, q.y, q.s, v)); }
+  // the wave goes past on both sides, the pieces fall into their places, and every planet that is whole gives its note
+  on(s.wave + .02, () => { for (const x of [-1, 1]) { const P = pan(x * .3, .2, -2), g = G(0, P), f = F('bandpass', 400, .8, g), t = now(); shot(nb, f, 2.2); f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(5200, t + .55); f.frequency.exponentialRampToValueAtTime(500, t + 2.1); env(g, [[0, .0001], [.05, 1.6], [.55, 2.6], [2.1, .0001]]); if (P.positionX) { P.positionX.linearRampToValueAtTime(x * 4, t + .8); P.positionZ.linearRampToValueAtTime(5, t + 1.6); } } });
+  const five = []; for (let i = 0; i < 46; i++) { const u = random(), t = s.wave + .75 + u * u * 1.9; on(t, () => { const k = i % 5, P = five[k] || (five[k] = (() => { const q = pan([-1.8, -.7, .2, 1.1, 2][k], .4, -1.8); q.connect(room()); return q; })()), g = G(0, P); shot(nb, F('bandpass', 2300 + random() * 4200, 26, g), .09); env(g, [[0, 3.2 * (.4 + .6 * random()) * (1 - .6 * u)], [.03 + random() * .05, .0001]]); }); }
+  s.homes.forEach((t, i) => on(t, () => { const P = pan([-.4, 1, 2][i], .4, -2.2); P.connect(room()); bell(A, P, [440, 587.3, 740][i], .26, 1.8); }));
+}
+export async function score5(s) {
+  const [b, p] = await Promise.all([mixdown(s, [beds5, body5, space5], { end: s.dur - .4, mute: [s.pop + .05, s.wave - .042], air: f => { f.setTargetAtTime(1300, s.stop, .012); f.setValueAtTime(15500, s.brk - .004); f.setTargetAtTime(8500, s.land + .8, .4); f.setValueAtTime(15500, s.fix - .01); } }), (async () => { const A = studio(1.2, RATE); A.to(.002); bell(A, A.room(), 1174.7, .16, .5); bell(A, A.G(.6), 1174.7, .16, .4); return A.done(); })()]); b.ping = p; return b;
+}
+
 /* ---------- the player: one buffer, kept in step with the picture ---------- */
 export function makePlayer(o) {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const c = new AC({ latencyHint: 'balanced' }), out = c.createGain(); out.gain.value = 0; out.connect(c.destination); if (c.suspend) c.suspend().catch(() => {});
