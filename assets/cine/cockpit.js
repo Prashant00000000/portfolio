@@ -189,7 +189,7 @@ export async function makeCockpit(R, o) {
   const U = {
     tNm: { value: at.n }, tEm: { value: at.e }, tDisk: o.tDisk, tN: o.tN, tCr: { value: gt.crack }, tFr: gt.frost, tSc: { value: gt.scratch }, uKx: { value: 1 },
     uVPS: { value: new T.Matrix4() }, uEye: { value: V(0, 0, 0) }, uL: { value: V(0, 0, -1) }, uLC: { value: new T.Color(1, .7, .4) }, uAmb: { value: new T.Color(.012, .014, .02) },
-    uAl: { value: 0 }, uT: { value: 0 }, uPow: { value: 1 }, uFrost: { value: 0 }, uCrack: { value: 0 }, uOrb: { value: V(40, 0, 1) }, uTrail: { value: Array.from({ length: 24 }, () => new T.Vector2(99, 99)) }, uPulse: { value: new T.Vector2(0, 1) }, uIce: { value: 1 }, uHud: { value: 1 }, uAsc: { value: -1 }, uVel: { value: -1 }
+    uAl: { value: 0 }, uT: { value: 0 }, uPow: { value: 1 }, uFrost: { value: 0 }, uCrack: { value: 0 }, uOrb: { value: V(40, 0, 1) }, uTrail: { value: Array.from({ length: 24 }, () => new T.Vector2(99, 99)) }, uPulse: { value: new T.Vector2(0, 1) }, uIce: { value: 1 }, uHud: { value: 1 }, uAsc: { value: -1 }, uVel: { value: -1 }, uRain: { value: 0 }
   };
   const common = `precision highp float; precision highp sampler3D; ${GLASS_GL}
     uniform sampler2D tNm,tEm,tDisk; uniform mat4 uVPS; uniform vec3 uEye,uL,uLC,uAmb; uniform float uAl,uT,uPow,uHud;
@@ -202,6 +202,14 @@ export async function makeCockpit(R, o) {
       uniform vec3 uOrb; uniform float uAsc,uVel; uniform vec2 uTrail[24],uPulse; varying vec3 vP,vN; varying vec2 vUv; varying float vM;
       const vec2 ATL=vec2(${AW}.,${AH}.);
       float ln(float d, float w){ return smoothstep(w+fwidth(d),w,abs(d)); }
+      // artificial horizon: pitch, bank, and the ground running by
+      vec3 level(vec2 q, float asp){ vec2 p=(q-.5)*vec2(asp,1.); vec3 c=vec3(.010,.008,.006), am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.);
+        float cr=cos(uOrb.y), sr=sin(uOrb.y); vec2 e=vec2(p.x*cr+p.y*sr,-p.x*sr+p.y*cr); float y=e.y+uOrb.x*.95; c+=mix(am*.10,ice*.13,smoothstep(-.004,.004,y))+ice*.9*ln(y,.005); float v=y/.15, id=floor(v+.5); if(abs(id)>.5&&abs(id)<5.5) c+=am*.55*ln((v-id)*.15,.0035)*step(abs(e.x),.09+.06*mod(abs(id)+1.,2.));
+          if(y<-.02){ float z=.075/-y; c+=am*.22*(ln(fract(z*1.6+uOrb.z)-.5,.045)+ln(fract(e.x*z*4.+.5)-.5,.045))*smoothstep(-.02,-.14,y); } c+=ice*(ln(p.y,.007)*step(.09,abs(p.x))*step(abs(p.x),.23)+smoothstep(.020,.011,length(p)))*1.7; return c; }
+      // what lies ahead, seen from the side: the ground, and the height at which the ship will fly over it
+      vec3 ahead(vec2 q, float asp){ vec3 c=vec3(.010,.008,.006), am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.); float u=clamp(q.x,0.,1.)*21.98+clamp(uVel,0.,1.), f=fract(u), w=fwidth(q.y)+1e-4; int i=int(u); vec2 a=uTrail[i], b=uTrail[i+1], h=mix(a,b,f); float sl=(b.x-a.x)*22./asp, d=(q.y-h.x)/sqrt(1.+sl*sl);
+        c+=am*(.09+.34*exp(d*8.))*step(d,0.)+am*1.25*smoothstep(.012+w,.010,abs(d))+am*.07*(ln(fract(q.x*8.)-.5,.02)+ln(fract(q.y*4.)-.5,.02));
+        c+=ice*.75*smoothstep(.008+w,.006,abs(q.y-h.y))*step(.45,fract(q.x*16.-uT*1.5)); float s=length((q-vec2(.035,uTrail[0].y))*vec2(asp,1.)); return c+ice*(smoothstep(.060,.042,s)*2.+.4*exp(-s*s*150.)); }
       vec3 screen(vec2 q, int k, float asp){    // live pictures on the three displays; q: 0..1, y up
         vec2 p=(q-.5)*vec2(asp,1.); vec3 c=vec3(.010,.008,.006); vec3 am=vec3(1.,.55,.20), ice=vec3(.55,.82,1.);
         if(k==0&&uAsc>2.5){ // the giant star and the skills that circle it; later the shock ring and what it leaves behind
@@ -245,7 +253,7 @@ export async function makeCockpit(R, o) {
         if(vM>1.5&&vM<2.5){ float v=vUv.y*ATL.y/383.*.3726; c+=alb*warm*uPow*(1.9*exp(-v*15.)+.30*exp(-v*4.))*(.35+.65*max(N.y+.25,0.)); }
         // backlit labels, lamps and displays
         float blink=step(.5,fract(uT*1.7)); vec3 e=em.rgb*em.rgb*uPow; float lamp=smoothstep(.05,.5,nm.a)*(1.-.94*smoothstep(.64,.92,nm.a)); e=mix(e,vec3(1.,.07,.03)*(lamp*(.10+1.9*blink)+nm.a*.06),uAl*step(.02,nm.a)); c+=e*1.25;
-        if(vM>1.5&&vM<2.5){ vec2 m=vec2(vUv.x*${AM}-${AM / 2},vUv.y*ATL.y/${PX.toFixed(3)}); ${MFD.map((k, i) => `{ vec2 s=(m-vec2(${k[0].toFixed(3)},${k[1].toFixed(3)}))/vec2(${k[2].toFixed(3)},${k[3].toFixed(3)}); if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) c+=screen(vec2(s.x,1.-s.y),${i},${(k[2] / k[3]).toFixed(3)})*uPow; }`).join(' ')} }
+        if(vM>1.5&&vM<2.5){ vec2 m=vec2(vUv.x*${AM}-${AM / 2},vUv.y*ATL.y/${PX.toFixed(3)}); ${MFD.map((k, i) => `{ vec2 s=(m-vec2(${k[0].toFixed(3)},${k[1].toFixed(3)}))/vec2(${k[2].toFixed(3)},${k[3].toFixed(3)}); if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) ${i > 1 ? '' : `if(uAsc>3.5) c+=${i ? 'ahead' : 'level'}(vec2(s.x,1.-s.y),${(k[2] / k[3]).toFixed(3)})*uPow-e*1.25; else `}c+=screen(vec2(s.x,1.-s.y),${i},${(k[2] / k[3]).toFixed(3)})*uPow; }`).join(' ')} }
         if(vM<.5) c*=smoothstep(.02,.13,dot(Ng,V));
         gl_FragColor=vec4(c,mark);
       }`
@@ -257,7 +265,7 @@ export async function makeCockpit(R, o) {
   const glass = new T.Mesh(gg, new T.ShaderMaterial({
     uniforms: U, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
     vertexShader: `varying vec3 vP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: common + `uniform sampler2D tCr,tFr,tSc; uniform float uFrost,uCrack,uIce; varying vec3 vP;
+    fragmentShader: common + `uniform sampler2D tCr,tFr,tSc; uniform float uFrost,uCrack,uIce,uRain; varying vec3 vP;
       void main(){
         vec3 d=normalize(vP-uEye); vec2 g=glassUV(uEye,d), pm=g*vec2(${GW.toFixed(2)},${GL.toFixed(2)}); vec2 f=texture2D(tSc,g).rg; vec4 k=texture2D(tCr,g); vec3 c=vec3(0.); float al=0.;
         // where the light comes through the glass
@@ -270,6 +278,11 @@ export async function makeCockpit(R, o) {
         if(uFrost>0.){ vec2 gc=clamp(g,vec2(.002,.012),vec2(.998,.988)), q=vec2(gc.x,gc.y*.5+.5); float dep=clamp((uFrost-texture2D(tFr,vec2(gc.x,gc.y*.5)).r)/.13,0.,1.);
           if(dep>0.){ float C=texture2D(tFr,q).r, M=textureLod(tFr,q,2.6).r, cry=C*smoothstep(0.,.22,dep), milk=M*smoothstep(.1,1.,dep); vec2 gr=vec2(texture2D(tFr,q+vec2(0.001172,0.)).r-C,texture2D(tFr,q+vec2(0.,0.001042)).r-C); float fac=max(dot(gr,w)/max(length(w),.02),0.);
             float body=cry*.62+milk*.30; c+=ice*body*uIce*.10+mix(ice,vec3(1.),.4)*uLC*(body*(.42*glow+.030)+fac*dep*(1.1*glow+.05))*on+vec3(1.,.09,.05)*(body+fac)*beacon(vP)*.30; al=clamp(cry*.42+milk*.55,0.,.8); } }
+        // rain: drops that sit on the glass, and some that the wind drives up it. Each one is a tiny lens that shows the view upside down
+        if(uRain>.003){ vec3 o=vec3(0.); for(int i=0;i<3;i++){ float f=i==0?19.:i==1?37.:68., run=i==0?1.:0.; vec2 z=pm*vec2(f,f*mix(1.,.30,run)); z.x+=float(i)*3.7; float col=fract(sin(floor(z.x)*12.9898+4.1)*43758.5453); z.y-=run*uT*(1.1+1.9*col); vec2 id=floor(z), q=z-id-.5, r=fract(sin(vec2(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)))+float(i)*7.)*43758.5453);
+            float age=fract(r.x*9.+uT*(.30+.45*r.y)), on=step(r.y,uRain*(run>.5?.34:i==1?.40:.30)), s=mix((.15+.24*r.x)*smoothstep(0.,.10,age)*smoothstep(1.,.55,age),.17+.10*r.x,run); q-=(r.yx-.5)*(1.-2.*s)*.85; q.y/=mix(1.,.30,run); q.x+=run*.10*sin(z.y*9.+r.x*6.); float l=length(q)/max(s,.001), m=smoothstep(1.,.80,l)*on; if(m>o.z) o=vec3(q/max(s,.001),m);
+            if(run>.5&&q.y<0.){ float tr=smoothstep(s*.42,s*.20,abs(q.x))*smoothstep(-1.5,-.1,q.y)*on*.45; if(tr>o.z) o=vec3(q.x/s*1.6,0.,tr); } }
+          if(o.z>.01){ vec4 pr=uVPS*vec4(d,0.); vec2 u=.5+pr.xy/max(pr.w,.01)*.28-o.xy*vec2(.28,.40); vec3 see=textureLod(tDisk,clamp(u,.02,.98),1.).rgb; float e=dot(o.xy,o.xy); vec2 to=normalize(lp-pm+1e-4); see=see*(1.35-.95*e*e)+uLC*(.20*pow(max(dot(o.xy,to),0.),5.)+.35*smoothstep(.45,.0,length(o.xy-to*.45)))*(.25+glow); c=c*(1.-o.z*.9)+see*o.z*.9; al=max(al,o.z*(.55+.35*e)); } }
         // cracks
         vec2 ct=crackT(g), cr=k.ba*smoothstep(ct,ct+.03,vec2(uCrack)), fr2=smoothstep(vec2(.10),vec2(0.),uCrack-ct)*step(ct,vec2(uCrack)); float l=max(cr.x,cr.y), fresh=cr.x>cr.y?fr2.x:fr2.y; c+=(uLC*(glow*2.4+.20)*on+ice*.16+vec3(1.,.08,.04)*beacon(vP)*.5)*l*(1.+fresh*2.5); al=max(al,l*.35);
         // lamps and displays mirrored in the glass: upside down, soft, fading upwards

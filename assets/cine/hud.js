@@ -23,7 +23,7 @@ export function makeHud(o) {
         if(uGl>0.&&p!=4){ float t=floor(uT*24.), b=floor(w.y*46.); w.x+=(h(b+t*3.1)-.5)*.10*uGl*step(.72,h(b*1.7+t)); }
         vF=aB.xy+q*aB.zw; vQ=q; vC=aC; vK=aD.w; gl_Position=${bars ? 'vec4(w,1.,1.)' : 'projectionMatrix*viewMatrix*uM[p]*vec4(w,0.,1.)'}; }`,
     fragmentShader: `precision highp float; uniform sampler2D tF; uniform float uT,uBlur,uOn,uGl; varying vec2 vF,vQ; varying vec4 vC; varying float vK;
-      void main(){ float a; if(vK>2.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); float s=smoothstep(0.,5.,min(e.x,e.y)); gl_FragColor=vec4(vC.rgb*s,vC.a*s); return; } if(vK>1.5){ vec2 e=vQ*2.-1.; float r=max(1.-dot(e,e),0.); gl_FragColor=vec4(0.,0.,0.,r*r*(3.-2.*r)*vC.a); return; } if(vK>.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); a=min(clamp(e.y*1.2,0.,1.),1.); } else { float d=texture2D(tF,vF).r, w=max(fwidth(d)*.75,.012)+uBlur*.42; a=smoothstep(.5-w,.5+w,d-uBlur*.06)+smoothstep(.12,.55,d)*.20*(1.-uBlur); }
+      void main(){ float a; if(vK<-.5){ gl_FragColor=vec4(0.,0.,0.,smoothstep(.02,.46,texture2D(tF,vF).r)*vC.a); return; } if(vK>2.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); float s=smoothstep(0.,5.,min(e.x,e.y)); gl_FragColor=vec4(vC.rgb*s,vC.a*s); return; } if(vK>1.5){ vec2 e=vQ*2.-1.; float r=max(1.-dot(e,e),0.); gl_FragColor=vec4(0.,0.,0.,r*r*(3.-2.*r)*vC.a); return; } if(vK>.5){ vec2 e=min(vQ,1.-vQ)/max(fwidth(vQ),1e-5); a=min(clamp(e.y*1.2,0.,1.),1.); } else { float d=texture2D(tF,vF).r, w=max(fwidth(d)*.75,.012)+uBlur*.42; a=smoothstep(.5-w,.5+w,d-uBlur*.06)+smoothstep(.12,.55,d)*.20*(1.-uBlur); }
         float line=${bars ? '1.' : '.94+.06*sin(gl_FragCoord.y*1.6-uT*9.)'}, fl=${bars ? '1.' : '(.94+.06*sin(uT*47.)*sin(uT*31.))'}; a*=vC.a*line*fl${bars ? '' : '*uOn'}*(1.-uBlur*.45); if(a<.002) discard; gl_FragColor=vec4(vC.rgb*a,0.); }`
   });
   const holo = new T.Mesh(g, mk(false)), cap = new T.Mesh(g, mk(true)); holo.renderOrder = 20; cap.renderOrder = 41; holo.frustumCulled = cap.frustumCulled = false;
@@ -40,8 +40,8 @@ export function makeHud(o) {
   return {
     holo, cap, ring, U, rU,
     begin() { n = 0; },
-    // text on panel p; x, y = left end and middle line; s = letter size
-    text(p, str, x, y, s, col, a = 1, al = 0, asp = 1) { const st = s * ADV * asp; let px = x - (al === 1 ? str.length * st : al === .5 ? str.length * st / 2 : 0) + st / 2; for (const e of str) { const i = idx[e]; if (i !== undefined) put(p, px, y, s * CW / 64 * asp, s * CH / 64, (i % COLS) / COLS, (Math.floor(i / COLS) + 1) / ROWS, 1 / COLS, -1 / ROWS, col, a, 0, 0); px += st; } return px - st / 2; },
+    // text on panel p; x, y = left end and middle line; s = letter size; without a colour: only the dark edge that goes under a text
+    text(p, str, x, y, s, col, a = 1, al = 0, asp = 1) { const st = s * ADV * asp; let px = x - (al === 1 ? str.length * st : al === .5 ? str.length * st / 2 : 0) + st / 2; for (const e of str) { const i = idx[e]; if (i !== undefined) put(p, px, y, s * CW / 64 * asp, s * CH / 64, (i % COLS) / COLS, (Math.floor(i / COLS) + 1) / ROWS, 1 / COLS, -1 / ROWS, col || [0, 0, 0], a, 0, col ? 0 : -1); px += st; } return px - st / 2; },
     line(p, x0, y0, x1, y1, w, col, a = 1) { put(p, x0, y0, Math.hypot(x1 - x0, y1 - y0), w, 0, 0, 0, 0, col, a, Math.atan2(y1 - y0, x1 - x0), 1); },
     // a soft dark patch behind the text
     shade(p, x, y, w, h, a) { if (a > .004) put(p, x, y, w, h, 0, 0, 0, 0, [0, 0, 0], a, 0, 2); },

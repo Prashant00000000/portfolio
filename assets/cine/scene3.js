@@ -82,9 +82,9 @@ export async function makeScene3(E, o) {
   const st = { t: 0, r: 0, rate: 1, beat: 0, clock: 0, k: 1 };
 
   /* ---------- pointing at a star ---------- */
-  const P = { x: 0, y: 0, on: false, pin: -1, cand: -1, held: 0, hot: -1, k: 0, show: -1, cx: 0, cy: 0, moved: false, used: false, stay: 0 };      // cx, cy: where the pointer was when it caught the star; stay: 1 while somebody explores the chart, then slowly 0
+  const P = { x: 0, y: 0, on: false, pin: -1, cand: -1, held: 0, hot: -1, k: 0, show: -1, cx: 0, cy: 0, moved: false, used: false, stay: 0, idle: 0 };      // idle: seconds since the pointer moved; after 20 the ride goes on by itself; cx, cy: where the pointer was when it caught the star; stay: 1 while somebody explores the chart, then slowly 0
   function choose(t, dt) {
-    if (t < HALT + .6) { P.used = false; P.stay = 0; } else if (P.hot >= 0 || (P.used && P.moved)) { P.used = true; P.stay = 1; } else P.stay = max(P.stay - dt / 2.4, 0); P.moved = false;
+    P.idle = P.moved ? 0 : P.idle + dt; if (t < HALT + .6) { P.used = false; P.stay = 0; } else if (P.idle < 20 && (P.hot >= 0 || (P.used && P.moved))) { P.used = true; P.stay = 1; } else P.stay = max(P.stay - dt / 2.4, 0); P.moved = false;
     const css = E.cv.clientHeight / E.H || 1, ok = t > FIRST && t < END + .3; const fly = t < HALT; let best = -1, bd = (P.touch || fly ? 46 : 34) ** 2;
     if (ok && P.on) { const x = P.x * E.W / 2, y = P.y * E.H / 2; ST.forEach((s, i) => { if (!s.named || s.on < .5 || t < s.arr) return; const d = ((s.sx - x) ** 2 + (s.sy - y) ** 2) * css * css * (i === P.hot ? .55 : 1); if (d < bd) { bd = d; best = i; } }); }
     if (fly && ok && P.on && P.hot >= 0 && ST[P.hot].on >= .5 && ((P.x - P.cx) * E.W / 2) ** 2 + ((P.y - P.cy) * E.H / 2) ** 2 < (24 / css) ** 2) best = P.hot;      // a caught star may fly on: it is held until the pointer moves
@@ -168,11 +168,11 @@ export async function makeScene3(E, o) {
   const api = {
     dur: DUR, S, st, bh: w, w, ck, hud, db, hits: [], name: 'Skills Galaxy', poster: false, at: { x: .5, y: .1 }, heavy: 5.35, warm: [1.5, 4.5, 8.2, 14.4], posterT: [1.2, .30], mats: [...w.materials], extra: [[E.scene, E.cam], db.scene], stars: ST, figures: CON,
     beatAt: t => at(beat, t), clockAt: t => t, score: { pull: PULL, esc: ESC, fall: FALL, core: CORE, nova: NOVA, hit: HIT, halt: HALT, ready: READY, swell: t => beatOf(t), snaps: CON.map(c => ({ t: c.sn, tp: c.tp, x: c.side })), falls: ST.filter(s => s.named).map(s => ({ t: s.arr, x: CON[s.c].side, k: s.kd })) },
-    begin(g) { opt.gentle = !!g; api.poster = false; build(); Object.assign(P, { on: false, pin: -1, cand: -1, hot: -1, k: 0, show: -1, used: false, stay: 0 }); for (const s of ST) s.f = 0; api.settle(0); },
+    begin(g) { opt.gentle = !!g; api.poster = false; build(); Object.assign(P, { on: false, pin: -1, cand: -1, hot: -1, k: 0, show: -1, used: false, stay: 0, idle: 0 }); for (const s of ST) s.f = 0; api.settle(0); },
     // the flight slows down while a star is looked at
-    pace: t => mix(1, t > HALT + .6 ? .045 : .20, max(smooth(.15, .8, P.k), smooth(0, .4, P.stay))),
+    pace: t => mix(1, t > HALT + .6 ? .045 : .20, max(P.idle < 20 ? smooth(.15, .8, P.k) : 0, smooth(0, .4, P.stay))),
     // the pointer, -1..1 from the middle of the page (up is positive); tap() holds on to a star until something else is touched
-    point(x, y) { P.touch = false; if (x == null) { P.on = false; return; } if (abs(x - P.x) + abs(y - P.y) > .002) P.moved = true; P.x = x; P.y = y; P.on = true; }, tap(x, y) { P.touch = true; P.x = x; P.y = y; P.on = true; let best = -1, bd = 46 ** 2; const c = E.cv.clientHeight / E.H; ST.forEach((s, i) => { if (!s.named || s.on < .5 || st.t < s.arr) return; const d = ((s.sx - x * E.W / 2) ** 2 + (s.sy - y * E.H / 2) ** 2) * c * c; if (d < bd) { bd = d; best = i; } }); P.on = false; P.pin = best === P.pin ? -1 : best; return P.pin >= 0; }, get hot() { return P.hot; }, get hotStar() { return P.hot < 0 ? null : ST[P.hot]; },
+    point(x, y) { P.touch = false; if (x == null) { P.on = false; return; } if (abs(x - P.x) + abs(y - P.y) > .002) P.moved = true; P.x = x; P.y = y; P.on = true; }, tap(x, y) { P.touch = P.moved = true; P.x = x; P.y = y; P.on = true; let best = -1, bd = 46 ** 2; const c = E.cv.clientHeight / E.H; ST.forEach((s, i) => { if (!s.named || s.on < .5 || st.t < s.arr) return; const d = ((s.sx - x * E.W / 2) ** 2 + (s.sy - y * E.H / 2) ** 2) * c * c; if (d < bd) { bd = d; best = i; } }); P.on = false; P.pin = best === P.pin ? -1 : best; return P.pin >= 0; }, get hot() { return P.hot; }, get hotStar() { return P.hot < 0 ? null : ST[P.hot]; },
     layout() {
       const a = E.asp; port = a < 1; const px = a > 2.2 * .96 / .985 ? 2.2 * .96 / a : port ? .955 : .985, py = port ? .87 : min(.96, a * px / 2.2); E.setBars(px, py); base.cap = !port && min(.034, (1 - py) * .30) * E.cv.clientHeight / 2 >= 6.5;
       base.k = clamp(1.05 / a, 1, 1.95); base.x = clamp(.466 * base.k * a * px / (.466 * 1.778 * .985), .40, 1); base.fwd = port ? .35 : .35 + .20 * clamp((1 - base.x) / .25); ck.group.scale.set(base.x, 1, 1); ck.U.uKx.value = base.x;

@@ -19,7 +19,7 @@ const DRIFT = [{ t0: 3.9, t1: 7.4, a: [-1.02, -.02, -.80], b: [.98, .62, -.62], 
 
 export function makeDebris(E, o) {
   const R = E.R, V = (x, y, z) => new T.Vector3(x, y, z), rnd = rng(77), low = () => o.opt.gentle;
-  const pieces = o.rocks || ROCKS, drift = o.drift || DRIFT, all = [...pieces.map(r => ({ ...r })), ...o.hits.map((h, i) => ({ t: h.t, hit: h, v: 24 + i * 5, s: .20 + i * .05, k: 1, h: 0 })), ...drift.map(d => ({ ...d, drift: 1, h: 0 }))].map((r, i) => ({ ...r, seed: 3.7 + i * 1.93, ax: V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(), w: (r.drift ? .5 : .8 + rnd() * 2.2) * (rnd() < .5 ? -1 : 1), ph: rnd() * 6 }));
+  const Z0 = o.depth || .99995, pieces = o.rocks || ROCKS, drift = o.drift || DRIFT, all = [...pieces.map(r => ({ ...r })), ...o.hits.map((h, i) => ({ t: h.t, hit: h, v: 24 + i * 5, s: .20 + i * .05, k: 1, h: 0 })), ...drift.map(d => ({ ...d, drift: 1, h: 0 }))].map((r, i) => ({ ...r, seed: 3.7 + i * 1.93, ax: V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(), w: (r.drift ? .5 : .8 + rnd() * 2.2) * (rnd() < .5 ? -1 : 1), ph: rnd() * 6 }));
 
   /* ---------- the little pictures: 8 tiles, each one shape seen from the right side, lit by the disk ---------- */
   let TS = 256; const rt = new T.WebGLRenderTarget(TS * TW, TS * TH, { type: T.HalfFloatType, format: T.RGBAFormat, depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
@@ -70,7 +70,7 @@ export function makeDebris(E, o) {
   const sU = { tT: { value: rt.texture }, uRes: { value: new T.Vector2(1, 1) }, uPic: { value: new T.Vector4(-1, -1, 1, 1) } };
   const smat = (mode) => new T.ShaderMaterial({ ...ADD, uniforms: sU, depthTest: mode < 2,
     // aA: centre now and centre when the shutter opened (px) · aB: size now, size then, focus blur (px), strength · aC: tile, turn, brightness
-    vertexShader: `uniform vec2 uRes; attribute vec4 aA,aB,aC; varying vec2 vP; varying vec4 vA,vB,vC; void main(){ vec2 d=aA.xy-aA.zw; float l=length(d); vec2 u=l>.5?d/l:vec2(1.,0.), v=vec2(-u.y,u.x); float r=max(aB.x,aB.y)+aB.z*1.6+2.; vec2 m=(aA.xy+aA.zw)*.5, p=m+u*position.x*(l*.5+r)+v*position.y*r; vP=p; vA=aA; vB=aB; vC=aC; gl_Position=vec4(p/uRes*2.,.99995,1.); }`,
+    vertexShader: `uniform vec2 uRes; attribute vec4 aA,aB,aC; varying vec2 vP; varying vec4 vA,vB,vC; void main(){ vec2 d=aA.xy-aA.zw; float l=length(d); vec2 u=l>.5?d/l:vec2(1.,0.), v=vec2(-u.y,u.x); float r=max(aB.x,aB.y)+aB.z*1.6+2.; vec2 m=(aA.xy+aA.zw)*.5, p=m+u*position.x*(l*.5+r)+v*position.y*r; vP=p; vA=aA; vB=aB; vC=aC; gl_Position=vec4(p/uRes*2.,${Z0},1.); }`,
     fragmentShader: `precision highp float; uniform sampler2D tT; uniform vec2 uRes; uniform vec4 uPic; varying vec2 vP; varying vec4 vA,vB,vC;
       void main(){ vec2 n=vP/uRes*2.; bool in_=n.x>uPic.x&&n.x<uPic.z&&n.y>uPic.y&&n.y<uPic.w; ${mode === 0 ? 'if(!in_) discard;' : mode === 1 ? 'if(in_||n.y<uPic.y) discard;' : ''}
         float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), ca=cos(vC.y), sa=sin(vC.y); vec4 s=vec4(0.); vec2 tl=vec2(mod(vC.x,${TW}.),floor(vC.x/${TW}.));
@@ -85,7 +85,7 @@ export function makeDebris(E, o) {
     vertexShader: `uniform float uLen,uDist,uA; uniform mat4 uF; uniform vec2 uRes; uniform vec3 uLC,uL; attribute vec4 aR; varying vec2 vQ; varying vec4 vC; varying float vL;
       void main(){ vec3 b=vec3(26.,15.,46.), p=vec3((aR.x-.5)*b.x,(aR.y-.5)*b.y,mod(aR.z*b.z+uDist*(.75+.5*aR.w),b.z)-b.z); if(length(p.xy)<1.1) p.xy*=1.1/max(length(p.xy),.05); vec3 q=p-vec3(0.,0.,uLen*(.75+.5*aR.w)); mat4 M=projectionMatrix*viewMatrix*uF; vec4 a=M*vec4(p,1.), c=M*vec4(q,1.); if(a.w<.35||c.w<.35){ gl_Position=vec4(2.,2.,2.,1.); return; }
         vec2 s0=a.xy/a.w*uRes*.5, s1=c.xy/c.w*uRes*.5, d=s0-s1; float l=length(d); vec2 u=l>.01?d/l:vec2(1.,0.), v=vec2(-u.y,u.x); float sz=(.006+.016*aR.w*aR.w)*projectionMatrix[1][1]*uRes.y*.5/a.w, w=max(sz,.75), k=min(sz/w,1.)*w/(w+l*.35); vec2 g=(s0+s1)*.5+u*position.x*(l*.5+w)+v*position.y*w; vQ=position.xy; vL=(l*.5)/w;
-        float fw=max(dot(normalize(p),-uL),0.), ph=.35+2.2*pow(max(dot(normalize((uF*vec4(p,0.)).xyz),uL),0.),8.); vC=vec4(uLC*ph*(aR.w>.72?vec3(.62,.85,1.15):vec3(1.,.82,.62)),0.)*k*uA*smoothstep(-46.,-30.,p.z)*smoothstep(-.6,-3.,p.z); gl_Position=vec4(g/uRes*2.,.99996,1.); }`,
+        float fw=max(dot(normalize(p),-uL),0.), ph=.35+2.2*pow(max(dot(normalize((uF*vec4(p,0.)).xyz),uL),0.),8.); vC=vec4(uLC*ph*(aR.w>.72?vec3(.62,.85,1.15):vec3(1.,.82,.62)),0.)*k*uA*smoothstep(-46.,-30.,p.z)*smoothstep(-.6,-3.,p.z); gl_Position=vec4(g/uRes*2.,${o.depth ? o.depth + .0005 : .99996},1.); }`,
     fragmentShader: `precision highp float; uniform vec4 uPic; uniform vec2 uRes; varying vec2 vQ; varying vec4 vC; varying float vL; void main(){ vec2 n=gl_FragCoord.xy/uRes*2.-1.; if(n.x<uPic.x||n.x>uPic.z||n.y>uPic.w||n.y<uPic.y) discard; vec2 q=vec2(max(abs(vQ.x)*(vL+1.)-vL,0.),vQ.y); float a=exp(-dot(q,q)*3.2); gl_FragColor=vec4(vC.rgb*a,0.); }` })); grit.renderOrder = 5; grit.frustumCulled = false; E.scene.add(grit);
 
   /* ---------- the moon: a real sphere, met by every line of sight. Tiny beside the disk at first, huge as it goes by ---------- */
