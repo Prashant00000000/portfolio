@@ -42,7 +42,7 @@ function studio(seconds, rate) {
     // falling into white: a reversed breath that ends in nothing
     white(d) { const t = now(), g = G(0), f = F('bandpass', 500, .6, g); g.connect(room()); shot(nb, f, d + .1); f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(7000, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + d * .97); g.gain.linearRampToValueAtTime(0, t + d); }
   };
-  return { c, bb, nb, G, F, loop, osc, set, play, to(t) { vt = t; }, done: () => c.startRendering() };
+  return { c, bb, nb, G, F, loop, osc, set, play, pan, env, shot, tone, room, now, to(t) { vt = t; }, done: () => c.startRendering() };
 }
 
 /* ---------- soundtrack of scene 6. s: dur, beat(t) and clock(t) in ship time, passes = rocks flying by, hits = ice on the glass ---------- */
@@ -78,12 +78,54 @@ function space(A, s) {         // what comes from outside, placed around the hea
   const { play } = A, on = cue(A, s); for (let t = 11.2; t < 15.2; t += .5 + random() * .9) on(t, () => play.creak(.35 + .75 * smooth(8, 15.3, t))); for (const p of s.passes) if (p.t < 15.3) on(p.t - clamp(16 / p.v, .32, 1.1), () => play.whoosh(p.x, p.y, p.s, p.v)); on(7.55, () => play.whoosh(2.6, .6, 1.3, 14));
   for (const h of s.hits) on(h.t, () => play.crack(h.x, .2, 1));
 }
-export async function score6(s) {
-  const t0 = performance.now(), took = [], parts = await Promise.all([beds, body, space].map(async f => { const A = studio(s.dur, RATE); f(A, s); await breathe(); const b = await A.done(); took.push(f.name + ' ' + Math.round(performance.now() - t0)); return b; }));
-  const c = new OAC(2, Math.ceil(s.dur * RATE), RATE), cabin = c.createBiquadFilter(), lim = c.createDynamicsCompressor(), out = c.createGain(); cabin.type = 'lowpass'; cabin.Q.value = .3; cabin.frequency.setValueAtTime(15500, 0); cabin.frequency.setTargetAtTime(900, 15.4, .03);      // weightless: only what comes through the bones
-  lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 9; lim.attack.value = .003; lim.release.value = .22; out.gain.setValueAtTime(.8, 0); out.gain.setValueAtTime(.8, 19.4); out.gain.linearRampToValueAtTime(0, 19.5);              // and then nothing at all
-  for (const b of parts) { const q = c.createBufferSource(); q.buffer = b; q.connect(cabin); q.start(0); } cabin.connect(lim); lim.connect(out); out.connect(c.destination); const b = await c.startRendering(); score6.took = [...took, 'mix ' + Math.round(performance.now() - t0)].join(', '); return b;
+// play the parts side by side, then mix them. o: air(q) = how the cabin colours the sound over time, end = when silence begins
+async function mixdown(s, fs, o) {
+  const t0 = performance.now(), took = [], parts = await Promise.all(fs.map(async f => { const A = studio(s.dur, RATE); f(A, s); await breathe(); const b = await A.done(); took.push(f.name + ' ' + Math.round(performance.now() - t0)); return b; }));
+  const c = new OAC(2, Math.ceil(s.dur * RATE), RATE), cabin = c.createBiquadFilter(), lim = c.createDynamicsCompressor(), out = c.createGain(); cabin.type = 'lowpass'; cabin.Q.value = .3; cabin.frequency.setValueAtTime(15500, 0); o.air(cabin.frequency);
+  lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 9; lim.attack.value = .003; lim.release.value = .22; out.gain.setValueAtTime(.8, 0); out.gain.setValueAtTime(.8, o.end); out.gain.linearRampToValueAtTime(0, o.end + .1);              // and then nothing at all
+  for (const b of parts) { const q = c.createBufferSource(); q.buffer = b; q.connect(cabin); q.start(0); } cabin.connect(lim); lim.connect(out); out.connect(c.destination); const b = await c.startRendering(); mixdown.took = [...took, 'mix ' + Math.round(performance.now() - t0)].join(', '); return b;
 }
+export const score6 = s => mixdown(s, [beds, body, space], { end: 19.4, air: f => f.setTargetAtTime(900, 15.4, .03) });      // weightless: only what comes through the bones
+
+/* ---------- soundtrack of scene 1: one heartbeat, the ship wakes, countdown, launch, and the engines stop above the air ---------- */
+function beds1(A, s) {
+  const { G, F, loop, osc, set, bb, nb } = A;
+  const hum = G(0); osc('sine', 50, hum); osc('triangle', 100, G(.18, hum), 4); const fan = G(0); loop(nb, F('bandpass', 900, .5, fan), .6);                     // the ship asleep, then awake
+  const sub = G(0), s1 = osc('sine', 28, sub), s2 = osc('sine', 41, G(.6, sub)); const roar = G(0), rf = F('lowpass', 200, .5, roar); loop(bb, rf, 1); const roar2 = G(0), r2 = F('bandpass', 700, .5, roar2); loop(bb, r2, 2.1); loop(nb, F('bandpass', 420, .8, G(.25, roar2)), .4);
+  const crk = G(0), cf = F('bandpass', 1500, 1.2, crk); loop(nb, cf, .35); const wind = G(0), wf = F('bandpass', 600, .7, wind); loop(nb, wf, .8); const air = G(0); loop(nb, F('highpass', 2600, .4, air), .7);
+  const rise = G(0), rl = F('lowpass', 900, 1, rise), o1 = osc('sawtooth', 50, rl), o2 = osc('sawtooth', 50.5, rl);                                                 // pumps spinning up
+  for (let n = 0, t = 0; t < s.dur; t = ++n / 20) {
+    A.to(t); const off = smooth(s.cut, s.cut + .06, t), fire = smooth(s.ign, s.go, t), up = smooth(s.go, s.go + 2.2, t), thin = smooth(11.2, 13.4, t), wake = smooth(2.3, 3.4, t), on = 1 - off;
+    set(hum.gain, .11 * wake * on * (1 - fire * .7), .1); set(fan.gain, .012 * wake * on, .15); set(air.gain, .007 * wake * on, .15);
+    set(sub.gain, (.30 * fire + .55 * up) * (1 - thin * .35) * on, off ? .02 : .08); set(s1.frequency, 28 + 12 * up, .2); set(s2.frequency, 41 + 14 * up, .2);
+    set(roar.gain, (.9 * fire + 1.5 * up) * (1 - thin * .55) * on, off ? .02 : .06); set(rf.frequency, 160 + 900 * fire * (1 - thin * .8), .1); set(roar2.gain, (.5 * fire + .8 * up) * (1 - thin * .9) * on, off ? .02 : .06); set(r2.frequency, 500 + 700 * up, .1);
+    set(crk.gain, (.5 * fire + .5 * up) * (1 - thin) * on * (random() < .35 ? 1.5 : .25), .012);
+    const w = smooth(s.out, s.out + .4, t) * (1 - smooth(11.0, 13.0, t)), cl = exp(-pow((t - 10.45) / .32, 2)); set(wind.gain, (.10 * w + .34 * cl) * on, .05); set(wf.frequency, 500 + 1500 * cl + 500 * w, .06);
+    set(rise.gain, .055 * smooth(4.6, s.go, t) * (1 - smooth(s.go, s.go + .8, t)), .1); const p = 46 * pow(2, 2.6 * pow(clamp((t - 4.6) / (s.go - 4.6)), 1.6)); set(o1.frequency, p, .05); set(o2.frequency, p * 1.012, .05); set(rl.frequency, 300 + p * 3, .05);
+  }
+}
+function body1(A, s) {
+  const { play, G, F, tone, env, shot, nb, bb, room, now } = A, on = cue(A, s);
+  for (let n = 1, b = s.beat(0); n < s.dur * 200; n++) { const t = n / 200, b1 = s.beat(t); if (floor(b1 + .62) > floor(b + .62)) on(t, () => play.beat(t < 1.6 ? 1.15 : t > s.cut ? .8 * (1 - smooth(16.6, 17.8, t) * .5) : t > s.ign ? .45 : .42)); b = b1; }
+  const beep = (f, v, d) => { const g = G(0), t = now(); g.connect(room()); tone('sine', g, t, t + d + .05).frequency.value = f; tone('sine', G(.25, g), t, t + d + .05).frequency.value = f * 2; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(.0001, t + d + .04); };
+  // relays: a dry click for every system that wakes
+  const relay = v => { const g = G(0), g2 = G(0); shot(nb, F('bandpass', 2300, 3, g), .05); env(g, [[0, .9 * v], [.03, .0001]]); shot(bb, F('lowpass', 260, 1, g2), .12); env(g2, [[0, 1.6 * v], [.09, .0001]]); g.connect(room()); };
+  on(1.95, () => relay(.5)); on(2.35, () => { relay(.9); play.power(); }); s.systems.forEach(t => on(t, () => { relay(.45); beep(880, .035, .04); }));
+  s.count.forEach((t, i) => on(t, () => beep(i === 3 ? 1320 : 660, .16, i === 3 ? .42 : .13))); on(s.cut, () => { relay(1.6); play.down(); });
+  // orbit: a chord so soft that it is felt more than heard
+  on(15.2, () => { for (const [f, v] of [[110, .05], [164.8, .035], [220, .028], [277.2, .020]]) { const t = now(), g = G(0); g.connect(room()); tone('sine', g, t, t + 3.3).frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + 1.4); g.gain.linearRampToValueAtTime(.0001, t + 3.1); } });
+}
+function space1(A, s) {
+  const { play, G, F, shot, env, nb, bb, pan, tone, room, now } = A, on = cue(A, s);
+  // big lamps, three rings for every number
+  s.count.slice(0, 3).forEach((t, i) => { for (let k = 0; k < 3; k++) on(t + k * .11, () => { const p = pan(0, .4, -2 - (i * 3 + k) * 1.1), g = G(0, p), g2 = G(0, p), a = now(); p.connect(room()); shot(bb, F('lowpass', 420, 1.4, g), .4); env(g, [[0, 9], [.22, .0001]]); const o = tone('sawtooth', F('bandpass', 1200, 5, g2), a, a + .5); o.frequency.value = 100; env(g2, [[0, .9], [.4, .0001]]); }); });
+  // the doors: heavy metal, far above
+  on(s.door, () => { const p = pan(0, 1, -5), g = G(0, p), a = now(); p.connect(room()); const o = tone('sawtooth', F('bandpass', 240, 3, g), a, a + 1.9); o.frequency.setValueAtTime(38, a); o.frequency.linearRampToValueAtTime(47, a + 1.5); shot(bb, F('bandpass', 170, 1.5, g), 1.9, .7); env(g, [[0, .0001], [.12, 4], [1.5, 3], [1.75, .0001]]); });
+  on(s.ign, () => { const g = G(0), t = now(); shot(bb, F('lowpass', 900, .6, g), 1.2, 1.4); env(g, [[0, .0001], [.05, 4.5], [1.1, .0001]]); const g2 = G(0), o = tone('sine', g2, t, t + 1); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(24, t + .6); env(g2, [[0, 1.3], [.9, .0001]]); });
+  for (const r of s.rings) on(r.t - .10, () => { const p = pan(0, .8, -3), g = G(0, p), f = F('bandpass', 700, 1.1, g), a = now(); shot(nb, f, .3); f.frequency.setValueAtTime(1500, a); f.frequency.exponentialRampToValueAtTime(260, a + .26); env(g, [[0, .0001], [.10, .9], [.26, .0001]]); if (p.positionZ) p.positionZ.linearRampToValueAtTime(5, a + .28); });
+  for (let t = s.go; t < 12.6; t += .35 + random() * .7) on(t, () => play.creak(.5)); for (const p of s.passes) on(p.t - clamp(16 / p.v, .32, 1.1), () => play.whoosh(p.x, p.y, p.s, p.v));
+}
+export const score1 = s => mixdown(s, [beds1, body1, space1], { end: s.dur - .5, air: f => { f.setTargetAtTime(700, s.cut, .02); f.setTargetAtTime(9000, s.cut + .9, .5); } });
 
 /* ---------- the player: one buffer, kept in step with the picture ---------- */
 export function makePlayer(o) {

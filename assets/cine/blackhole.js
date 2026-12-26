@@ -16,8 +16,10 @@ const quadGeo = new T.PlaneGeometry(2, 2), fsCam = new T.OrthographicCamera(-1, 
 export function pass(R, mat, target) { const s = pass.s || (pass.s = new T.Scene()), m = pass.m || (pass.m = new T.Mesh(quadGeo)); if (!m.parent) { m.frustumCulled = false; s.add(m); } m.material = mat; R.setRenderTarget(target); if (pass.prof) pass.prof(mat.name || "pass", () => R.render(s, fsCam)); else R.render(s, fsCam); }
 export const fsMat = (uniforms, frag, o) => new T.ShaderMaterial(Object.assign({ uniforms, vertexShader: FSQ, fragmentShader: frag, depthTest: false, depthWrite: false }, o));
 
-// tiling 3D noise (64 x 64 x 64, four kinds): r, g, a = soft clouds at three sizes, b = thin ridges
-function noise3D() {
+// one copy for all scenes: tiling 3D noise (64 x 64 x 64, four kinds): r, g, a = soft clouds at three sizes, b = thin ridges
+let noiseTex = null;
+export function noise3D() {
+  if (noiseTex) return noiseTex;
   const S = 64, N3 = S * S * S, out = [0, 1, 2, 3].map(() => new Float32Array(N3)), im = Math.imul;
   const add = (o, w, n, sh, ridge) => {      // one layer of gradient noise that repeats after n cells
     const g = new Float32Array(n * n * n * 3); for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = im(x, 1597334673) ^ im(y, 3812015801) ^ im(z, 2798796415), i = (z * n * n + y * n + x) * 3; [1597334673, 3812015801, 2798796415].forEach((m, c) => { let r = im(k, m) >>> 0; r = (r ^ r >>> 16) >>> 0; r = im(r, 0x45d9f3b) >>> 0; r = (r ^ r >>> 16) >>> 0; g[i + c] = r * 2 / 4294967295 - 1; }); }
@@ -27,7 +29,7 @@ function noise3D() {
   };
   const fb = (o, n, sh) => { add(o, .55 * .95, n, sh); add(o, .28 * .95, n * 2, sh + .31); add(o, .17 * .95, n * 4, sh + .67); }; fb(out[0], 3, 0); fb(out[1], 7, .4); fb(out[3], 14, .2); add(out[2], .62, 6, .13, 1); add(out[2], .38, 12, .57, 1);
   const d = new Uint8Array(N3 * 4); for (let i = 0; i < N3; i++) for (let c = 0; c < 4; c++) d[i * 4 + c] = Math.max(0, Math.min(255, (out[c][i] + (c === 2 ? 0 : .5)) * 255 + .5));
-  const t = new T.Data3DTexture(d, S, S, S); t.format = T.RGBAFormat; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  const t = new T.Data3DTexture(d, S, S, S); t.format = T.RGBAFormat; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; t.addEventListener('dispose', () => { noiseTex = null; }); return noiseTex = t;
 }
 
 // distance field of the name, two rows: sharp letters at any size, and a clean glow around them
