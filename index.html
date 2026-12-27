@@ -522,7 +522,7 @@ a.crow:hover{border-color:#5a3513;transform:translateX(4px)}
   </div>
 </section>
 
-<footer class="rfoot"><span>&copy; 2026 Prashant Upadhyay</span><span>Ride imagery: star map NASA/Goddard SVS and ESA Gaia &middot; Hubble: NASA, ESA &middot; Webb: NASA, ESA, CSA, STScI &middot; planet maps: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0, NASA mission data)</span></footer>
+<footer class="rfoot"><span>&copy; 2026 Prashant Upadhyay</span><span>Ride imagery: star map NASA/Goddard SVS and ESA Gaia &middot; Whirlpool Galaxy: NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA) &middot; planet maps: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0, NASA mission data)</span></footer>
 <style>.rfoot{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:14px clamp(18px,4vw,56px) 18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:#6f6a63;border-top:1px solid rgba(255,255,255,.06)}.rfoot a{color:#9a948c;border-bottom:1px solid #3a3733}.rfoot a:hover{color:var(--a2)}</style>
 
 <!-- ============ CHAT ============ -->
@@ -1082,15 +1082,14 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closePM(); });
 window.RIDE_DATA = { CONFIG, PROJECTS, JOURNEY, SKILLS, CERTS, ROLES };
 let rideMod = null;
 function openRide(ch) {
-  (rideMod = rideMod || import('./assets/ride.js?v=6')).then(m => m.open(ch)).catch(err => { rideMod = null; console.warn('Ride failed to load', err); const b = document.getElementById('recBtn'); if (b) b.click(); });
+  (rideMod = rideMod || import('./assets/cine/main.js?v=1')).then(m => m.open(ch)).catch(err => { rideMod = null; console.warn('Ride failed to load', err); const b = document.getElementById('recBtn'); if (b) b.click(); });
 }
-// a link straight to the recruiter's fast track: ?ride=fast
-if (/[?&]ride=fast\b/.test(location.search)) addEventListener('load', () => setTimeout(() => openRide('fast'), 400));
-// preview of the new cinematic ride, which is built scene by scene: ?ride=new
-if (/[?&]ride=new\b/.test(location.search)) { rideMod = import('./assets/cine/main.js?v=1').then(m => { rideMod = null; return m.open(); }).catch(err => { rideMod = null; console.warn('Ride preview failed to load', err); }); }
+// ?ride=fast, an older link for recruiters, opens the one-page view
+if (/[?&]ride=fast\b/.test(location.search)) addEventListener('load', () => setTimeout(() => { const b = document.getElementById('recBtn'); if (b) b.click(); }, 400));
+// ?ride=new opens the ride at once, ?ride=new&scene=3 only that scene
+if (/[?&]ride=new\b/.test(location.search)) openRide();
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-ride]'); if (!t) return; ev.preventDefault(); ev.stopImmediatePropagation(); openRide(t.dataset.ride || 'liftoff'); }, true);
-['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) rideMod = import('./assets/ride.js?v=6'); }, { once: true, passive: true }); });
-addEventListener('load', () => setTimeout(() => { if (!rideMod && !window.RIDE_ON) rideMod = import('./assets/ride.js?v=6'); }, 3500));
+['pointerenter', 'focus', 'touchstart'].forEach(k => { const b = document.getElementById('rideBtn'); if (b) b.addEventListener(k, () => { if (!rideMod) { rideMod = import('./assets/cine/main.js?v=1'); rideMod.catch(() => { rideMod = null; }); } }, { once: true, passive: true }); });
 if (location.hash === '#workflow') setTimeout(() => openRide('liftoff'), 300);
 
 /* typewriter role */
