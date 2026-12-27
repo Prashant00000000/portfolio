@@ -331,6 +331,49 @@ export async function score5(s) {
   const [b, p] = await Promise.all([mixdown(s, [beds5, body5, space5], { end: s.dur - .4, mute: [s.pop + .05, s.wave - .042], air: f => { f.setTargetAtTime(1300, s.stop, .012); f.setValueAtTime(15500, s.brk - .004); f.setTargetAtTime(8500, s.land + .8, .4); f.setValueAtTime(15500, s.fix - .01); } }), (async () => { const A = studio(1.2, RATE); A.to(.002); bell(A, A.room(), 1174.7, .16, .5); bell(A, A.G(.6), 1174.7, .16, .4); return A.done(); })()]); b.ping = p; return b;
 }
 
+/* ---------- soundtrack of scene 7: a quiet hum by the hole, the seat slides out of the ship, a climb that never seems to end, a hard stop, one heartbeat, and a warm chord ---------- */
+function beds7(A, s) {
+  const { G, F, loop, osc, set, bb, nb } = A, chord = (to, L) => { for (const [f, v, d] of L) osc(f < 90 ? 'sine' : 'sawtooth', f, G(v, to), d); };
+  const hum = G(0); osc('sine', 50, hum); osc('triangle', 100, G(.18, hum), 4); const air = G(0); loop(nb, F('highpass', 2600, .4, air), .7);
+  const sub = G(0), s1 = osc('sine', 31, sub), s2 = osc('sine', 46.5, G(.5, sub)); const roar = G(0), rf = F('lowpass', 240, .6, roar); loop(bb, rf, 1.2); const wind = G(0), wf = F('bandpass', 700, .7, wind); loop(nb, wf, .5);
+  const w1 = G(0), l1 = F('lowpass', 420, .6, w1); chord(l1, [[55, .8, 0], [110, .42, 5], [164.8, .32, -6], [220, .24, 6], [246.9, .18, -5]]);                                          // floating by the hole
+  const w2 = G(0), l2 = F('lowpass', 500, .8, w2), up = [73.4, 110, 146.8, 185, 220, 293.7].map((f, i) => ({ f, o: osc(f < 90 ? 'sine' : 'sawtooth', f, G(.5 - i * .06, l2), i % 2 ? 6 : -6) }));            // it climbs by steps
+  const w3 = G(0), l3 = F('lowpass', 900, .5, w3); chord(l3, [[73.4, .8, 0], [110, .40, 5], [146.8, .42, 7], [146.8, .42, -7], [220, .32, 6], [293.7, .30, -6], [370, .28, 7], [440, .20, -9], [554.4, .12, 5], [587.3, .12, 8]]);
+  const shep = G(0), sl = F('lowpass', 1700, .5, shep), sh = Array.from({ length: 7 }, () => { const g = G(0, sl); return { g, o: osc('sawtooth', 40, g, (random() - .5) * 12) }; });
+  for (let n = 0, t = 0; t < s.dur; t = ++n / 20) {
+    A.to(t); const z = s.out(t), gone = smooth(2.2, 5, z), run = smooth(4.9, s.stop - .1, t) * (t < s.stop ? 1 : 0), cut = t < s.stop - .02 ? 1 : 0, v = (s.zoom(t + .05) - s.zoom(t - .05)) * 10 * cut, k = run * run, late = smooth(s.name - .15, s.name + .9, t), tail = 1 - .72 * smooth(s.name + 1.6, s.dur - .3, t);
+    set(hum.gain, .070 * smooth(1.3, 2.2, t) * (1 - gone) * cut, .1); set(air.gain, .006 * smooth(1.3, 2.2, t) * (1 - gone) * cut, .06); set(w1.gain, .115 * smooth(.3, 1.6, t) * (1 - smooth(5.0, 6.2, t)) * cut, .15); set(l1.frequency, 340 + 420 * gone * (1 - smooth(4.4, 5.4, t)), .2);
+    set(sub.gain, (.20 * smooth(.2, 1.4, t) * (1 - .4 * gone) + .10 * min(v, 2.2) * smooth(4.9, 5.6, t) + .34 * k) * cut + .22 * late * tail, cut || late ? .08 : .006); set(s1.frequency, 31 + 12 * k + 5.7 * late, .1); set(s2.frequency, 46.5 + 17 * k + 8.5 * late, .1);
+    set(roar.gain, (.35 * smooth(2.42, 2.6, t) * (1 - gone) + .28 * min(v, 2.4) * smooth(5, 5.6, t) + .55 * k) * cut, cut ? .07 : .006); set(rf.frequency, 200 + 260 * min(v, 2.4) + 1500 * k, .08); set(wind.gain, (.035 * min(v, 2.4) + .09 * k) * smooth(5, 5.6, t) * cut, cut ? .07 : .006); set(wf.frequency, 500 + 420 * v + 2200 * k, .1);
+    const rise = floor(clamp((t - 5.2) / .88, 0, 6)); up.forEach((q, i) => set(q.o.frequency, q.f * pow(2, [0, 2, 3, 5, 7, 8, 10][rise] / 12), .03)); set(w2.gain, .125 * smooth(5.0, 6.0, t) * (.6 + .6 * run) * cut, cut ? .1 : .006); set(l2.frequency, 420 + 2900 * k, .1); set(shep.gain, .052 * run * cut, cut ? .15 : .006);
+    if (t > 4.5 && cut) for (let i = 0; i < 7; i++) { const p = (i + (t - 4.5) * (.14 + .02 * t)) % 7, w = exp(-pow((p - 3.2) / 1.35, 2)); set(sh[i].o.frequency, 27.5 * pow(2, p), p < .08 ? .001 : .05); set(sh[i].g.gain, w < .004 ? 0 : w, .05); }
+    set(w3.gain, .165 * late * tail, .12); set(l3.frequency, 420 + 2300 * smooth(s.name - .1, s.name + 1.0, t) * (1 - .6 * smooth(s.name + 1.2, s.dur - .4, t)), .15);
+  }
+}
+function body7(A, s) {
+  const { play, G, F, tone, env, shot, nb, bb, room, now } = A, on = cue(A, s), relay = v => { const g = G(0), g2 = G(0); shot(nb, F('bandpass', 2300, 3, g), .05); env(g, [[0, .9 * v], [.03, .0001]]); shot(bb, F('lowpass', 260, 1, g2), .12); env(g2, [[0, 1.6 * v], [.09, .0001]]); g.connect(room()); };
+  const thump = (f, v, d) => { const t = now(), g = G(0), o = tone('sine', g, t, t + d + .1); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(24, t + d * .6); env(g, [[0, v], [d * .3, v * .6], [d, .0001]]); const g2 = G(0); shot(bb, F('lowpass', 1100, .6, g2), d, 1.4); env(g2, [[0, v * 2.4], [.12, v], [d * .9, .0001]]); };
+  on(.75, () => play.beat(.55)); on(1.75, () => play.beat(.42)); on(1.15, () => relay(.45)); on(1.42, () => play.power()); on(1.7, () => relay(.3));
+  // the lock of the seat opens, a motor pulls it back, and every ring of lamps goes by with a soft gust
+  on(s.thud, () => { thump(96, 1.0, .9); relay(1.1); }); on(s.thud + .03, () => { const t = now(), g = G(0), f = F('bandpass', 420, 2.2, g), o = tone('sawtooth', f, t, t + 1.3); o.frequency.setValueAtTime(48, t); o.frequency.exponentialRampToValueAtTime(190, t + .85); f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1500, t + .85); env(g, [[0, .02], [.15, .20], [.85, .30], [1.15, .0001]]); g.connect(room()); });
+  s.lamps.forEach((t, i) => on(t - .05, () => { const g = G(0), f = F('bandpass', 900 + 260 * i, 1.1, g), a = now(); shot(nb, f, .24); env(g, [[0, .0001], [.05, .30 + .05 * i], [.20, .0001]]); const g2 = G(0, room()); tone('sine', g2, a, a + .3).frequency.value = 220 * pow(2, i / 6); env(g2, [[0, .0001], [.04, .10], [.26, .0001]]); }));
+  on(s.lamps[s.lamps.length - 1] + .06, () => { const g = G(0); shot(bb, F('lowpass', 900, .6, g), 1.4, 1.3); env(g, [[0, 1.6], [.12, 1.0], [1.3, .0001]]); });
+  // the scale jumps: a tick for every step, faster and faster
+  let old = null; for (let t = 5.5; t < s.stop; t += .005) { const e = floor(s.zoom(t) * 5); if (old !== null && e > old) on(t, () => { const g = G(0), k = smooth(5.5, s.stop, t); shot(nb, F('bandpass', 2400 + 1700 * k, 7, g), .03); env(g, [[0, .42 + .35 * k], [.022, .0001]]); }); old = e; }
+  // the worlds, the constellations, the galaxy
+  [293.7, 440, 370].forEach((f, i) => on(5.95 + i * .17, () => bell(A, room(), f, .34, 1.6))); [587.3, 659.3, 740, 880, 987.8, 1174.7, 1318.5, 1480].forEach((f, i) => on(7.35 + i * .075, () => bell(A, room(), f, .15, .9)));
+  for (const [t, l, v] of [[7.05, .5, .15], [8.35, .55, .20], [9.35, .6, .22], [s.stop, 1.6, .55]]) on(t - l, () => { const g = G(0), f = F('highpass', 2400, .5, g), a = now(); shot(nb, f, l + .02); f.frequency.setValueAtTime(5200, a); f.frequency.exponentialRampToValueAtTime(1700, a + l); env(g, [[0, .0001], [l, v], [l + .012, .0001]]); });
+  on(8.42, () => { for (const [f, v] of [[293.7, .10], [440, .08], [587.3, .07], [880, .04]]) { const g = G(0, room()), a = now(); tone('triangle', g, a, a + 1.6).frequency.value = f; env(g, [[0, .0001], [.35, v], [1.5, .0001]]); } });
+  // everything there was, in one beat
+  on(s.beat1, () => play.beat(1.15));
+  // the report: a note for every row, a click for every few dots
+  for (let i = 0; i < 9; i++) on(s.pull + (s.lit - s.pull) * pow((i + 1) / 9 * .9, 1 / 1.7), () => { play.tick(.6, true); bell(A, room(), [293.7, 370, 440, 587.3, 740, 880, 1174.7, 1480, 1760][i], .20 + .012 * i, 1.3); });
+  for (let i = 4; i < 270; i += 4) { const t = s.pull + (s.lit - s.pull) * pow(i / 300, 1 / 1.7); on(t, () => { const g = G(0); shot(nb, F('highpass', 4300, .7, g), .02); env(g, [[0, .10], [.012, .0001]]); }); }
+  on(s.name - .02, () => { thump(82, .75, 1.5); for (const [f, v] of [[587.3, .30], [880, .24], [1174.7, .20]]) { bell(A, room(), f, v, 2.8); bell(A, G(.4), f, v, 2.4); } }); on(s.name + .55, () => bell(A, room(), 1480, .20, 2.6)); on(s.name + 1.0, () => bell(A, room(), 1760, .14, 2.2));
+}
+function space7(A, s) { const { play } = A, on = cue(A, s); for (const q of s.passes) { const d = clamp(16 / q.v, .32, 1.1); on(q.t - d * .55, () => play.whoosh(q.x, q.y, q.s, q.v)); } }
+export const score7 = s => mixdown(s, [beds7, body7, space7], { end: s.dur - .15, mute: [s.stop, s.beat1 - .03], air: f => { f.setValueAtTime(15500, s.lamps[4]); f.setTargetAtTime(3800, s.lamps[4], .10); f.setTargetAtTime(12000, 5.0, .5); f.setValueAtTime(15500, s.stop + .1); } });
+
 /* ---------- the player: one buffer, kept in step with the picture ---------- */
 export function makePlayer(o) {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const c = new AC({ latencyHint: 'balanced' }), out = c.createGain(); out.gain.value = 0; out.connect(c.destination); if (c.suspend) c.suspend().catch(() => {});
