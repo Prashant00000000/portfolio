@@ -42,7 +42,7 @@ export async function makeReveal(R, o) {
       vec2 e=smoothstep(vec2(1.),vec2(.90),abs(vU*2.-1.)); float k=e.x*e.y; gl_FragColor=uMode>.5?map:vec4(min(col,vec3(60.))*k,(1.-tr)*k);
     }`); holeM.name = 'hole';
   // rows of the picture one after the other: a slow graphics chip must never be busy for long in one go
-  const slices = async (mat, rt, n, x = 0, w = rt.width) => { rt.scissorTest = true; for (let i = 0; i < n; i++) { const y = Math.floor(rt.height * i / n); rt.scissor.set(x, y, w, Math.ceil(rt.height * (i + 1) / n) - y); pass(R, mat, rt); if (i % 2) await wait(); } rt.scissorTest = false; rt.scissor.set(0, 0, rt.width, rt.height); };
+  const slices = async (mat, rt, n, x = 0, w = rt.width, clear = true) => { rt.scissorTest = true; for (let i = 0; i < n; i++) { const y = Math.floor(rt.height * i / n); rt.scissor.set(x, y, w, Math.ceil(rt.height * (i + 1) / n) - y); const ac = R.autoClear; R.autoClear = clear; pass(R, mat, rt); R.autoClear = ac; if (i % 2) await wait(); } rt.scissorTest = false; rt.scissor.set(0, 0, rt.width, rt.height); };
   const mips = rt => { rt.texture.generateMipmaps = true; const p = R.properties.get(rt.texture), gl = R.getContext(); if (p && p.__webglTexture) { gl.bindTexture(gl.TEXTURE_2D, p.__webglTexture); gl.generateMipmap(gl.TEXTURE_2D); R.resetState(); } };
   const HW = small ? 1024 : 1792, holeT = RT(HW, HW / 2), holeMap = RT(512, 256, false); HU.uMode.value = 0; await slices(holeM, holeT, small ? 8 : 16); await step(.45); HU.uMode.value = 1; await slices(holeM, holeMap, 2); await step(.5);
 
@@ -56,7 +56,7 @@ export async function makeReveal(R, o) {
         vec3 k=i==0?vec3(.24,.52,1.):i==1?vec3(.10,.42,.58):vec3(.86,.70,.62), m=a>.5?n:normalize(vec3(q,0.)); float nl=dot(m,uSunD), day=smoothstep(-.30,.45,nl), x=max(h-1.,0.); k=mix(k,vec3(1.,.42,.16)*.8,smoothstep(.34,-.06,nl)*(i==1?.25:.8)); c+=k*day*((pow(1.-mu,3.2)*1.25+.05)*a+(1.-a)*(exp(-x*62.)*1.15+exp(-x*15.)*.10)*smoothstep(1.14,1.07,h)); }
       else { vec3 p=vec3(q,1.6); float s=uK-3., t=0., m=1.; for(int i=0;i<70;i++){ m=rock(p,s); if(m<.0015||p.z<-1.2) break; p.z-=m; } if(m<.004){ vec2 e=vec2(.007,0.); vec3 n=normalize(vec3(rock(p+e.xyy,s)-rock(p-e.xyy,s),rock(p+e.yxy,s)-rock(p-e.yxy,s),rock(p+e.yyx,s)-rock(p-e.yyx,s))); vec4 B=textureLod(tN,p*1.6,0.), C=textureLod(tN,p*4.,0.); n=normalize(n+(C.rga-.5)*.22); float sh=1.; for(int i=1;i<9;i++) sh=min(sh,clamp(rock(p+n*.02+uSunD*float(i)*.055,s)*22.+.25,0.,1.)); a=1.; c=vec3(.25,.205,.17)*(.45+.8*B.r)*(max(dot(n,uSunD),0.)*sh*2.7*vec3(1.,.86,.68)+vec3(.030,.040,.060)*(.6+.4*n.y)+vec3(1.,.72,.42)*pow(1.-max(n.z,0.),3.)*.22*smoothstep(-.3,.5,dot(n,uSunD))); } }
       gl_FragColor=vec4(c,a); }`); picM.name = 'pictures';
-  R.setRenderTarget(pics); R.setClearColor(0, 0); R.clear(); for (let k = 0; k < 5; k++) { PU.uK.value = k; const ac = R.autoClear; R.autoClear = false; await slices(picM, pics, 3, k * PS, PS); R.autoClear = ac; await step(.5 + .08 * (k + 1)); }
+  R.setRenderTarget(pics); R.setClearColor(0, 0); R.clear(); for (let k = 0; k < 5; k++) { PU.uK.value = k; await slices(picM, pics, 3, k * PS, PS, false); await step(.5 + .08 * (k + 1)); }
   mips(holeT); mips(pics); R.setRenderTarget(null);
 
   /* ---------- sprites ----------

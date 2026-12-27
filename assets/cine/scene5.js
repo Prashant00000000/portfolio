@@ -100,7 +100,7 @@ export async function makeScene5(E, o) {
     hud.begin(); U.uT.value = t; U.uBlur.value = 0; U.uOn.value = g || t > 1.2 ? 1 : (wob(t * 26, 3) > -.1 ? 1 : .25); U.uGl.value = g ? 0 : clamp(S.hgl + S.gl * .8 + (1 - smooth(.7, 1.3, t)) * .5 * S.hud);
     const fit = (s, sz) => min(sz, w8 * 1.06 / (max(s.length, 1) * ADV)), pane = (p, k) => { if (k > .01) hud.panel(p, w8 / 2, .004, w8 * 1.17, .196, [.006, .008, .012], .80 * k); };
     if (on > .01) {
-      const k = on, blink = g ? 1 : .62 + .38 * (sin(t * 2 * PI * 1.6) > 0 ? 1 : 0); pane(0, k); pane(1, k);
+      const k = on, blink = g ? 1 : .62 + .38 * ((t * 1.2) % 1 > .5 ? 1 : 0); pane(0, k); pane(1, k);
       // the test run: a square for every test
       hud.text(0, type('TEST RUN', .6, .9, t), 0, .073, .0148, DIM, k); const word = t > PASS ? 'PASSED' : t >= FIX ? 'FIXING' : v > BREAK ? 'FAILED' : v > STOP ? 'STOPPED' : 'RUNNING', wc = t > PASS ? GRN : t >= FIX ? PALE : v > BREAK ? RED : PALE; hud.text(0, type(word, .7, 1.0, t), 0, .036, .036, wc, (v > BREAK && t < FIX ? 1.25 * blink : 1.15) * k);
       const n = 60, heal = clamp((t - WAVE0 - .15) / .85), run = clamp((min(v, STOP) - .8) / 2.6) * n, dmg = t < FIX || heal < 1 ? 2 + 9 * smooth(BREAK, LAND, v) : 0; for (let i = 0; i < n; i++) { const x = (i % 12 + .5) * w8 / 12, y = -.006 - floor(i / 12) * .0165, d = hypot(i % 12 - 7, floor(i / 12) - 3), q = heal > 0 && i / n < heal * 1.05, red = v > BREAK - .02 && d < dmg * .75 && !q && t < WAVE0 + 1.1, lit = q || i < run; hud.line(0, x - .0050, y, x + .0050, y, .0092, red ? RED : lit ? GRN : DIM, (red ? .95 : lit ? .55 + .9 * (q ? smooth(.18, 0, heal * 1.05 - i / n) : smooth(5, 0, run - i)) : .16) * k); }

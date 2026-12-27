@@ -42,8 +42,8 @@ export async function makeAscent(R, o) {
       gl_FragColor=vec4(S*20.,dot(exp(-od),vec3(.33))); }`); lutM.name = 'sky table';
 
   /* ---------- everything outside the windows ---------- */
-  const cU = { ...U, uPic: PIC, tL: { value: lut.texture }, tN: { value: noise3D() }, tNi: { value: night }, tDa: { value: day }, tCl: { value: cloud }, uInvP: { value: new T.Matrix4() }, uCamW: { value: new T.Matrix4() }, uT: { value: 0 }, uPix: { value: .001 }, uIn: { value: 0 }, uGain: { value: 1 }, uTown: { value: 1 }, uS: { value: 0 }, uOff: { value: V(0, 0, 0) }, uBl: { value: 0 }, uLit: { value: 0 }, uDoor: { value: 0 }, uFire: { value: 0 }, uSteam: { value: 0 }, uRed: { value: 0 }, uGeo: { value: new T.Matrix3() }, uSunC: { value: new T.Color(0, 0, 0) }, uDark: { value: 1 }, uSt: { value: V(0, 0, 0) } };
-  const M = fsMat(cU, `precision highp float; precision highp sampler3D; uniform sampler3D tN; uniform sampler2D tL,tNi,tDa,tCl; uniform mat4 uInvP,uCamW; uniform mat3 uGeo; uniform vec3 uOff,uSunC,uSt; uniform float uPix,uIn,uT,uGain,uTown,uS,uBl,uLit,uDoor,uFire,uSteam,uRed,uDark; varying vec2 vU; ${AIR} ${LUTMAP}
+  const cU = { ...U, uPic: PIC, tL: { value: lut.texture }, tN: { value: noise3D() }, tNi: { value: night }, tDa: { value: day }, tCl: { value: cloud }, uInvP: { value: new T.Matrix4() }, uCamW: { value: new T.Matrix4() }, uT: { value: 0 }, uPix: { value: .001 }, uIn: { value: 0 }, uGain: { value: 1 }, uTown: { value: 1 }, uS: { value: 0 }, uOff: { value: V(0, 0, 0) }, uBl: { value: 0 }, uEven: { value: 0 }, uLit: { value: 0 }, uDoor: { value: 0 }, uFire: { value: 0 }, uSteam: { value: 0 }, uRed: { value: 0 }, uGeo: { value: new T.Matrix3() }, uSunC: { value: new T.Color(0, 0, 0) }, uDark: { value: 1 }, uSt: { value: V(0, 0, 0) } };
+  const M = fsMat(cU, `precision highp float; precision highp sampler3D; uniform sampler3D tN; uniform sampler2D tL,tNi,tDa,tCl; uniform mat4 uInvP,uCamW; uniform mat3 uGeo; uniform vec3 uOff,uSunC,uSt; uniform float uPix,uIn,uT,uGain,uTown,uS,uBl,uEven,uLit,uDoor,uFire,uSteam,uRed,uDark; varying vec2 vU; ${AIR} ${LUTMAP}
     const float R=8.;
     // how much of a pixel (or of the way travelled while the shutter is open) a band of half width h covers
     float band(float x, float h, float w){ w=max(w,1e-4); return clamp((min(x+w*.5,h)-max(x-w*.5,-h))/w,0.,1.); }
@@ -92,13 +92,14 @@ export async function makeAscent(R, o) {
         float pl=mix(.5,h2(vec2(seg,floor(y/2.5))),clamp(1.-w/3.,0.,1.)), al=.05+.055*n1.r+.035*pl-.030*smoothstep(.5,.8,n2.g*.6+n1.b*.5); float gv=max(band(abs(sf)-.5,.022,wa),band(mod(y+1.25,2.5)-1.25,.022,w)*fa), rib=band(yy-0.,.62,w), bolt=0.; al*=1.-.75*gv; al*=mix(1.,.55,rib);
         float cond=step(5.5,mod(seg,6.))*band(sf,.16,wa); al=mix(al,.17,cond*.8);      // cable ducts that run up the wall
         vec3 L=vec3(0.); for(float k=-2.;k<=2.;k+=1.){ float i=yi+k; if(i<0.||i>8.) continue; float dy=y-i*10.; L+=(lamp*lit(i)*1.0+red*uRed*.10*step(.5,1.-lit(i)))*3.4/(1.+dy*dy*.75+w*w*.12); }
+        L=mix(L,lamp*.85*min(uLit,1.)*step(y,88.),uEven);      // at speed the eye no longer sees single rings, only an even light: no flicker
         float dy2=max(y-uS,0.); L+=vec3(1.,.42,.12)*uFire*(3.4*exp(-dy2*.16)+.16*exp(-dy2*.04)); L+=vec3(.25,.40,.75)*uDoor*1.0*exp(-(${SHAFT}.-y)*.10);
         float graz=pow(1.-min(abs(dot(d.xz,normalize(o.xz+d.xz*t))),1.),2.); col=vec3(.86,.94,1.06)*al*L*(1.+graz*.7);
         // the lamps: a ring of short tubes
-        float tube=smoothstep(.47+wa,.47-wa,abs(sf)), on=lit(yi)*step(-.1,yi)*step(yi,8.); col+=(lamp*on*15.+red*uRed*(1.-on)*step(-.1,yi)*step(yi,8.)*step(abs(mod(seg,4.)-1.),.1)*2.6)*band(yy,.13,w)*tube;
-        col+=vec3(1.,.55,.18)*band(yy-3.6,.05,w)*step(abs(mod(seg,8.)-3.),.1)*tube*(.25+on)*1.4; }
+        float tube=smoothstep(.47+wa,.47-wa,abs(sf)), on=lit(yi)*step(-.1,yi)*step(yi,8.); col+=(lamp*on*15.+red*uRed*(1.-on)*step(-.1,yi)*step(yi,8.)*step(abs(mod(seg,4.)-1.),.1)*2.6)*band(yy,.13,w)*tube*(1.-uEven); if(uEven>0.) col+=lamp*uEven*smoothstep(90.,78.,y)*tube*(.05+.95*pow(h2(vec2(seg,3.)),4.));
+        col+=vec3(1.,.55,.18)*band(yy-3.6,.05,w)*step(abs(mod(seg,8.)-3.),.1)*tube*(.25+on)*1.4*(1.-uEven); }
       // glow in the damp air round each ring, and the first daylight that falls in
-      float hz=0.; vec3 gw=vec3(0.); for(float i=0.;i<9.;i+=1.){ float ti=(i*10.-o.y)/max(d.y,1e-3); if(ti<.2||ti>t+1.) continue; vec2 q=o.xz+d.xz*ti; float r=abs(length(q)-R); gw+=lamp*lit(i)*exp(-r*(1.1/(1.+uBl*.12)))*(.20+1.4/(1.+ti*.25))*.16; } col+=gw;
+      float hz=0.; vec3 gw=vec3(0.); for(float i=0.;i<9.;i+=1.){ float ti=(i*10.-o.y)/max(d.y,1e-3); if(ti<.2||ti>t+1.) continue; vec2 q=o.xz+d.xz*ti; float r=abs(length(q)-R); gw+=lamp*lit(i)*exp(-r*(1.1/(1.+uBl*.12)))*(.20+1.4/(1.+ti*.25))*.16; } col+=mix(gw,lamp*.11*min(uLit,1.)*smoothstep(95.,70.,uS),uEven);
       { float ax=length(o.xz+d.xz*min(t*.45,40.)); col+=vec3(.16,.26,.50)*uDoor*exp(-ax*ax*.05)*.10; }
       // steam from the pad, lit by the engines from below
       if(uSteam>0.){ float f=0., sh=0.; for(int i=0;i<4;i++){ float s=(float(i)+nz)*2.1+1.2; vec3 p=o+d*s; p.y-=uS*.55; vec4 n=textureLod(tN,vec3(p.x*.10,p.y*.045-uT*.55,p.z*.10)+float(i)*.21,1.); float e=smoothstep(.46,.72,n.r*.8+n.g*.35)*uSteam*.42; f+=(1.-f)*e; sh+=n.b*.25; } col=mix(col,vec3(1.,.42,.14)*uFire*(.03+.30*sh*sh)+lamp*.05*min(uLit,1.)+.004,f); }

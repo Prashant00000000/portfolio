@@ -2,7 +2,7 @@
 // sound, pause, skip, a plain text version and the end card. Three.js, the shaders and the scene are fetched only when the ride is opened.
 import { chart } from './chart.js';
 
-// the scenes that are finished: ?ride=new opens the first one, ?ride=new&scene=6 that one
+// ?ride=new opens the whole ride, ?ride=new&scene=6 only that scene
 const SCENES = {
   1: { file: './scene1.js', make: 'makeScene1', score: 'score1', name: 'Ignition', next: 2, about: 'The ship wakes up in the dark, the doors open, and you launch through the clouds into the sunrise. It takes about 19 seconds.',
     text: ['The screen is black. There is one heartbeat. Then the lamps of a small cockpit come on, and through the frosted windshield you see that the ship stands at the bottom of a launch shaft. Power, air, engines and guidance report ready.', 'With every number of the countdown three more rings of lamps light up, the doors at the top slide open, and the engines start. The ship shoots out of the shaft and through the clouds, and ice breaks off the hull. As the air gets thinner, the sky turns black and the stars appear.', 'At a height of about 100 kilometres the engines stop and everything goes quiet. The nose tips over, and the sun rises over India and the curved edge of the Earth.'] },
@@ -19,6 +19,7 @@ const SCENES = {
   7: { file: './scene7.js', make: 'makeScene7', score: 'score7', name: 'Reveal', next: 0, about: 'One long pull back, until the whole universe is a single green dot. It takes about 18 seconds.',
     text: ['The white light fades. The black hole hangs quietly in front of the window. Then the pilot seat slides backwards through the ship and out of the hatch, and you see your own ship from behind for the first time, small in front of the glowing disk.', 'The view keeps pulling back, faster and faster: past the three project worlds Stayora, NexaAI and ProLink, past the constellations of skills, out of a spiral galaxy, past thousands of galaxies, until the whole universe is a ball of light threads. It turns green and shrinks to a single dot. Everything stops, and the dot beats once like a heart.', 'Then the dots around it light up row by row. The universe was one green dot in the Stayora test report, which has more than 270 automated tests. The name Prashant Upadhyay, the role and the contact links appear and stay on the screen.'] }
 };
+const ALL = { file: './joined.js', make: 'makeRide', name: 'The ride', next: 0, about: 'From the launch to the edge of the universe: my skills, my projects, one bug that you can fix, and a black hole. It takes about two minutes.', text: [] };
 const VENDOR = new URL('../vendor/', import.meta.url).href, NAME = ['Prashant', 'Upadhyay'], KEY = 'cine.sound';
 const DISP = '"Big Shoulders Display", Impact, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
 const { min, max, abs, sin, cos, exp } = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -104,7 +105,7 @@ function textVersion(close, no, SC) {
     el('div', { class: 'cn-x' }, el('button', { type: 'button', class: 'cn-ghost', text: 'Close text version', on: { click: close } })),
     el('h1', { text: NAME.join(' ') }), D.ROLES && el('p', { text: D.ROLES.join(', ').toLowerCase().replace(/(^|, )([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bapi\b/gi, 'API').replace(/\bmern\b/gi, 'MERN').replace(/\bsde\b/gi, 'SDE') }),
     row(link(L.resume, 'Resume'), link(L.github, 'GitHub'), link(L.linkedin, 'LinkedIn'), link(L.leetcode, 'LeetCode'), link(L.codolio, 'Codolio')),
-    el('h3', { text: `What scene ${no} shows` }), SC.text.map(t => el('p', { text: t })),
+    el('h3', { text: no ? `What scene ${no} shows` : 'The ride, scene by scene' }), no ? SC.text.map(t => el('p', { text: t })) : Object.values(SCENES).map((s, i) => [el('h4', { text: `${i + 1}. ${s.name}` }), s.text.map(t => el('p', { text: t }))]),
     D.PROJECTS && [el('h3', { text: 'Projects' }), Object.entries(D.PROJECTS).map(([k, p]) => [el('h4', { text: p.name + (p.sub ? ': ' + p.sub : '') }), p.meta && el('p', { text: p.meta.join(' · ') }), p.built && el('p', { text: p.built }), p.challenge && el('p', { text: p.challenge }), p.feats && el('ul', {}, p.feats.map(f => el('li', { text: f.join(': ') })), (p.stats || []).filter(s => /\d/.test(s[0])).map(s => el('li', { text: s[1] + ': ' + s[0] }))), p.stack && el('p', { style: 'margin-top:8px', text: 'Built with ' + p.stack.flatMap(s => s[1]).join(', ') + '.' }), row(...(own[k] || []))])],
     D.SKILLS && [el('h3', { text: 'Skills' }), chart(D).map(c => [el('h4', { text: c.name }), el('ul', {}, c.stars.map(s => el('li', { text: s.name + (s.more ? ' (' + s.more + ')' : '') + (s.used.length ? ': used in ' + s.used.join(', ') + '.' : '') + (s.say ? ' ' + (s.from && s.used.length > 1 ? s.from + ': ' : '') + s.say + (/[.!?]$/.test(s.say) ? '' : '.') : '') })))])],
     D.JOURNEY && [el('h3', { text: 'Journey' }), el('ul', {}, D.JOURNEY.map(j => el('li', { text: j.y + ': ' + j.t + (j.s ? ', ' + j.s : '') })))],
@@ -116,7 +117,7 @@ function textVersion(close, no, SC) {
 export async function open() {
   if (ride.on) return ride; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, back = document.activeElement, touch = matchMedia('(pointer: coarse)').matches;
   Object.assign(ride, { on: true, state: 'loading', t: 0, play: false, scrub: null, idle: 9, sound: localStorage.getItem(KEY) !== 'off', ready: false, wanted: null, fails: 0, loads: [], hot: -1, safe: null }); window.RIDE_ON = true;
-  const no = +(new URLSearchParams(location.search).get('scene')) in SCENES ? +new URLSearchParams(location.search).get('scene') : 1, SC = SCENES[no]; ride.no = no;
+  const no = +(new URLSearchParams(location.search).get('scene')) in SCENES ? +new URLSearchParams(location.search).get('scene') : 0, SC = SCENES[no] || ALL; ride.no = no;
   const t0 = performance.now(), note = k => ride.loads.push([k, Math.round(performance.now() - t0)]);
 
   /* the layer */
@@ -124,19 +125,19 @@ export async function open() {
   const btn = (c, t, f, more = {}) => el('button', { type: 'button', class: c, text: t, on: { click: f }, ...more });
   const bFull = btn('cn-main', 'Start', () => want(false)), bCalm = btn('cn-ghost', 'Start with less movement', () => want(true)), bSnd = btn('cn-ghost', '', () => sound(!ride.sound)), bSnd2 = btn('cn-ghost', '', () => sound(!ride.sound)), bPlay = btn('cn-ghost', 'Pause', () => pause(ride.play)), bText = btn('cn-ghost', 'Text version', () => text(true)), bSkip = btn('cn-ghost', 'Skip ride', () => close());
   const seek = el('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Place in the scene', on: { input: () => { ride.scrub = seek.value / 1000 * dur(); ride.idle = 0; ride.held = true; }, change: () => { ride.held = false; ride.idle = 0; } } });
-  const start = el('div', { class: 'cn-start' }, el('p', { class: 'cn-k', text: `Scene ${no} of 7` }), el('h2', { text: SC.name }), el('p', { class: 'cn-d', text: SC.about }), el('div', { class: 'cn-go' }, bFull, bCalm), el('p', { class: 'cn-n', text: calm ? 'Your device asks for less movement, so choose the version you like. Sound starts when you press start.' : 'Sound starts when you press start. Headphones help.' }), el('p', { class: 'cn-n', style: 'margin-top:14px' }, bSnd));
+  const start = el('div', { class: 'cn-start' }, el('p', { class: 'cn-k', text: no ? `Scene ${no} of 7` : 'Seven scenes, one flight' }), el('h2', { text: SC.name }), el('p', { class: 'cn-d', text: SC.about }), el('div', { class: 'cn-go' }, bFull, bCalm), el('p', { class: 'cn-n', text: calm ? 'Your device asks for less movement, so choose the version you like. Sound starts when you press start.' : 'Sound starts when you press start. Headphones help.' }), el('p', { class: 'cn-n', style: 'margin-top:14px' }, bSnd));
   const links = el('div', { class: 'cn-links', hidden: true }), bar = el('div', { class: 'cn-bar', hidden: true }, bPlay, seek, bSnd2), hint = el('p', { class: 'cn-hint', hidden: true, text: touch ? 'Swipe up or down to move through time' : 'Scroll to move through time' });
   const bAgain = btn('cn-main', 'Watch again', () => { end.hidden = true; begin(ride.gentle); }), end = el('div', { class: SC.next ? 'cn-end' : 'cn-end cn-last', hidden: true }, !!SC.next && el('h2', { text: 'End of scene ' + no }), el('div', { class: 'cn-go' }, bAgain, !!SC.next && btn('cn-ghost', 'Go to scene ' + SC.next, () => { const u = new URL(location.href); u.searchParams.set('ride', 'new'); u.searchParams.set('scene', SC.next); location.href = u; }), btn('cn-ghost', 'Back to the portfolio', () => close())));
   // the last picture: name, role and the links stay on the screen
   const D0 = window.RIDE_DATA || {}, role = (D0.ROLES || []).find(r => /full-?stack/i.test(r)) || (D0.ROLES || [])[0] || '', fin = el('div', { class: 'cn-fin', hidden: true }, el('h2', { text: NAME.join(' ') }), el('p', {}, role && el('b', { text: role.toLowerCase().replace(/(^|[ -])([a-z])/g, (m, a, b) => a + b.toUpperCase()) }), role && ' · ', 'Open to SDE roles and internships')); if (!SC.next) bAgain.className = 'cn-ghost';
-  const words = textVersion(() => text(false), no, SC), box = el('div', { id: 'cine', tabindex: '-1', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Ride, scene ${no}: ${SC.name}` }, cv, fin, start, end, hint, links, bar, load, el('div', { class: 'cn-top' }, bText, bSkip), words, say);
+  const words = textVersion(() => text(false), no, SC), box = el('div', { id: 'cine', tabindex: '-1', role: 'dialog', 'aria-modal': 'true', 'aria-label': no ? `Ride, scene ${no}: ${SC.name}` : 'The ride' }, cv, fin, start, end, hint, links, bar, load, el('div', { class: 'cn-top' }, bText, bSkip), words, say);
   if (calm) { bFull.className = 'cn-ghost'; bFull.textContent = 'Start with full movement'; }
   const others = [...document.body.children].filter(n => !n.inert && !/^(SCRIPT|STYLE|LINK)$/.test(n.tagName)); document.body.append(css, box); const seen = others.map(n => n.style.visibility); others.forEach(n => { n.inert = true; n.style.visibility = 'hidden'; });      // the page behind rests: it is not drawn while the ride is open
   const oldOver = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
   bFull.focus({ preventScroll: true });
 
   let E, sc, au, raf = 0, last = 0, wake = 0, poster = 0, closed = false; const dur = () => sc ? sc.dur : 1;
-  const progress = p => { ride.progress = p; fill.style.transform = `scaleX(${p})`; load.setAttribute('aria-valuenow', Math.round(p * 100)); if (ride.wanted != null) { const b = ride.wanted ? bCalm : bFull; b.textContent = 'Starting, ' + Math.round(p * 100) + '% loaded'; } };
+  let progress = p => { ride.progress = p; fill.style.transform = `scaleX(${p})`; load.setAttribute('aria-valuenow', Math.round(p * 100)); if (ride.wanted != null) { const b = ride.wanted ? bCalm : bFull; b.textContent = 'Starting, ' + Math.round(p * 100) + '% loaded'; } };
   const label = () => { const t = ride.sound ? 'Sound on' : 'Sound off'; for (const b of [bSnd, bSnd2]) { b.textContent = t; b.setAttribute('aria-pressed', ride.sound); } };
   function sound(v) { ride.sound = v; try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch {} label(); if (au) au.mute(!v); stir(); }
   label();
@@ -199,11 +200,12 @@ export async function open() {
   function broken() { ride.state = 'broken'; cancelAnimationFrame(raf); if (au) au.pause(); start.hidden = bar.hidden = load.hidden = end.hidden = hint.hidden = true; words.hidden = false; if (!words.querySelector('.cn-why')) words.querySelector('h1').before(el('p', { class: 'cn-why', text: 'This browser could not draw the 3D ride, so here is all of it as text.' })); }
 
   // when the picture may get sharper: on the start screen, in the first seconds, and again once the heaviest moment is over
-  function quality() { const p = ride.state === 'poster', late = !p && ride.t > (sc.heavy || 12.6) + 1; if (!late) ride.safe = E.tier; E.climb = p || late || ride.t < 7; E.heavy = late ? 1.15 : ride.heavy; E.aim = ride.aim * (p ? 1 : .82); }
+  function quality() { const p = ride.state === 'poster', t = sc.local ?? ride.t, late = !p && t > (sc.hard || sc.heavy || 12.6) + 1; if (!late && !sc.more) ride.safe = E.tier; E.climb = p || late || t < 7; E.heavy = late ? 1.15 : p ? ride.heavy : sc.ratio || ride.heavy; E.aim = ride.aim * (p ? 1 : .82); }
 
+  const fillLinks = () => links.replaceChildren(...(sc.links || []).map(l => el('a', { href: l.href, target: '_blank', rel: 'noopener', text: l.text })), ...(sc.acts || []).map(a => btn('cn-main cn-act', a.text, () => hit())));
   /* one frame */
   function frame(now) {
-    raf = requestAnimationFrame(frame); const dt = last ? min((now - last) / 1000, .1) : 1 / 60; last = now; if (document.hidden || !words.hidden) return;
+    raf = requestAnimationFrame(frame); const dt = last ? min((now - last) / 1000, .1) : 1 / 60; last = now; if (document.hidden || !words.hidden || !ride.ready) return;
     if (!ride.tilt) { const k = exp(-dt / 5); E.want.x *= k; E.want.y *= k; }
     if (ride.state === 'poster') { poster += dt; const [a, b] = sc.posterT || [1.3, 1.15]; ride.t = a + (1 - cos(poster * .17)) * b; }
     else if (ride.state === 'ride') {
@@ -217,6 +219,7 @@ export async function open() {
     } else if (ride.state !== 'end' || !sc.last) return;
     if (sc.tell && ride.state === 'ride') { const m = sc.tell(ride.t); if (m && m !== ride.told) { ride.told = m; say.textContent = m; } }
     if (sc.final) { const k = ride.state === 'poster' ? 0 : sc.final(ride.t); fin.hidden = k <= 0; fin.style.opacity = k.toFixed(3); fin.style.transform = `translateY(${((1 - k) * 26).toFixed(1)}px)`; box.classList.toggle('last', k > 0); }
+    if (sc.part !== ride.part) { ride.part = sc.part; fillLinks(); }
     if (sc.linksOn) show((ride.state === 'ride' || (sc.last && ride.state === 'end')) && links.childElementCount > 0 && sc.linksOn(ride.t));
     if (ride.state !== 'end') quality(); E.watch(dt);      // before drawing: a new picture size empties the canvas
     sc.update(ride.t, dt); sc.render(dt); if (sc.point && sc.hot !== ride.hot) { ride.hot = sc.hot; box.classList.toggle('star', sc.hot >= 0); if (sc.hot >= 0 && au && ride.state === 'ride') au.ping(sc.hotStar.c); } ride.frames = (ride.frames || 0) + 1;
@@ -226,12 +229,15 @@ export async function open() {
   (async () => {
     try {
       if (!webgl2()) throw new Error('no WebGL 2'); progress(.02); const [{ Engine }, mod] = await Promise.all([import('./engine.js'), import(SC.file), import('./audio.js').then(m => { ride.snd = m; setTimeout(ear, 0); }), script(VENDOR + 'gsap.min.js'), Promise.race([Promise.all([document.fonts.load('900 100px "Big Shoulders Display"', NAME.join('')), document.fonts.load('700 40px "JetBrains Mono"', 'AB01')]), wait(3500)])]); if (closed) return; note('code');
-      progress(.14); await wait(0); E = ride.E = new Engine(cv, { tier: touch ? 1 : 5, auto: true }); const step = async p => { progress(.14 + .36 * p); await wait(0); if (closed) throw new Error('closed'); };
-      sc = ride.sc = await mod[SC.make](E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step, touch, data: window.RIDE_DATA }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); links.append(...(sc.links || []).map(l => el('a', { href: l.href, target: '_blank', rel: 'noopener', text: l.text })), ...(sc.acts || []).map(a => btn('cn-main cn-act', a.text, () => hit()))); if (window.OfflineAudioContext || window.webkitOfflineAudioContext) ride.snd[SC.score]({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits, ...sc.score }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
+      const all = !no, PG = progress; if (all) progress = p => PG(p * .24); progress(.14); await wait(0); E = ride.E = new Engine(cv, { tier: touch ? 1 : 5, auto: true }); const step = async p => { progress(.14 + .36 * p); await wait(0); if (closed) throw new Error('closed'); };
+      sc = ride.sc = await mod[SC.make](E, { gsap: window.gsap, name: NAME, disp: DISP, mono: MONO, gentle: calm, step, touch, data: window.RIDE_DATA, list: Object.values(SCENES), snd: window.OfflineAudioContext || window.webkitOfflineAudioContext ? import('./audio.js') : null }); E.sizeCb = (a, b, c) => sc.resize(a, b, c); E.resize(); note('scene'); fillLinks(); if (!sc.more && (window.OfflineAudioContext || window.webkitOfflineAudioContext)) ride.snd[SC.score]({ dur: sc.dur, beat: sc.beatAt, clock: sc.clockAt, passes: sc.db.passes, hits: sc.hits, ...sc.score }).then(b => { if (closed) return; ride.score = b; note('sound'); if (au) au.load(b); }).catch(e => console.warn('Ride sound:', e));
       await E.prepare(sc.mats, sc.extra, p => progress(.50 + .38 * p)); if (closed) return; note('shaders');
       for (const [i, t] of (sc.warm || [0, 12.2, 14.6, 17.2]).entries()) { sc.settle(t); sc.update(t, 1 / 60); sc.render(1 / 60); progress(.88 + .02 * (i + 1)); await wait(0); if (closed) return; } note('warm');
       const test = (t = sc.heavy || 12.6) => { sc.settle(t); return E.measure(() => { t += 1 / 60; sc.update(t, 1 / 60); sc.render(1 / 60); }, 5); }; // the heaviest moment and the start screen by turns: the chip may wake up in between, and only their ratio tells how heavy the scene is
       let ms = 1e4; const ratio = []; for (let i = 0; i < 4; i++) { const m = test(), same = abs(m - ms) < ms * .07; sc.poster = true; ratio.push(m / test(sc.posterT ? sc.posterT[0] : 1.3)); sc.poster = false; ms = min(ms, m); if (same) break; await wait(60); if (closed) return; } ratio.sort((a, b) => a - b); const top = touch ? 4 : 8, q = E.pick(ms, E.aim = ride.aim = touch ? 24 : 12.8, top); ride.test = { ms, tier: q }; E.top = top; E.learn(ms); E.heavy = ride.heavy = clamp(ratio[ratio.length >> 1], 1, 4); E.goal = touch ? 33.4 : 17.6; E.setTier(q); note('quality');
+      if (sc.more) {      // the whole ride: the first scene stands as the start screen while the other six are built
+        progress = PG; const pg = progress; sc.poster = true; place(); const t = sc.posterT[0]; sc.settle(t); for (let i = 0; i < 30; i++) sc.update(t, 1 / 60); sc.render(1 / 60); box.classList.add('lit'); pg(.24); await sc.more(p => pg(.24 + .74 * p), () => closed); if (closed) return; note('all scenes'); const b = await sc.sound(1); if (closed) return; ride.score = b; note('first sound'); if (au && b) au.load(b); sc.sound().then(b => { if (closed || !b) return; ride.score = b; note('sound'); if (au) au.load(b); });      // the player goes on with the longer one when the first scene is over
+        sc.poster = false; }
       if (closed) return; new ResizeObserver(() => { if (!closed) { E.resize(); place(); room(); if (/ride|poster/.test(ride.state)) { sc.update(ride.t, 0); sc.render(0); } } }).observe(cv); progress(1); load.hidden = true; ride.ready = true;
       if (ride.wanted != null) begin(ride.wanted); else { sc.poster = true; place(); sc.settle(sc.posterT ? sc.posterT[0] : 1.3); ride.state = 'poster'; box.classList.add('lit'); say.textContent = 'Ready.'; } last = 0; raf = requestAnimationFrame(frame); note('ready');
     } catch (err) { if (closed || String(err && err.message) === 'closed') return; console.warn('Ride:', err); broken(); }

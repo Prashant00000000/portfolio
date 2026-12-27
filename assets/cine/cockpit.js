@@ -184,8 +184,9 @@ function glassTextures(R) {
   return { crack: rt.texture, scratch: sc, frost: fr };
 }
 
+const shared = new WeakMap();      // the textures of the cabin are the same in every scene
 export async function makeCockpit(R, o) {
-  const step = o.step || (async () => {}), at = paint(o.mono); await step(.65); const gt = glassTextures(R), group = new T.Group(); await step(.75);
+  const step = o.step || (async () => {}), kept = shared.get(R) || {}, at = kept.at || (kept.at = paint(o.mono)); shared.set(R, kept); await step(.65); const gt = kept.gt || (kept.gt = glassTextures(R)), group = new T.Group(); await step(.75);
   const U = {
     tNm: { value: at.n }, tEm: { value: at.e }, tDisk: o.tDisk, tN: o.tN, tCr: { value: gt.crack }, tFr: gt.frost, tSc: { value: gt.scratch }, uKx: { value: 1 },
     uVPS: { value: new T.Matrix4() }, uEye: { value: V(0, 0, 0) }, uL: { value: V(0, 0, -1) }, uLC: { value: new T.Color(1, .7, .4) }, uAmb: { value: new T.Color(.012, .014, .02) },
@@ -255,7 +256,7 @@ export async function makeCockpit(R, o) {
         c+=alb*(uAmb*(.35+.65*N.y+.5*max(N.z,0.))+warm*uHud*.055*max(dot(N,hp)*.6+.4,0.)/(.05+hd*2.2)); c+=(alb*.8+.05*pow(nv,2.))*vec3(1.,.045,.018)*beacon(vP)*max(dot(N,normalize(vec3(0.,.47,-.42)-vP))*.7+.3,0.)*2.2;
         if(vM>1.5&&vM<2.5){ float v=vUv.y*ATL.y/383.*.3726; c+=alb*warm*uPow*(1.9*exp(-v*15.)+.30*exp(-v*4.))*(.35+.65*max(N.y+.25,0.)); }
         // backlit labels, lamps and displays
-        float blink=step(.5,fract(uT*1.7)); vec3 e=em.rgb*em.rgb*uPow; float lamp=smoothstep(.05,.5,nm.a)*(1.-.94*smoothstep(.64,.92,nm.a)); e=mix(e,vec3(1.,.07,.03)*(lamp*(.10+1.9*blink)+nm.a*.06),uAl*step(.02,nm.a)); c+=e*1.25;
+        float blink=step(.5,fract(uT*1.2)); vec3 e=em.rgb*em.rgb*uPow; float lamp=smoothstep(.05,.5,nm.a)*(1.-.94*smoothstep(.64,.92,nm.a)); e=mix(e,vec3(1.,.07,.03)*(lamp*(.10+1.9*blink)+nm.a*.06),uAl*step(.02,nm.a)); c+=e*1.25;
         if(vM>1.5&&vM<2.5){ vec2 m=vec2(vUv.x*${AM}-${AM / 2},vUv.y*ATL.y/${PX.toFixed(3)}); ${MFD.map((k, i) => `{ vec2 s=(m-vec2(${k[0].toFixed(3)},${k[1].toFixed(3)}))/vec2(${k[2].toFixed(3)},${k[3].toFixed(3)}); if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) ${i > 1 ? '' : `if(uAsc>3.5) c+=${['(uAsc>4.5?report(A_):level(A_))', 'ahead(A_)'][i].replace(/A_/g, `vec2(s.x,1.-s.y),${(k[2] / k[3]).toFixed(3)}`)}*uPow-e*1.25; else `}c+=screen(vec2(s.x,1.-s.y),${i},${(k[2] / k[3]).toFixed(3)})*uPow; }`).join(' ')} }
         if(vM<.5) c*=smoothstep(.02,.13,dot(Ng,V));
         gl_FragColor=vec4(c,mark);
@@ -289,7 +290,7 @@ export async function makeCockpit(R, o) {
         // cracks
         vec2 ct=crackT(g), cr=k.ba*smoothstep(ct,ct+.03,vec2(uCrack)), fr2=smoothstep(vec2(.10),vec2(0.),uCrack-ct)*step(ct,vec2(uCrack)); float l=max(cr.x,cr.y), fresh=cr.x>cr.y?fr2.x:fr2.y; c+=(uLC*(glow*2.4+.20)*on+ice*.16+vec3(1.,.08,.04)*beacon(vP)*.5)*l*(1.+fresh*2.5); al=max(al,l*.35);
         // lamps and displays mirrored in the glass: upside down, soft, fading upwards
-        float gs=g.y*${GL.toFixed(2)}, gv=(gs-.012)*1.15; if(gv>0.&&gv<.30){ vec2 u=vec2(((g.x-.5)*${GW.toFixed(2)}*.93+.92)/1.84,gv/.3726*383./1024.); vec3 e=textureLod(tEm,u,2.2+gv*8.).rgb; float bl=step(.5,fract(uT*1.7)), a=textureLod(tNm,u,2.2+gv*8.).a, fd=exp(-gv*11.)*(1.-exp(-gv*90.)); c+=(e*e*(1.-uAl*step(.02,a))+vec3(1.,.07,.03)*a*bl*uAl*1.6)*uPow*fd*1.7; }
+        float gs=g.y*${GL.toFixed(2)}, gv=(gs-.012)*1.15; if(gv>0.&&gv<.30){ vec2 u=vec2(((g.x-.5)*${GW.toFixed(2)}*.93+.92)/1.84,gv/.3726*383./1024.); vec3 e=textureLod(tEm,u,2.2+gv*8.).rgb; float bl=step(.5,fract(uT*1.2)), a=textureLod(tNm,u,2.2+gv*8.).a, fd=exp(-gv*11.)*(1.-exp(-gv*90.)); c+=(e*e*(1.-uAl*step(.02,a))+vec3(1.,.07,.03)*a*bl*uAl*1.6)*uPow*fd*1.7; }
         gl_FragColor=vec4(c,al);
       }`
   }));
