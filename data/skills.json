@@ -26,8 +26,7 @@
   "Databases": [
     "MongoDB",
     "Mongoose (Indexes, TTL Indexes, Atomic Updates)",
-    "Redis",
-    "SQL"
+    "Redis"
   ],
   "Security": [
     "OAuth 2.0",

@@ -979,15 +979,15 @@ const CONFIG = {
 
 /* ============ DATA ============ */
 const ROLES = ["BACKEND & API BUILDER", "FULL-STACK DEVELOPER", "MERN STACK ENGINEER", "SDE ASPIRANT"];
-const SKILLS = [
+const SKILLS = [ // i = the stars of the ride, x = the rest, shown with them in the recruiter view
   {t:"Languages", i:["C++","Java","JavaScript (ES6+)","SQL"]},
-  {t:"Frontend", i:["React.js","HTML5","CSS3","Tailwind CSS","Bootstrap","EJS","Leaflet (maps)"]},
-  {t:"Backend", i:["Node.js","Express.js","REST APIs","Webhooks","WebSocket","Passport.js","Razorpay (UPI, Cards, Refunds)"], wide:true},
-  {t:"Databases", i:["MongoDB","Mongoose (Indexes, TTL Indexes, Atomic Updates)","Redis","SQL"]},
-  {t:"Security", i:["OAuth 2.0","2FA (TOTP)","Passkeys (WebAuthn)","RBAC","Rate Limiting"]},
-  {t:"Testing & DevOps", i:["Playwright (E2E)","Node.js Test Runner","GitHub Actions (CI)","Docker","Nginx","Vercel","Cloudinary"], wide:true},
-  {t:"Core CS", i:["Data Structures & Algorithms","OOP","DBMS","Operating Systems","Computer Networks","System Design"], wide:true},
-  {t:"Developer Tools", i:["Git","GitHub","VS Code","Hoppscotch","Google Lighthouse"]}
+  {t:"Frontend", i:["React.js","Tailwind CSS"], x:["HTML5","CSS3","Bootstrap","EJS","Leaflet (maps)"]},
+  {t:"Backend", i:["Node.js","Express.js","REST APIs","WebSocket","Razorpay (UPI, Cards, Refunds)"], x:["Webhooks","Passport.js"], wide:true},
+  {t:"Databases", i:["MongoDB","Redis"], x:["Mongoose (Indexes, TTL Indexes, Atomic Updates)"]},
+  {t:"Security", i:["OAuth 2.0","Passkeys (WebAuthn)","RBAC"], x:["2FA (TOTP)","Rate Limiting"]},
+  {t:"Testing & DevOps", i:["Playwright (E2E)","GitHub Actions (CI)","Docker"], x:["Node.js Test Runner","Nginx","Vercel","Cloudinary"], wide:true},
+  {t:"Core CS", i:["Data Structures & Algorithms","OOP","DBMS","Operating Systems","Computer Networks"], x:["System Design"], wide:true},
+  {t:"Developer Tools", i:["Git","GitHub"], x:["VS Code","Hoppscotch","Google Lighthouse"]}
 ];
 const JOURNEY = [
   {y:"2022", m:"CLASS 10", t:"Class 10 Completed", s:"Secondary School", d:"Completed Class 10 in 2022."},
@@ -1608,7 +1608,7 @@ html.rec-open #rec{display:block;animation:recin .35s ease}
         '<p>' + e(P.built) + '</p><ul>' + P.feats.slice(0, 5).map(f => '<li><b>' + e(f[0]) + ':</b> ' + e(f[1]) + '</li>').join('') + '</ul>' +
         '<div class="st"><b>Stack:</b> ' + e(stack) + (top ? ' &nbsp;|&nbsp; <b>Results:</b> ' + e(top) : '') + (links ? ' &nbsp;|&nbsp; ' + links : '') + '</div></div>';
     }).join('');
-    const sk = SKILLS.map(s => '<b>' + e(s.t) + '</b><span>' + e(s.i.join(', ')) + '</span>').join('');
+    const sk = SKILLS.map(s => '<b>' + e(s.t) + '</b><span>' + e(s.i.concat(s.x || []).join(', ')) + '</span>').join('');
     document.getElementById('recPaper').innerHTML =
       '<h1>Prashant Upadhyay</h1><div class="rec-role">Full-Stack Developer · Backend &amp; APIs</div>' +
       '<div class="ct"><span>Noida, India</span>' + link('mailto:uprashant704@gmail.com', 'uprashant704@gmail.com') + '<span>+91 89232 82551</span>' +
